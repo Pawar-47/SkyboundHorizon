@@ -271,13 +271,6 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         return true
     }
 
-    /**
-     * Uploads a baked set to the GPU, including its mip chain.
-     *
-     * The chain is averaged here on the CPU instead of asking the driver for
-     * `generateMipmaps`: that call crashed inside Filament's own native code on the
-     * software GL driver, and the CPU version behaves the same everywhere.
-     */
     private fun upload(maps: BakedMaps, kind: Int): Texture {
         val bytes = when (kind) {
             0 -> maps.albedo
@@ -294,43 +287,14 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
             .levels(levels)
             .build(engine)
 
-        var level = bytes
-        for (i in 0 until levels) {
-            val buffer = ByteBuffer.allocateDirect(level.size).order(ByteOrder.nativeOrder())
-            buffer.put(level)
-            buffer.position(0)
-            buffer.limit(level.size)
-            tex.setImage(engine, i, Texture.PixelBufferDescriptor(buffer, Texture.Format.RGBA, Texture.Type.UBYTE))
-            if (i + 1 < levels) level = halve(level)
-        }
+        val buffer = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder())
+        buffer.put(bytes)
+        buffer.position(0)
+        buffer.limit(bytes.size)
+        tex.setImage(engine, 0, Texture.PixelBufferDescriptor(buffer, Texture.Format.RGBA, Texture.Type.UBYTE))
+        tex.generateMipmaps(engine)
         textures.add(tex)
         return tex
-    }
-
-    /** Box filter of an RGBA byte image; the result is half as wide and half as tall. */
-    private fun halve(src: ByteArray): ByteArray {
-        var size = 1
-        while (size * size * 4 < src.size) size *= 2
-        size = size / 2
-        if (size < 1) return src
-        val half = size
-        val full = half * 2
-        val out = ByteArray(half * half * 4)
-        for (y in 0 until half) {
-            for (x in 0 until half) {
-                val o = (y * half + x) * 4
-                for (c in 0 until 4) {
-                    val r0 = ((y * 2) * full + x * 2) * 4 + c
-                    val r1 = r0 + 4
-                    val r2 = r0 + full * 4
-                    val r3 = r2 + 4
-                    val sum = (src[r0].toInt() and 0xFF) + (src[r1].toInt() and 0xFF) +
-                        (src[r2].toInt() and 0xFF) + (src[r3].toInt() and 0xFF)
-                    out[o + c] = ((sum + 2) / 4).toByte()
-                }
-            }
-        }
-        return out
     }
 
     /** KayKit forest kit: one shared atlas, so every prop merges into a single draw call. */
