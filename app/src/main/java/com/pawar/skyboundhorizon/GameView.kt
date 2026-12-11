@@ -87,10 +87,37 @@ class GameView(context: Context, private val save: SaveData) : SurfaceView(conte
     }
 
     private var frameFailures = 0
+    private var nativesLoaded = false
+
+    /**
+     * Filament's JNI entry points only exist once its native libraries are loaded. On some
+     * devices nothing triggers the static initialiser before Engine.create(), which surfaces as
+     * "No implementation found for ...nCreateBuilder". Load them ourselves, and report plainly
+     * if a load fails.
+     */
+    private fun loadNatives(): Boolean {
+        if (nativesLoaded) return true
+        var core = false
+        for (lib in arrayOf("filament-jni", "filament-utils-jni", "gltfio-jni")) {
+            try {
+                System.loadLibrary(lib)
+                Diag.log("loaded $lib")
+                if (lib == "filament-jni") core = true
+            } catch (t: Throwable) {
+                Diag.fail("load $lib", t)
+            }
+        }
+        nativesLoaded = core
+        return core
+    }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
         ensureThread()
         handler?.post {
+            if (!loadNatives()) {
+                loopEnabled = false
+                return@post
+            }
             try {
                 var e = engine
                 if (e == null) {
@@ -106,7 +133,7 @@ class GameView(context: Context, private val save: SaveData) : SurfaceView(conte
                 }
                 r.resize(width, height)
                 r.attachSurface(holder.surface)
-                Diag.log("surface ${holder.surface.javaClass.simpleName} attached")
+                Diag.log("surface attached")
                 lastFrameNanos = 0L
                 startLoop()
             } catch (t: Throwable) {
