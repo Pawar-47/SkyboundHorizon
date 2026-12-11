@@ -1,0 +1,42 @@
+// Skybound Horizon - bird plumage.
+// Double sided so wing membranes, tail fans and layered primaries read from every angle.
+material {
+    name : bird,
+    shadingModel : lit,
+    blending : opaque,
+    culling : none,
+    requires : [ uv0, color, tangents ],
+    parameters : [
+        { type : sampler2d, name : albedo },
+        { type : sampler2d, name : normalMap },
+        { type : sampler2d, name : roughnessMap },
+        { type : float,  name : tiling },
+        { type : float,  name : roughnessScale },
+        { type : float,  name : metallic },
+        { type : float,  name : reflectance },
+        { type : float,  name : normalStrength },
+        { type : float3, name : tint },
+        { type : float3, name : fogColor },
+        { type : float3, name : cameraPos },
+        { type : float,  name : fogDensity }
+    ]
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+
+        vec2 uv = getUV0() * materialParams.tiling;
+        vec4 tex = texture(materialParams_albedo, uv);
+        vec3 tint = materialParams.tint * getColor().rgb;
+
+        vec3 n = texture(materialParams_normalMap, uv).xyz * 2.0 - 1.0;
+        n.xy *= materialParams.normalStrength;
+        material.normal = normalize(n);
+
+        material.baseColor = vec4(tex.rgb * tint, 1.0);
+        material.roughness = clamp(texture(materialParams_roughnessMap, uv).r * materialParams.roughnessScale, 0.08, 1.0);
+        material.metallic = materialParams.metallic;
+        material.reflectance = materialParams.reflectance;
+    }
+}

@@ -1,0 +1,47 @@
+// Skybound Horizon - ocean and lake surface.
+// Low roughness so the sky IBL reflects as a sun glitter path.
+material {
+    name : water,
+    shadingModel : lit,
+    blending : transparent,
+    culling : back,
+    requires : [ uv0, tangents ],
+    parameters : [
+        { type : sampler2d, name : normalMap },
+        { type : float3, name : shallowColor },
+        { type : float3, name : deepColor },
+        { type : float3, name : fogColor },
+        { type : float3, name : cameraPos },
+        { type : float,  name : time },
+        { type : float,  name : tiling },
+        { type : float,  name : alpha },
+        { type : float,  name : fogDensity }
+    ]
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+
+        vec2 uv = getUV0() * materialParams.tiling;
+        vec2 flowA = vec2(materialParams.time * 0.021, materialParams.time * 0.013);
+        vec2 flowB = vec2(-materialParams.time * 0.017, materialParams.time * 0.026);
+
+        vec3 nA = texture(materialParams_normalMap, uv + flowA).xyz * 2.0 - 1.0;
+        vec3 nB = texture(materialParams_normalMap, uv * 1.73 + flowB).xyz * 2.0 - 1.0;
+        vec3 n = normalize(vec3(nA.xy + nB.xy, 1.0));
+        material.normal = n;
+
+        float facing = clamp(1.0 - abs(dot(normalize(getWorldNormalVector()), vec3(0.0, 1.0, 0.0))), 0.0, 1.0);
+        vec3 color = mix(materialParams.deepColor, materialParams.shallowColor, facing);
+
+        float dist = length(getWorldPosition().xyz - materialParams.cameraPos);
+        float fog = 1.0 - exp(-dist * materialParams.fogDensity);
+        color = mix(color, materialParams.fogColor, clamp(fog, 0.0, 1.0));
+
+        material.baseColor = vec4(color, materialParams.alpha);
+        material.roughness = 0.06;
+        material.metallic = 0.0;
+        material.reflectance = 0.62;
+    }
+}

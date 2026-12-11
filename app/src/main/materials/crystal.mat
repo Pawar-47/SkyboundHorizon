@@ -1,0 +1,28 @@
+// Skybound Horizon - sky shards and sanctuary crystals.
+// Unlit so HDR values survive into bloom: intensity above 1.0 blooms.
+material {
+    name : crystal,
+    shadingModel : unlit,
+    blending : transparent,
+    culling : back,
+    requires : [ uv0 ],
+    parameters : [
+        { type : float3, name : coreColor },
+        { type : float3, name : edgeColor },
+        { type : float,  name : pulse },
+        { type : float,  name : alpha }
+    ]
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+
+        vec2 uv = getUV0();
+        float rim = smoothstep(0.0, 0.55, clamp(length(uv - vec2(0.5)) * 2.0, 0.0, 1.0));
+        vec3 color = mix(materialParams.coreColor, materialParams.edgeColor, rim);
+        color *= (1.0 + materialParams.pulse);
+
+        material.baseColor = vec4(color, materialParams.alpha);
+    }
+}

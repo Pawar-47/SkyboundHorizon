@@ -1,0 +1,164 @@
+package com.pawar.skyboundhorizon
+
+import android.content.Context
+import android.os.Handler
+import android.os.HandlerThread
+import android.util.Log
+import android.view.Choreographer
+import android.view.SurfaceHolder
+import android.view.SurfaceView
+import com.google.android.filament.Engine
+import com.pawar.skyboundhorizon.core.SkyboundRenderer
+import com.pawar.skyboundhorizon.game.InputState
+import com.pawar.skyboundhorizon.game.SaveData
+import com.pawar.skyboundhorizon.game.Snapshot
+import android.graphics.PixelFormat
+
+/**
+ * Renders Skybound on its own thread. The Engine and every Filament object live on this thread;
+ * the UI thread only touches [setInput], [send] and [snapshot].
+ */
+class GameView(context: Context, private val save: SaveData) : SurfaceView(context), SurfaceHolder.Callback {
+
+    companion object {
+        private const val TAG = "Skybound/View"
+    }
+
+    private var thread: HandlerThread? = null
+    private var handler: Handler? = null
+    private var frameCallback: Choreographer.FrameCallback? = null
+
+    @Volatile
+    private var renderer: SkyboundRenderer? = null
+    private var engine: Engine? = null
+
+    @Volatile
+    private var loopEnabled = false
+    private var lastFrameNanos = 0L
+
+    init {
+        holder.addCallback(this)
+        holder.setFormat(PixelFormat.RGBA_8888)
+        isFocusable = true
+        keepScreenOn = true
+        ensureThread()
+    }
+
+    private fun ensureThread() {
+        if (thread != null) return
+        val t = HandlerThread("skybound-render")
+        t.start()
+        thread = t
+        val h = Handler(t.looper)
+        handler = h
+        frameCallback = object : Choreographer.FrameCallback {
+            override fun doFrame(frameTimeNanos: Long) = onFrame(frameTimeNanos)
+        }
+    }
+
+    private fun startLoop() {
+        if (loopEnabled) return
+        val h = handler ?: return
+        val cb = frameCallback ?: return
+        loopEnabled = true
+        h.post { Choreographer.getInstance().postFrameCallback(cb) }
+    }
+
+    private fun onFrame(frameTimeNanos: Long) {
+        val cb = frameCallback
+        if (cb != null && loopEnabled) {
+            Choreographer.getInstance().postFrameCallback(cb)
+        }
+        if (!loopEnabled) return
+        val r = renderer ?: return
+        val dt = if (lastFrameNanos == 0L) 1f / 60f
+        else ((frameTimeNanos - lastFrameNanos) / 1_000_000_000.0).toFloat()
+        lastFrameNanos = frameTimeNanos
+        try {
+            r.frame(frameTimeNanos, dt)
+        } catch (t: Throwable) {
+            Log.e(TAG, "frame failed", t)
+            loopEnabled = false
+        }
+    }
+
+    override fun surfaceCreated(holder: SurfaceHolder) {
+        ensureThread()
+        handler?.post {
+            try {
+                var e = engine
+                if (e == null) {
+                    e = Engine.create()
+                    engine = e
+                }
+                var r = renderer
+                if (r == null) {
+                    r = SkyboundRenderer(context, save)
+                    r.init(e)
+                    renderer = r
+                }
+                r.resize(width, height)
+                r.attachSurface(holder.surface)
+                lastFrameNanos = 0L
+                startLoop()
+            } catch (t: Throwable) {
+                Log.e(TAG, "could not start the renderer", t)
+            }
+        }
+    }
+
+    override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
+        handler?.post { renderer?.resize(width, height) }
+    }
+
+    override fun surfaceDestroyed(holder: SurfaceHolder) {
+        loopEnabled = false
+        handler?.post {
+            renderer?.detachSurface()
+        }
+    }
+
+    // ------------------------------------------------------------------ UI thread API
+
+    fun setInput(state: InputState) {
+        renderer?.input = state
+    }
+
+    fun send(command: Int) {
+        renderer?.command(command)
+    }
+
+    fun snapshot(): Snapshot = renderer?.snapshot ?: Snapshot()
+
+    fun onHostResume() {
+        if (holder.surface.isValid) startLoop()
+    }
+
+    fun onHostPause() {
+        loopEnabled = false
+    }
+
+    fun shutdown() {
+        loopEnabled = false
+        val h = handler
+        if (h != null) {
+            h.post {
+                try {
+                    renderer?.destroy()
+                } catch (t: Throwable) {
+                    Log.e(TAG, "renderer destroy failed", t)
+                }
+                renderer = null
+                try {
+                    engine?.destroy()
+                } catch (t: Throwable) {
+                    Log.e(TAG, "engine destroy failed", t)
+                }
+                engine = null
+            }
+            h.postDelayed({ thread?.quitSafely() }, 250)
+        }
+        handler = null
+        thread = null
+    }
+}

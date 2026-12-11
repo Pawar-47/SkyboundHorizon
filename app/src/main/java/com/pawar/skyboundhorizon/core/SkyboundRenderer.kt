@@ -1,0 +1,431 @@
+package com.pawar.skyboundhorizon.core
+
+import android.content.Context
+import android.view.Surface
+import com.google.android.filament.Camera
+import com.google.android.filament.Engine
+import com.google.android.filament.Renderer as FilamentRenderer
+import com.google.android.filament.Scene
+import com.google.android.filament.SwapChain
+import com.google.android.filament.View
+import com.pawar.skyboundhorizon.game.CameraRig
+import com.pawar.skyboundhorizon.game.InputState
+import com.pawar.skyboundhorizon.game.Mode
+import com.pawar.skyboundhorizon.game.Player
+import com.pawar.skyboundhorizon.game.SaveData
+import com.pawar.skyboundhorizon.game.Snapshot
+import com.pawar.skyboundhorizon.game.UiCommand
+import com.pawar.skyboundhorizon.render.BirdModel
+import com.pawar.skyboundhorizon.render.CollectibleField
+import com.pawar.skyboundhorizon.render.MaterialLibrary
+import com.pawar.skyboundhorizon.render.SkySystem
+import com.pawar.skyboundhorizon.render.WorldStreamer
+import com.pawar.skyboundhorizon.world.Biome
+import com.pawar.skyboundhorizon.world.BiomeField
+import java.util.concurrent.ConcurrentLinkedQueue
+import kotlin.math.exp
+import kotlin.math.max
+import kotlin.math.sin
+
+/**
+ * Owns the Filament scene and the simulation. Everything here runs on the render thread;
+ * the UI thread only writes [input] and pushes commands into [pendingCommands], and reads the
+ * immutable [snapshot].
+ */
+class SkyboundRenderer(private val context: Context, private val save: SaveData) {
+
+    @Volatile
+    var snapshot: Snapshot = Snapshot()
+        private set
+
+    @Volatile
+    var input: InputState = InputState()
+
+    @Volatile
+    var fps: Int = 0
+
+    private val pendingCommands = ConcurrentLinkedQueue<Int>()
+
+    private lateinit var engine: Engine
+    private lateinit var renderer: FilamentRenderer
+    private lateinit var scene: Scene
+    private lateinit var view: View
+    private lateinit var camera: Camera
+    private var cameraEntity = 0
+    private var swapChain: SwapChain? = null
+
+    private var width = 1920
+    private var height = 1080
+
+    private val field = BiomeField()
+    private val player = Player()
+    private val cameraRig = CameraRig()
+
+    private lateinit var mats: MaterialLibrary
+    private lateinit var sky: SkySystem
+    private var streamer: WorldStreamer? = null
+    private var bird: BirdModel? = null
+    private var collectibles: CollectibleField? = null
+
+    private var started = false
+    private var mode = Mode.LOADING
+    private var runShards = 0
+    private var elapsed = 0f
+    private var simTime = 0f
+    private var streamTimer = 0f
+    private var fpsAccum = 0f
+    private var fpsFrames = 0
+    private var previousRoll = false
+    private var lastRunScore = 0
+    private var lastRunShards = 0
+    private var newBest = false
+
+    fun init(engine: Engine) {
+        if (started) return
+        this.engine = engine
+        renderer = engine.createRenderer()
+        scene = engine.createScene()
+        view = engine.createView()
+        view.setScene(scene)
+        cameraEntity = engine.createEntity()
+        camera = engine.createCamera(cameraEntity)
+        view.setCamera(camera)
+
+        val clear = FilamentRenderer.ClearOptions()
+        clear.clear(true)
+        clear.clearColor(0.02f, 0.03f, 0.06f, 1.0f)
+        renderer.setClearOptions(clear)
+
+        configureView(save.quality)
+
+        sky = SkySystem(engine, scene)
+        sky.build()
+
+        mats = MaterialLibrary(engine, context.assets)
+        mats.load()
+        mats.startBaking()
+
+        streamer = WorldStreamer(
+            engine, scene,
+            engine.transformManager,
+            engine.renderableManager,
+            field, mats
+        )
+
+        player.reset(0f, field.height(0f, 0f) + 95f, 0f, 0f)
+        cameraRig.snap(player)
+        started = true
+    }
+
+    fun configureView(quality: Int) {
+        if (!::view.isInitialized) return
+        view.setAntiAliasing(
+            if (quality >= 2) View.AntiAliasing.TAA else View.AntiAliasing.FXAA
+        )
+        view.setToneMapping(View.ToneMapping.ACES_LEGACY)
+        view.setDithering(View.Dithering.TEMPORAL)
+        view.setShadowType(View.ShadowType.PCF)
+
+        val ao = View.AmbientOcclusionOptions()
+        ao.enabled = quality >= 1
+        ao.radius = 0.55f
+        ao.power = 1.35f
+        ao.bias = 0.011f
+        ao.intensity = 1.15f
+        ao.quality = if (quality >= 2) View.QualityLevel.HIGH else View.QualityLevel.LOW
+        view.setAmbientOcclusionOptions(ao)
+
+        val bloom = View.BloomOptions()
+        bloom.enabled = true
+        bloom.strength = if (quality >= 2) 0.14f else 0.10f
+        bloom.threshold = 0.92f
+        view.setBloomOptions(bloom)
+
+        if (::mats.isInitialized) {
+            mats.setFogDensity(if (quality >= 2) 0.00135f else 0.00175f)
+        }
+    }
+
+    // ------------------------------------------------------------- surface
+
+    fun attachSurface(surface: Surface) {
+        if (!started) return
+        swapChain?.let { engine.destroySwapChain(it) }
+        swapChain = engine.createSwapChain(surface)
+    }
+
+    fun detachSurface() {
+        swapChain?.let { engine.destroySwapChain(it) }
+        swapChain = null
+    }
+
+    fun resize(w: Int, h: Int) {
+        width = max(1, w)
+        height = max(1, h)
+    }
+
+    fun command(command: Int) {
+        pendingCommands.add(command)
+    }
+
+    // ------------------------------------------------------------- frame
+
+    fun frame(frameTimeNanos: Long, dtSeconds: Float) {
+        if (!started) return
+        val dt = dtSeconds.coerceIn(0f, 0.05f)
+        simTime += dt
+
+        processCommands()
+
+        // stream world in
+        streamTimer += dt
+        if (streamTimer > 0.15f) {
+            streamTimer = 0f
+            streamer?.ensure(player.pos[0], player.pos[2])
+        }
+        if (mats.pump()) {
+            if (mats.ready && mode == Mode.LOADING) enterTitle()
+        }
+        streamer?.buildNext()
+
+        if (mode != Mode.PAUSED && mode != Mode.RESULTS) {
+            stepSimulation(dt)
+        } else {
+            player.update(0f, InputState(), field.height(player.pos[0], player.pos[2]))
+        }
+
+        streamer?.buildNext()
+
+        // camera
+        val camGround = field.height(cameraRig.position[0], cameraRig.position[2])
+        if (mode != Mode.PAUSED) cameraRig.update(dt, player, camGround, mode == Mode.TITLE)
+        camera.lookAt(
+            cameraRig.position[0], cameraRig.position[1], cameraRig.position[2],
+            cameraRig.target[0], cameraRig.target[1], cameraRig.target[2],
+            cameraRig.up[0], cameraRig.up[1], cameraRig.up[2]
+        )
+        camera.setProjection(
+            cameraRig.fov.toDouble(),
+            width.toDouble() / height.toDouble(),
+            0.4,
+            3600.0,
+            Camera.Fov.VERTICAL
+        )
+
+        // atmosphere follows the camera
+        if (::mats.isInitialized) {
+            mats.updateEnvironment(
+                cameraRig.position[0], cameraRig.position[1], cameraRig.position[2],
+                sky.horizonColor[0] * 0.85f,
+                sky.horizonColor[1] * 0.85f,
+                sky.horizonColor[2] * 0.88f,
+                simTime
+            )
+        }
+
+        // bird pose
+        bird?.let {
+            val flap = if (mode == Mode.PAUSED) player.flapPhase * 0.35f else player.flapPhase
+            it.pose(
+                player.pos[0], player.pos[1], player.pos[2],
+                player.right[0], player.right[1], player.right[2],
+                player.up[0], player.up[1], player.up[2],
+                player.forward[0], player.forward[1], player.forward[2],
+                flap
+            )
+        }
+
+        // fps
+        fpsAccum += dt
+        fpsFrames++
+        if (fpsAccum >= 0.5f) {
+            fps = (fpsFrames / fpsAccum).toInt()
+            fpsAccum = 0f
+            fpsFrames = 0
+        }
+
+        publishSnapshot()
+
+        val sc = swapChain ?: return
+        renderer.beginFrame(sc, frameTimeNanos)
+        renderer.render(view)
+        renderer.endFrame()
+    }
+
+    private fun stepSimulation(dt: Float) {
+        val ground = field.height(player.pos[0], player.pos[2])
+        val effective = if (mode == Mode.TITLE || mode == Mode.LOADING) autopilot(ground) else tunedInput()
+        player.update(dt, effective, ground)
+
+        if (mode == Mode.FLYING) {
+            elapsed += dt
+            collectibles?.let {
+                val got = it.update(dt, player.pos[0], player.pos[1], player.pos[2])
+                if (got > 0) runShards += got
+            }
+            if (player.crashed) finishFlight()
+            if (player.lastDamage > 0f) cameraRig.addShake(0.25f)
+        } else {
+            collectibles?.update(dt, player.pos[0], player.pos[1], player.pos[2])
+        }
+    }
+
+    private fun autopilot(ground: Float): InputState {
+        var pitch = sin(simTime * 0.37f) * 0.14f
+        if (player.pos[1] - ground < 55f) pitch = 0.7f
+        if (player.pos[1] - ground > 220f) pitch = -0.35f
+        return InputState(
+            stickX = sin(simTime * 0.19f) * 0.30f,
+            stickY = pitch,
+            boosting = false,
+            diving = false,
+            roll = false
+        )
+    }
+
+    private fun tunedInput(): InputState {
+        val raw = input
+        val sens = save.sensitivity.coerceIn(0.4f, 1.8f)
+        val pitchSign = if (save.invertPitch) -1f else 1f
+        val rollPressed = raw.roll && !previousRoll
+        previousRoll = raw.roll
+        return InputState(
+            stickX = (raw.stickX * sens).coerceIn(-1f, 1f),
+            stickY = (raw.stickY * sens * pitchSign).coerceIn(-1f, 1f),
+            boosting = raw.boosting,
+            diving = raw.diving,
+            roll = rollPressed
+        )
+    }
+
+    // ------------------------------------------------------------- modes
+
+    private fun enterTitle() {
+        mode = Mode.TITLE
+        bird = mats.plumage?.let {
+            BirdModel(
+                engine, scene,
+                engine.transformManager,
+                engine.renderableManager,
+                it
+            ).also { model -> model.create() }
+        }
+        collectibles = mats.crystal?.let {
+            CollectibleField(
+                engine, scene,
+                engine.transformManager,
+                engine.renderableManager,
+                it, field
+            )
+        }
+        publishSnapshot()
+    }
+
+    private fun startFlight() {
+        val seed = save.flights
+        val startX = ((seed % 5) - 2) * 380f
+        val startZ = ((seed / 5 % 5) - 2) * 380f
+        val ground = field.height(startX, startZ)
+        player.reset(startX, ground + 110f, startZ, 0f)
+        cameraRig.snap(player)
+        runShards = 0
+        elapsed = 0f
+        collectibles?.reset()
+        streamTimer = 1f
+        mode = Mode.FLYING
+        publishSnapshot()
+    }
+
+    private fun finishFlight() {
+        if (mode != Mode.FLYING && mode != Mode.PAUSED) return
+        val score = currentScore()
+        newBest = score > save.bestScore
+        if (newBest) save.bestScore = score
+        save.totalShards += runShards
+        save.xp += score / 6
+        save.flights += 1
+        save.distanceTotal += player.distance.toInt()
+        lastRunScore = score
+        lastRunShards = runShards
+        mode = Mode.RESULTS
+        publishSnapshot()
+    }
+
+    private fun processCommands() {
+        while (true) {
+            val cmd = pendingCommands.poll() ?: break
+            when (cmd) {
+                UiCommand.START_FLIGHT -> startFlight()
+                UiCommand.PAUSE -> if (mode == Mode.FLYING) {
+                    mode = Mode.PAUSED
+                    publishSnapshot()
+                }
+                UiCommand.RESUME -> if (mode == Mode.PAUSED) {
+                    mode = Mode.FLYING
+                    publishSnapshot()
+                }
+                UiCommand.END_FLIGHT -> finishFlight()
+                UiCommand.QUIT_TO_TITLE -> {
+                    mode = Mode.TITLE
+                    player.reset(0f, field.height(0f, 0f) + 95f, 0f, 0f)
+                    cameraRig.snap(player)
+                    elapsed = 0f
+                    runShards = 0
+                    collectibles?.reset()
+                    publishSnapshot()
+                }
+                UiCommand.APPLY_QUALITY -> configureView(save.quality)
+            }
+        }
+    }
+
+    private fun currentScore(): Int =
+        (player.distance * 0.35f + runShards * 120f + elapsed * 3f).toInt()
+
+    private fun publishSnapshot() {
+        val biome = Biome.values()[field.dominant(player.pos[0], player.pos[2])]
+        snapshot = Snapshot(
+            mode = mode,
+            health = player.health,
+            stamina = player.stamina,
+            speed = player.speed,
+            altitude = player.pos[1],
+            heading = player.headingDegrees(),
+            score = currentScore(),
+            shards = runShards,
+            biome = biome.displayName,
+            distance = player.distance,
+            elapsed = elapsed,
+            loading = if (::mats.isInitialized) mats.progress else 0f,
+            level = save.level,
+            xp = save.xpIntoLevel,
+            best = save.bestScore,
+            boosting = player.boosting,
+            rollReady = player.rollTime <= 0f && player.rollCooldown <= 0f,
+            fps = fps,
+            lastRunShards = lastRunShards,
+            lastRunScore = lastRunScore,
+            newBest = newBest,
+        )
+    }
+
+    fun destroy() {
+        if (!started) return
+        bird?.destroy()
+        bird = null
+        collectibles?.destroy()
+        collectibles = null
+        streamer?.destroy()
+        streamer = null
+        mats.destroy()
+        sky.destroy()
+        swapChain?.let { engine.destroySwapChain(it) }
+        swapChain = null
+        engine.destroyRenderer(renderer)
+        engine.destroyView(view)
+        engine.destroyCamera(camera)
+        engine.destroyEntity(cameraEntity)
+        engine.destroyScene(scene)
+        started = false
+    }
+}

@@ -1,0 +1,10 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+
+# Filament toolchain downloaded by CI, and the .filamat files it produces
+tools/
+app/src/main/assets/materials/

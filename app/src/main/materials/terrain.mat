@@ -1,0 +1,51 @@
+// Skybound Horizon - terrain / rock / bark surface.
+// Physically based lit surface driven by baked procedural PBR maps, with
+// per-vertex biome tint and distance fog folded into the base colour.
+material {
+    name : terrain,
+    shadingModel : lit,
+    blending : opaque,
+    culling : back,
+    requires : [ uv0, color, tangents ],
+    parameters : [
+        { type : sampler2d, name : albedo },
+        { type : sampler2d, name : normalMap },
+        { type : sampler2d, name : roughnessMap },
+        { type : float,  name : tiling },
+        { type : float,  name : roughnessScale },
+        { type : float,  name : metallic },
+        { type : float,  name : reflectance },
+        { type : float,  name : normalStrength },
+        { type : float3, name : tint },
+        { type : float3, name : fogColor },
+        { type : float3, name : cameraPos },
+        { type : float,  name : fogDensity }
+    ]
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+
+        vec2 uv = getUV0() * materialParams.tiling;
+        vec4 tex = texture(materialParams_albedo, uv);
+
+        vec3 tint = materialParams.tint * getColor().rgb;
+        vec3 color = tex.rgb * tint;
+
+        vec3 n = texture(materialParams_normalMap, uv).xyz * 2.0 - 1.0;
+        n.xy *= materialParams.normalStrength;
+        material.normal = normalize(n);
+
+        float rough = texture(materialParams_roughnessMap, uv).r;
+        material.roughness = clamp(rough * materialParams.roughnessScale, 0.06, 1.0);
+        material.metallic = materialParams.metallic;
+        material.reflectance = materialParams.reflectance;
+
+        float dist = length(getWorldPosition().xyz - materialParams.cameraPos);
+        float fog = 1.0 - exp(-dist * materialParams.fogDensity);
+        color = mix(color, materialParams.fogColor, clamp(fog, 0.0, 1.0));
+
+        material.baseColor = vec4(color, 1.0);
+    }
+}

@@ -1,0 +1,48 @@
+// Skybound Horizon - alpha masked foliage cards (canopies, shrubs, grass tufts).
+material {
+    name : foliage,
+    shadingModel : lit,
+    blending : masked,
+    culling : none,
+    requires : [ uv0, color, tangents ],
+    parameters : [
+        { type : sampler2d, name : albedo },
+        { type : sampler2d, name : normalMap },
+        { type : sampler2d, name : roughnessMap },
+        { type : float,  name : tiling },
+        { type : float,  name : roughnessScale },
+        { type : float,  name : reflectance },
+        { type : float,  name : normalStrength },
+        { type : float3, name : tint },
+        { type : float3, name : fogColor },
+        { type : float3, name : cameraPos },
+        { type : float,  name : fogDensity }
+    ]
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+
+        vec2 uv = getUV0() * materialParams.tiling;
+        vec4 tex = texture(materialParams_albedo, uv);
+        if (tex.a < 0.35) discard;
+
+        vec3 tint = materialParams.tint * getColor().rgb;
+        vec3 color = tex.rgb * tint;
+
+        vec3 n = texture(materialParams_normalMap, uv).xyz * 2.0 - 1.0;
+        n.xy *= materialParams.normalStrength;
+        material.normal = normalize(n);
+
+        material.roughness = clamp(texture(materialParams_roughnessMap, uv).r * materialParams.roughnessScale, 0.15, 1.0);
+        material.metallic = 0.0;
+        material.reflectance = materialParams.reflectance;
+
+        float dist = length(getWorldPosition().xyz - materialParams.cameraPos);
+        float fog = 1.0 - exp(-dist * materialParams.fogDensity);
+        color = mix(color, materialParams.fogColor, clamp(fog, 0.0, 1.0));
+
+        material.baseColor = vec4(color, 1.0);
+    }
+}

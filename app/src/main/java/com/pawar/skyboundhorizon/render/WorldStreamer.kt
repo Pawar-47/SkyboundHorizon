@@ -1,0 +1,461 @@
+package com.pawar.skyboundhorizon.render
+
+import com.google.android.filament.Engine
+import com.google.android.filament.RenderableManager
+import com.google.android.filament.Scene
+import com.google.android.filament.TransformManager
+import com.pawar.skyboundhorizon.world.Biome
+import com.pawar.skyboundhorizon.world.BiomeField
+import com.pawar.skyboundhorizon.world.Noise
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/**
+ * Streams the world in square chunks around the player with three LOD rings, merged foliage
+ * geometry (no per-tree draw calls) and a single ocean plane that follows the camera.
+ *
+ * One chunk is built per frame, nearest first, so the frame budget stays flat while flying.
+ */
+class WorldStreamer(
+    private val engine: Engine,
+    private val scene: Scene,
+    private val transforms: TransformManager,
+    private val renderables: RenderableManager,
+    private val field: BiomeField,
+    private val mats: MaterialLibrary,
+) {
+
+    companion object {
+        const val CHUNK = 192.0f
+        const val RADIUS = 4
+        const val SEA_LEVEL = 0.0f
+        private const val RES_LOD0 = 32
+        private const val RES_LOD1 = 16
+        private const val RES_LOD2 = 8
+    }
+
+    private class Chunk(
+        val cx: Int,
+        val cz: Int,
+        var lod: Int,
+        val biome: Int,
+        val entity: Int,
+        val mesh: UploadedMesh,
+        val floraEntity: Int?,
+        val floraMesh: UploadedMesh?,
+        val trunkEntity: Int?,
+        val trunkMesh: UploadedMesh?,
+    )
+
+    private class Pending(val cx: Int, val cz: Int, val lod: Int, val dist: Float)
+
+    private val chunks = HashMap<Int, Chunk>()
+    private val pending = ArrayList<Pending>(96)
+    private val sample = FloatArray(4)
+    private val normal = FloatArray(3)
+
+    private var waterEntity = 0
+    private var waterMesh: UploadedMesh? = null
+
+    private var built = 0
+    val chunkCount: Int get() = chunks.size
+    var lastBuildMs = 0L
+        private set
+
+    val seaLevel: Float get() = SEA_LEVEL
+
+    private fun key(cx: Int, cz: Int): Int = (cx + 32768) * 65536 + (cz + 32768)
+
+    private fun lodForRing(ring: Int): Int = when {
+        ring <= 1 -> 0
+        ring <= 2 -> 1
+        else -> 2
+    }
+
+    private fun resolution(lod: Int): Int = when (lod) {
+        0 -> RES_LOD0
+        1 -> RES_LOD1
+        else -> RES_LOD2
+    }
+
+    /** Queues every chunk that should exist around the player and evicts the rest. */
+    fun ensure(px: Float, pz: Float) {
+        val ccx = floor(px / CHUNK).toInt()
+        val ccz = floor(pz / CHUNK).toInt()
+        pending.clear()
+
+        val keep = HashSet<Int>((RADIUS * 2 + 3) * (RADIUS * 2 + 3))
+        for (dz in -RADIUS..RADIUS) {
+            for (dx in -RADIUS..RADIUS) {
+                val cx = ccx + dx
+                val cz = ccz + dz
+                val ring = max(abs(dx), abs(dz))
+                val k = key(cx, cz)
+                keep.add(k)
+                val lod = lodForRing(ring)
+                val existing = chunks[k]
+                if (existing == null) {
+                    val biome = field.dominant(cx * CHUNK + CHUNK * 0.5f, cz * CHUNK + CHUNK * 0.5f)
+                    if (mats.biomeTerrain[biome] != null) {
+                        pending.add(Pending(cx, cz, lod, ring.toFloat() + distToChunk(px, pz, cx, cz)))
+                    }
+                } else if (existing.lod != lod) {
+                    destroyChunk(existing)
+                    chunks.remove(k)
+                }
+            }
+        }
+        pending.sortBy { it.dist }
+        val iterator = chunks.entries.iterator()
+        while (iterator.hasNext()) {
+            val e = iterator.next()
+            if (!keep.contains(e.key)) {
+                destroyChunk(e.value)
+                iterator.remove()
+            }
+        }
+        ensureWater(px, pz)
+    }
+
+    private fun distToChunk(px: Float, pz: Float, cx: Int, cz: Int): Float {
+        val x = (cx * CHUNK + CHUNK * 0.5f) - px
+        val z = (cz * CHUNK + CHUNK * 0.5f) - pz
+        return sqrt(x * x + z * z) / CHUNK
+    }
+
+    /** Builds the next queued chunk. Returns true when one was built. */
+    fun buildNext(): Boolean {
+        if (pending.isEmpty()) return false
+        val p = pending.removeAt(0)
+        // the queue can hold stale entries after an ensure() from a later frame
+        if (chunks.containsKey(key(p.cx, p.cz))) return false
+        val biome = field.dominant(p.cx * CHUNK + CHUNK * 0.5f, p.cz * CHUNK + CHUNK * 0.5f)
+        if (mats.biomeTerrain[biome] == null) return false
+        val start = System.nanoTime()
+        buildChunk(p.cx, p.cz, p.lod, biome)
+        built++
+        lastBuildMs = (System.nanoTime() - start) / 1_000_000L
+        return true
+    }
+
+    val pendingCount: Int get() = pending.size
+
+    // --------------------------------------------------------------- terrain
+
+    private fun buildChunk(cx: Int, cz: Int, lod: Int, biome: Int) {
+        val mesh = MeshData(1024)
+        val res = resolution(lod)
+        val step = CHUNK / res
+        val ox = cx * CHUNK
+        val oz = cz * CHUNK
+        val gn = res + 3
+
+        val heights = FloatArray(gn * gn)
+        val tints = FloatArray(gn * gn * 3)
+        for (j in 0 until gn) {
+            val z = oz + (j - 1) * step
+            for (i in 0 until gn) {
+                val x = ox + (i - 1) * step
+                field.sample(x, z, sample)
+                heights[j * gn + i] = sample[0]
+                tints[(j * gn + i) * 3] = sample[1]
+                tints[(j * gn + i) * 3 + 1] = sample[2]
+                tints[(j * gn + i) * 3 + 2] = sample[3]
+            }
+        }
+
+        val base = mesh.vertexCount
+        val tintVariation = 0.92f + 0.16f * Noise.fbm(ox * 0.01f, oz * 0.01f, 77, 2)
+        for (j in 0..res) {
+            for (i in 0..res) {
+                val gi = (j + 1) * gn + (i + 1)
+                val x = ox + i * step
+                val z = oz + j * step
+                val h = heights[gi]
+                val hl = heights[(j + 1) * gn + (i)]
+                val hr = heights[(j + 1) * gn + (i + 2)]
+                val hd = heights[(j) * gn + (i + 1)]
+                val hu = heights[(j + 2) * gn + (i + 1)]
+                var nx = (hl - hr) / (2f * step)
+                var nz = (hd - hu) / (2f * step)
+                var ny = 1f
+                val len = sqrt(nx * nx + ny * ny + nz * nz)
+                nx /= len; ny /= len; nz /= len
+
+                val slope = 1f - ny
+                val rock = (slope * 2.2f).coerceIn(0f, 1f)
+                var r = tints[gi * 3]
+                var g = tints[gi * 3 + 1]
+                var b = tints[gi * 3 + 2]
+                // steep faces lose vegetation and go stony grey-brown
+                r = r * (1f - rock) + 0.42f * rock
+                g = g * (1f - rock) + 0.39f * rock
+                b = b * (1f - rock) + 0.36f * rock
+                r *= tintVariation
+                g *= tintVariation
+                b *= tintVariation
+
+                mesh.vertex(
+                    x, h, z, nx, ny, nz,
+                    1f, 0f, 0f,
+                    x * 0.0625f, z * 0.0625f,
+                    r, g, b, 1f
+                )
+            }
+        }
+        for (j in 0 until res) {
+            for (i in 0 until res) {
+                val a = base + j * (res + 1) + i
+                val bId = a + 1
+                val c = a + res + 2
+                val d = a + res + 1
+                mesh.tri(a, c, bId)
+                mesh.tri(a, d, c)
+            }
+        }
+
+        val material = mats.biomeTerrain[biome] ?: return
+        val entity = engine.createEntity()
+        transforms.create(entity)
+        transforms.setTransform(entity, Geo.mat4Identity())
+        val uploaded = mesh.upload(engine)
+        Geo.createRenderable(engine, renderables, entity, uploaded, material, castShadows = true)
+        scene.addEntity(entity)
+
+        var floraEntity: Int? = null
+        var floraMesh: UploadedMesh? = null
+        var trunkEntity: Int? = null
+        var trunkMesh: UploadedMesh? = null
+
+        if (lod <= 1 && mats.biomeCanopy[biome] != null && mats.bark != null) {
+            val flora = buildFlora(ox, oz, res, lod, heights, gn)
+            if (flora != null) {
+                if (flora.canopy.vertexCount > 0) {
+                    val e = engine.createEntity()
+                    transforms.create(e)
+                    transforms.setTransform(e, Geo.mat4Identity())
+                    val m = flora.canopy.upload(engine)
+                    Geo.createRenderable(engine, renderables, e, m, mats.biomeCanopy[biome]!!, castShadows = false)
+                    scene.addEntity(e)
+                    floraEntity = e
+                    floraMesh = m
+                }
+                if (flora.trunks.vertexCount > 0) {
+                    val e = engine.createEntity()
+                    transforms.create(e)
+                    transforms.setTransform(e, Geo.mat4Identity())
+                    val m = flora.trunks.upload(engine)
+                    Geo.createRenderable(engine, renderables, e, m, mats.bark!!, castShadows = true)
+                    scene.addEntity(e)
+                    trunkEntity = e
+                    trunkMesh = m
+                }
+            }
+        }
+
+        chunks[key(cx, cz)] = Chunk(cx, cz, lod, biome, entity, uploaded, floraEntity, floraMesh, trunkEntity, trunkMesh)
+    }
+
+    private class Flora(val canopy: MeshData, val trunks: MeshData)
+
+    private fun buildFlora(ox: Float, oz: Float, res: Int, lod: Int, heights: FloatArray, gn: Int): Flora? {
+        val biomeWeights = FloatArray(Biome.COUNT)
+        field.weights(ox + CHUNK * 0.5f, oz + CHUNK * 0.5f, biomeWeights)
+        var density = 0f
+        for (i in 0 until Biome.COUNT) density += biomeWeights[i] * Biome.values()[i].treeDensity
+        if (density < 0.03f) return null
+
+        val canopy = MeshData(1024)
+        val trunks = MeshData(512)
+        val cells = if (lod == 0) 9 else 5
+        val cellSize = CHUNK / cells
+        val step = CHUNK / res
+
+        for (cz in 0 until cells) {
+            for (cx in 0 until cells) {
+                val hx = Noise.rand(cx + (ox / cellSize).toInt(), cz + (oz / cellSize).toInt(), 991)
+                val hz = Noise.rand(cx + (ox / cellSize).toInt(), cz + (oz / cellSize).toInt(), 997)
+                val pick = Noise.rand(cx + (ox / cellSize).toInt() * 3, cz + (oz / cellSize).toInt() * 5, 1993)
+                val lx = ox + (cx + 0.15f + 0.7f * hx) * cellSize
+                val lz = oz + (cz + 0.15f + 0.7f * hz) * cellSize
+
+                field.sample(lx, lz, sample)
+                val ground = sample[0]
+                if (ground < SEA_LEVEL + 1.2f) continue
+                field.weights(lx, lz, biomeWeights)
+                var localDensity = 0f
+                var tintR = 0f
+                var tintG = 0f
+                var tintB = 0f
+                for (i in 0 until Biome.COUNT) {
+                    val w = biomeWeights[i]
+                    localDensity += w * Biome.values()[i].treeDensity
+                    tintR += w * Biome.values()[i].tintR
+                    tintG += w * Biome.values()[i].tintG
+                    tintB += w * Biome.values()[i].tintB
+                }
+                if (pick > localDensity) continue
+
+                field.normal(lx, lz, normal)
+                if (normal[1] < 0.80f) continue
+
+                val size = 0.75f + 0.55f * Noise.rand(cx * 7 + 11, cz * 13 + 5, 4409)
+                val trunkH = if (lod == 0) 5.4f * size else 4.2f * size
+                val radius = (0.30f + 0.16f * size)
+                val shade = 0.86f + 0.28f * Noise.rand(cx + 3, cz + 9, 881)
+                val cr = tintR * shade
+                val cg = tintG * shade
+                val cb = tintB * shade
+
+                addTrunk(trunks, lx, ground, lz, trunkH, radius, cr * 0.85f, cg * 0.8f, cb * 0.78f)
+                addCanopy(canopy, lx, ground + trunkH, lz, size, cr, cg, cb, if (lod == 0) 3 else 2)
+            }
+        }
+
+        if (lod == 0) {
+            // low shrubs and grass cards to break up the ground plane
+            for (k in 0 until 14) {
+                val rx = Noise.rand(k + (ox / 8f).toInt(), 3, 6151)
+                val rz = Noise.rand(k + 7, (oz / 8f).toInt(), 6173)
+                val lx = ox + rx * CHUNK
+                val lz = oz + rz * CHUNK
+                field.sample(lx, lz, sample)
+                val ground = sample[0]
+                if (ground < SEA_LEVEL + 0.8f) continue
+                addTuft(
+                    canopy, lx, ground, lz,
+                    1.1f + 0.9f * Noise.rand(k, 5, 7127),
+                    sample[1], sample[2], sample[3]
+                )
+            }
+        }
+        return Flora(canopy, trunks)
+    }
+
+    private fun addTrunk(mesh: MeshData, x: Float, y: Float, z: Float, height: Float, radius: Float, r: Float, g: Float, b: Float) {
+        val sides = 4
+        for (s in 0 until sides) {
+            val a0 = (s.toFloat() / sides) * 6.2831855f
+            val a1 = ((s + 1).toFloat() / sides) * 6.2831855f
+            val c0 = cos(a0)
+            val s0 = sin(a0)
+            val c1 = cos(a1)
+            val s1 = sin(a1)
+            val nx = (c0 + c1) * 0.5f
+            val nz = (s0 + s1) * 0.5f
+            val nl = sqrt(nx * nx + nz * nz)
+            val vbase = mesh.vertexCount
+            mesh.vertex(x + c0 * radius, y, z + s0 * radius, nx / nl, 0f, nz / nl, -s0, 0f, c0, 0f, 1f, r * 0.8f, g * 0.8f, b * 0.8f)
+            mesh.vertex(x + c1 * radius, y, z + s1 * radius, nx / nl, 0f, nz / nl, -s1, 0f, c1, 1f, 1f, r * 0.8f, g * 0.8f, b * 0.8f)
+            mesh.vertex(x + c1 * radius * 0.6f, y + height, z + s1 * radius * 0.6f, nx / nl, 0.15f, nz / nl, -s1, 0f, c1, 1f, 0f, r, g, b)
+            mesh.vertex(x + c0 * radius * 0.6f, y + height, z + s0 * radius * 0.6f, nx / nl, 0.15f, nz / nl, -s0, 0f, c0, 0f, 0f, r, g, b)
+            mesh.quad(vbase, vbase + 3, vbase + 2, vbase + 1)
+        }
+    }
+
+    private fun addCanopy(mesh: MeshData, x: Float, y: Float, z: Float, size: Float, r: Float, g: Float, b: Float, cards: Int) {
+        val w = 2.35f * size
+        val h = 3.6f * size
+        val yBottom = y - h * 0.32f
+        val yTop = y + h * 0.68f
+        for (c in 0 until cards) {
+            val angle = (c.toFloat() / cards) * 3.1415927f
+            val ca = cos(angle)
+            val sa = sin(angle)
+            val p0 = floatArrayOf(x - w * ca, yBottom, z - w * sa)
+            val p1 = floatArrayOf(x + w * ca, yBottom, z + w * sa)
+            val p2 = floatArrayOf(x + w * ca, yTop, z + w * sa)
+            val p3 = floatArrayOf(x - w * ca, yTop, z - w * sa)
+            Geo.card(mesh, p0, p1, p2, p3, 1f, 1f, r, g, b)
+        }
+    }
+
+    private fun addTuft(mesh: MeshData, x: Float, y: Float, z: Float, size: Float, r: Float, g: Float, b: Float) {
+        val w = size * 0.9f
+        val h = size
+        for (c in 0 until 2) {
+            val angle = c * 1.5707964f + 0.4f
+            val ca = cos(angle)
+            val sa = sin(angle)
+            val p0 = floatArrayOf(x - w * ca, y, z - w * sa)
+            val p1 = floatArrayOf(x + w * ca, y, z + w * sa)
+            val p2 = floatArrayOf(x + w * ca, y + h, z + w * sa)
+            val p3 = floatArrayOf(x - w * ca, y + h, z - w * sa)
+            Geo.card(mesh, p0, p1, p2, p3, 1f, 1f, r * 1.05f, g * 1.05f, b * 0.95f)
+        }
+    }
+
+    // --------------------------------------------------------------- water
+
+    private fun ensureWater(px: Float, pz: Float) {
+        val material = mats.water
+        if (material == null) return
+        if (waterEntity == 0) {
+            val mesh = MeshData(16)
+            val extent = 2600f
+            val y = SEA_LEVEL
+            val base = mesh.vertexCount
+            mesh.vertex(-extent, y, -extent, 0f, 1f, 0f, 1f, 0f, 0f, -extent * 0.06f, -extent * 0.06f, 1f, 1f, 1f)
+            mesh.vertex(extent, y, -extent, 0f, 1f, 0f, 1f, 0f, 0f, extent * 0.06f, -extent * 0.06f, 1f, 1f, 1f)
+            mesh.vertex(extent, y, extent, 0f, 1f, 0f, 1f, 0f, 0f, extent * 0.06f, extent * 0.06f, 1f, 1f, 1f)
+            mesh.vertex(-extent, y, extent, 0f, 1f, 0f, 1f, 0f, 0f, -extent * 0.06f, extent * 0.06f, 1f, 1f, 1f)
+            mesh.quad(base, base + 3, base + 2, base + 1)
+            val e = engine.createEntity()
+            transforms.create(e)
+            transforms.setTransform(e, Geo.mat4Identity())
+            val uploaded = mesh.upload(engine)
+            Geo.createRenderable(engine, renderables, e, uploaded, material, castShadows = false, receiveShadows = false, priority = 6)
+            scene.addEntity(e)
+            waterEntity = e
+            waterMesh = uploaded
+        }
+        val cx = Math.round(px / 16f) * 16f
+        val cz = Math.round(pz / 16f) * 16f
+        transforms.setTransform(waterEntity, Geo.mat4Translation(FloatArray(16), cx, 0f, cz))
+    }
+
+    // --------------------------------------------------------------- teardown
+
+    private fun destroyChunk(chunk: Chunk) {
+        renderables.destroy(chunk.entity)
+        transforms.destroy(chunk.entity)
+        scene.removeEntity(chunk.entity)
+        engine.destroyEntity(chunk.entity)
+        chunk.mesh.destroy(engine)
+        chunk.floraEntity?.let {
+            renderables.destroy(it)
+            transforms.destroy(it)
+            scene.removeEntity(it)
+            engine.destroyEntity(it)
+        }
+        chunk.floraMesh?.destroy(engine)
+        chunk.trunkEntity?.let {
+            renderables.destroy(it)
+            transforms.destroy(it)
+            scene.removeEntity(it)
+            engine.destroyEntity(it)
+        }
+        chunk.trunkMesh?.destroy(engine)
+    }
+
+    fun destroy() {
+        for (c in chunks.values.toList()) destroyChunk(c)
+        chunks.clear()
+        pending.clear()
+        if (waterEntity != 0) {
+            renderables.destroy(waterEntity)
+            transforms.destroy(waterEntity)
+            scene.removeEntity(waterEntity)
+            engine.destroyEntity(waterEntity)
+            waterEntity = 0
+        }
+        waterMesh?.destroy(engine)
+        waterMesh = null
+    }
+
+    fun terrainHeight(x: Float, z: Float): Float = field.height(x, z)
+}
