@@ -66,6 +66,40 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
         sunColor = floatArrayOf(1.0f, 0.97f - warm * 0.12f, 0.90f - warm * 0.30f)
         sunIntensity = 96000.0f * (0.65f + 0.35f * sin(el).coerceAtLeast(0.05f))
 
+        // If the previous run died in the sky build, start flat instead of crashing again.
+        if (Diag.previousStage() == "sky") {
+            Diag.log("sky: safe mode (previous run crashed here)")
+            buildSolidSky()
+            return
+        }
+
+        Diag.beginStage("sky")
+        try {
+            buildAtmosphere()
+        } finally {
+            Diag.endStage()
+        }
+    }
+
+    private fun buildSolidSky() {
+        horizonColor = floatArrayOf(0.62f, 0.74f, 0.90f)
+        zenithColor = floatArrayOf(0.30f, 0.48f, 0.78f)
+        skybox = Skybox.Builder().color(0.52f, 0.66f, 0.86f).build(engine)
+        scene.setSkybox(skybox)
+        val shadow = LightManager.ShadowOptions().apply { mapSize = 1024 }
+        sunEntity = EntityManager.get().create()
+        LightManager.Builder(LightManager.Type.DIRECTIONAL)
+            .color(sunColor[0], sunColor[1], sunColor[2])
+            .intensity(sunIntensity)
+            .direction(-sunDirection[0], -sunDirection[1], -sunDirection[2])
+            .castShadows(false)
+            .shadowOptions(shadow)
+            .build(engine, sunEntity)
+        scene.addEntity(sunEntity)
+        Diag.log("sky: flat skybox + sun")
+    }
+
+    private fun buildAtmosphere() {
         val generated = generateFaceData()
         val data = generated.first
         horizonColor = generated.second

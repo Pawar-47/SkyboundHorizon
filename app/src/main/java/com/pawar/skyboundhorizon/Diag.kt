@@ -76,6 +76,27 @@ object Diag {
         }
     }
 
+    /**
+     * Records which step is running, so a native crash inside it is visible on the next launch
+     * and the renderer can start in a reduced mode instead of dying again.
+     */
+    fun beginStage(name: String) {
+        try {
+            prefs?.edit()?.putString("stage", name)?.apply()
+        } catch (t: Throwable) {
+        }
+    }
+
+    fun endStage() {
+        beginStage("")
+    }
+
+    fun previousStage(): String = try {
+        prefs?.getString("stage", "") ?: ""
+    } catch (t: Throwable) {
+        ""
+    }
+
     fun fail(message: String, t: Throwable? = null) {
         fatal = message
         log("FAIL $message")
