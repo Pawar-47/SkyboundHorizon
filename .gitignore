@@ -14,6 +14,3 @@ app/src/main/assets/materials/
 
 # Filament release AARs are fetched by CI into app/libs
 app/libs/
-
-# Emulator screenshots / logcat committed by CI
-ci/
