@@ -84,7 +84,7 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
     private fun buildSolidSky() {
         horizonColor = floatArrayOf(0.62f, 0.74f, 0.90f)
         zenithColor = floatArrayOf(0.30f, 0.48f, 0.78f)
-        skybox = Skybox.Builder().color(0.52f, 0.66f, 0.86f).build(engine)
+        skybox = Skybox.Builder().color(0.52f, 0.66f, 0.86f, 1.0f).build(engine)
         scene.setSkybox(skybox)
         val shadow = LightManager.ShadowOptions().apply { mapSize = 1024 }
         sunEntity = EntityManager.get().create()
