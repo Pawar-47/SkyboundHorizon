@@ -13,6 +13,7 @@ import com.pawar.skyboundhorizon.game.CameraRig
 import com.pawar.skyboundhorizon.game.InputState
 import com.pawar.skyboundhorizon.game.Mode
 import com.pawar.skyboundhorizon.game.Player
+import com.pawar.skyboundhorizon.game.Predator
 import com.pawar.skyboundhorizon.game.SaveData
 import com.pawar.skyboundhorizon.game.Snapshot
 import com.pawar.skyboundhorizon.game.UiCommand
@@ -67,6 +68,9 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
     private var streamer: WorldStreamer? = null
     private var bird: BirdModel? = null
     private var collectibles: CollectibleField? = null
+    private val predators = ArrayList<Predator>(2)
+    private val predatorModels = ArrayList<BirdModel>(2)
+    private var threat = 0f
 
     private var started = false
     private var mode = Mode.LOADING
@@ -259,11 +263,71 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
                 val got = it.update(dt, player.pos[0], player.pos[1], player.pos[2])
                 if (got > 0) runShards += got
             }
+            updatePredators(dt)
             if (player.crashed) finishFlight()
             if (player.lastDamage > 0f) cameraRig.addShake(0.25f)
         } else {
             collectibles?.update(dt, player.pos[0], player.pos[1], player.pos[2])
+            threat = 0f
         }
+    }
+
+    private fun ensurePredators() {
+        if (predators.isNotEmpty()) return
+        val base = mats.plumage ?: return
+        val variant = mats.createBirdVariant(0.44f, 0.42f, 0.55f) ?: base
+        for (i in 0 until 2) {
+            val model = BirdModel(
+                engine, scene,
+                engine.transformManager,
+                engine.renderableManager,
+                variant,
+                1.35f + i * 0.12f
+            )
+            model.create()
+            model.visible = false
+            predators.add(Predator(i))
+            predatorModels.add(model)
+        }
+    }
+
+    private fun updatePredators(dt: Float) {
+        if (predators.isEmpty()) return
+        var maxThreat = 0f
+        for (i in predators.indices) {
+            val p = predators[i]
+            val model = predatorModels[i]
+            if (!p.alive) {
+                model.visible = false
+                if (elapsed > 9f + i * 16f) {
+                    p.spawn(player.pos[0], player.pos[1], player.pos[2], player.heading)
+                    model.visible = true
+                }
+                continue
+            }
+            val ground = field.height(p.pos[0], p.pos[2])
+            if (p.update(dt, player, ground)) {
+                player.damage(0.26f)
+                cameraRig.addShake(0.95f)
+                if (player.crashed) finishFlight()
+            }
+            val dx = p.pos[0] - player.pos[0]
+            val dz = p.pos[2] - player.pos[2]
+            if (dx * dx + dz * dz > 810000f) {
+                p.despawn()
+                model.visible = false
+            } else {
+                model.pose(
+                    p.pos[0], p.pos[1], p.pos[2],
+                    p.right[0], p.right[1], p.right[2],
+                    p.up[0], p.up[1], p.up[2],
+                    p.forward[0], p.forward[1], p.forward[2],
+                    p.flap
+                )
+            }
+            maxThreat = maxOf(maxThreat, p.threat(player))
+        }
+        threat = maxThreat
     }
 
     private fun autopilot(ground: Float): InputState {
@@ -328,6 +392,10 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         elapsed = 0f
         collectibles?.reset()
         streamTimer = 1f
+        ensurePredators()
+        for (p in predators) p.despawn()
+        for (m in predatorModels) m.visible = false
+        threat = 0f
         mode = Mode.FLYING
         publishSnapshot()
     }
@@ -367,6 +435,9 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
                     cameraRig.snap(player)
                     elapsed = 0f
                     runShards = 0
+                    threat = 0f
+                    for (p in predators) p.despawn()
+                    for (m in predatorModels) m.visible = false
                     collectibles?.reset()
                     publishSnapshot()
                 }
@@ -399,6 +470,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
             boosting = player.boosting,
             rollReady = player.rollTime <= 0f && player.rollCooldown <= 0f,
             fps = fps,
+            threat = threat,
             lastRunShards = lastRunShards,
             lastRunScore = lastRunScore,
             newBest = newBest,
@@ -407,6 +479,9 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
 
     fun destroy() {
         if (!started) return
+        for (m in predatorModels) m.destroy()
+        predatorModels.clear()
+        predators.clear()
         bird?.destroy()
         bird = null
         collectibles?.destroy()

@@ -153,6 +153,14 @@ class Player {
         return t * 6.2831855f
     }
 
+    /** External damage (predator strike). Ignored while invulnerable or after a crash. */
+    fun damage(amount: Float) {
+        if (crashed || invulnerable > 0f) return
+        health = (health - amount).coerceAtLeast(0f)
+        lastDamage = amount
+        if (health <= 0f) crashed = true
+    }
+
     private fun recomputeBasis() {
         val cp = cos(pitch)
         val sp = sin(pitch)

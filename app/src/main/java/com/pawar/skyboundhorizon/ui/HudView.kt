@@ -230,6 +230,23 @@ class HudView(context: Context) : View(context) {
         drawPauseButton(canvas)
         drawControls(canvas, snap)
         drawReadout(canvas, snap)
+        drawThreat(canvas, snap)
+    }
+
+    private fun drawThreat(canvas: Canvas, snap: Snapshot) {
+        val t = snap.threat
+        if (t < 0.08f) return
+        strokeStyle(Ui.translucent(Ui.DANGER, t * 0.55f), 3f)
+        canvas.drawRoundRect(RectF(2f * dp, 2f * dp, w - 2f * dp, h - 2f * dp), 20f * dp, 20f * dp, stroke)
+
+        val message = if (t > 0.72f) "STRIKE INBOUND  ·  ROLL TO EVADE" else "DRAKE ON YOUR TAIL"
+        val y = 74f * dp
+        val rect = RectF(w * 0.5f - 165f * dp, y - 24f * dp, w * 0.5f + 165f * dp, y + 8f * dp)
+        fillStyle(Ui.translucent(0xFF3A0A12.toInt(), 0.55f + 0.35f * t))
+        canvas.drawRoundRect(rect, 16f * dp, 16f * dp, fill)
+        strokeStyle(Ui.translucent(Ui.DANGER, 0.5f + 0.4f * t), 1.4f)
+        canvas.drawRoundRect(rect, 16f * dp, 16f * dp, stroke)
+        labelCentred(canvas, message, w * 0.5f, y, 10f * dp, Ui.DANGER, 0.16f)
     }
 
     private fun drawVitals(canvas: Canvas, snap: Snapshot) {
