@@ -67,6 +67,23 @@ jobs:
       - name: Report APK
         run: ls -lh app/build/outputs/apk/release/
 
+      - name: Inspect the packaged Filament library
+        run: |
+          set -euo pipefail
+          apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          rm -rf /tmp/apkcheck && mkdir -p /tmp/apkcheck
+          unzip -o -q "$apk" 'lib/arm64-v8a/*' -d /tmp/apkcheck || true
+          so=/tmp/apkcheck/lib/arm64-v8a/libfilament-jni.so
+          if [ ! -f "$so" ]; then
+            echo "::warning::libfilament-jni.so is not packaged for arm64-v8a"
+            exit 0
+          fi
+          echo "== JNI entry points for Engine"
+          readelf --dyn-syms "$so" | grep -i "nCreateBuilder\|Java_com_google_android_filament_Engine" | head -20 || echo "NO Engine JNI SYMBOLS"
+          echo "== JNI_OnLoad present?"
+          readelf --dyn-syms "$so" | grep -i "JNI_OnLoad" || echo "no JNI_OnLoad export"
+          echo "== exported dynamic symbols: $(readelf --dyn-syms "$so" | wc -l)"
+
       - name: Verify the APK really carries Filament and the materials
         run: |
           set -euo pipefail
