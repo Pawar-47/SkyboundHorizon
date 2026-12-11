@@ -26,18 +26,19 @@ class BirdModel(
     private val scale: Float = 1.0f,
 ) {
 
-    private var rootEntity = 0
-    private var bodyEntity = 0
-    private var innerLeft = 0
-    private var innerRight = 0
-    private var outerLeft = 0
-    private var outerRight = 0
+    /**
+     * Filament's TransformManager addresses components by *instance*, not by entity, so both are
+     * kept: the entity for the scene and the renderable, the instance for every transform call.
+     */
+    private class Part(val entity: Int, val transform: Int, val mesh: UploadedMesh)
 
-    private var bodyMesh: UploadedMesh? = null
-    private var innerMesh: UploadedMesh? = null
-    private var innerMeshL: UploadedMesh? = null
-    private var outerMesh: UploadedMesh? = null
-    private var outerMeshL: UploadedMesh? = null
+    private var rootEntity = 0
+    private var rootTransform = 0
+    private var body: Part? = null
+    private var innerLeft: Part? = null
+    private var innerRight: Part? = null
+    private var outerLeft: Part? = null
+    private var outerRight: Part? = null
 
     private val matrix = FloatArray(16)
     private val innerMatrix = FloatArray(16)
@@ -64,48 +65,27 @@ class BirdModel(
 
     fun create() {
         rootEntity = EntityManager.get().create()
-        transforms.create(rootEntity)
-        transforms.setTransform(rootEntity, Geo.mat4Identity())
+        rootTransform = transforms.create(rootEntity)
+        transforms.setTransform(rootTransform, Geo.mat4Identity())
         scene.addEntity(rootEntity)
-        com.pawar.skyboundhorizon.Diag.log("bird: root")
 
-        val body = buildPart(buildBody(), rootEntity, Geo.mat4Identity())
-        bodyEntity = body.first
-        bodyMesh = body.second
-        com.pawar.skyboundhorizon.Diag.log("bird: body")
-
-        val right = buildPart(buildWing(1f, true), rootEntity, Geo.mat4Translation(FloatArray(16), shoulderX, 0f, 0f))
-        innerRight = right.first
-        innerMesh = right.second
-        com.pawar.skyboundhorizon.Diag.log("bird: inner right")
-
-        val left = buildPart(buildWing(-1f, true), rootEntity, Geo.mat4Translation(FloatArray(16), -shoulderX, 0f, 0f))
-        innerLeft = left.first
-        innerMeshL = left.second
-        com.pawar.skyboundhorizon.Diag.log("bird: inner left")
-
-        val outerR = buildPart(buildWing(1f, false), innerRight, Geo.mat4Translation(FloatArray(16), elbowX, 0f, 0f))
-        outerRight = outerR.first
-        outerMesh = outerR.second
-        com.pawar.skyboundhorizon.Diag.log("bird: outer right")
-
-        val outerL = buildPart(buildWing(-1f, false), innerLeft, Geo.mat4Translation(FloatArray(16), -elbowX, 0f, 0f))
-        outerLeft = outerL.first
-        outerMeshL = outerL.second
-        com.pawar.skyboundhorizon.Diag.log("bird: outer left")
+        body = buildPart(buildBody(), rootTransform, Geo.mat4Identity())
+        val innerR = buildPart(buildWing(1f, true), rootTransform, Geo.mat4Translation(FloatArray(16), shoulderX, 0f, 0f))
+        val innerL = buildPart(buildWing(-1f, true), rootTransform, Geo.mat4Translation(FloatArray(16), -shoulderX, 0f, 0f))
+        innerRight = innerR
+        innerLeft = innerL
+        outerRight = buildPart(buildWing(1f, false), innerR.transform, Geo.mat4Translation(FloatArray(16), elbowX, 0f, 0f))
+        outerLeft = buildPart(buildWing(-1f, false), innerL.transform, Geo.mat4Translation(FloatArray(16), -elbowX, 0f, 0f))
     }
 
-    private fun buildPart(mesh: MeshData, parent: Int, local: FloatArray): Pair<Int, UploadedMesh> {
+    private fun buildPart(mesh: MeshData, parentTransform: Int, local: FloatArray): Part {
         val entity = EntityManager.get().create()
-        transforms.create(entity)
-        transforms.setParent(entity, parent)
-        transforms.setTransform(entity, local)
-        com.pawar.skyboundhorizon.Diag.log("part: entity")
+        val instance = transforms.create(entity)
+        transforms.setParent(instance, parentTransform)
+        transforms.setTransform(instance, local)
         val uploaded = mesh.upload(engine)
-        com.pawar.skyboundhorizon.Diag.log("part: mesh ${mesh.vertexCount}v ${mesh.indexCount}i")
         Geo.createRenderable(engine, renderables, entity, uploaded, material, castShadows = true, receiveShadows = true)
-        com.pawar.skyboundhorizon.Diag.log("part: renderable")
-        return entity to uploaded
+        return Part(entity, instance, uploaded)
     }
 
     // ---------------------------------------------------------------- body
@@ -381,7 +361,7 @@ class BirdModel(
         matrix[4] = ux * s; matrix[5] = uy * s; matrix[6] = uz * s; matrix[7] = 0f
         matrix[8] = -fx * s; matrix[9] = -fy * s; matrix[10] = -fz * s; matrix[11] = 0f
         matrix[12] = px; matrix[13] = py; matrix[14] = pz; matrix[15] = 1f
-        transforms.setTransform(rootEntity, matrix)
+        transforms.setTransform(rootTransform, matrix)
 
         val innerAngle = 0.62f * sin(flapPhase) + 0.04f
         val outerAngle = 0.78f * sin(flapPhase - 0.55f) + 0.10f
@@ -391,56 +371,52 @@ class BirdModel(
         innerMatrix[4] *= s; innerMatrix[5] *= s; innerMatrix[6] *= s
         innerMatrix[8] *= s; innerMatrix[9] *= s; innerMatrix[10] *= s
         innerMatrix[12] = shoulderX * s
-        transforms.setTransform(innerRight, innerMatrix)
+        innerRight?.let { transforms.setTransform(it.transform, innerMatrix) }
 
         Geo.mat4RotationZ(innerMatrix, -innerAngle, -shoulderX * s)
         innerMatrix[0] *= s; innerMatrix[1] *= s; innerMatrix[2] *= s
         innerMatrix[4] *= s; innerMatrix[5] *= s; innerMatrix[6] *= s
         innerMatrix[8] *= s; innerMatrix[9] *= s; innerMatrix[10] *= s
         innerMatrix[12] = -shoulderX * s
-        transforms.setTransform(innerLeft, innerMatrix)
+        innerLeft?.let { transforms.setTransform(it.transform, innerMatrix) }
 
         Geo.mat4RotationZ(outerMatrix, outerAngle, elbowX * s)
         outerMatrix[0] *= s; outerMatrix[1] *= s; outerMatrix[2] *= s
         outerMatrix[4] *= s; outerMatrix[5] *= s; outerMatrix[6] *= s
         outerMatrix[8] *= s; outerMatrix[9] *= s; outerMatrix[10] *= s
         outerMatrix[12] = elbowX * s
-        transforms.setTransform(outerRight, outerMatrix)
+        outerRight?.let { transforms.setTransform(it.transform, outerMatrix) }
 
         Geo.mat4RotationZ(outerMatrix, -outerAngle, -elbowX * s)
         outerMatrix[0] *= s; outerMatrix[1] *= s; outerMatrix[2] *= s
         outerMatrix[4] *= s; outerMatrix[5] *= s; outerMatrix[6] *= s
         outerMatrix[8] *= s; outerMatrix[9] *= s; outerMatrix[10] *= s
         outerMatrix[12] = -elbowX * s
-        transforms.setTransform(outerLeft, outerMatrix)
+        outerLeft?.let { transforms.setTransform(it.transform, outerMatrix) }
 
         if (bank != 0f) Unit
     }
 
     fun destroy() {
-        for (e in intArrayOf(outerLeft, outerRight, innerLeft, innerRight, bodyEntity, rootEntity)) {
-            if (e != 0) {
-                renderables.destroy(e)
-                transforms.destroy(e)
-                scene.removeEntity(e)
-                EntityManager.get().destroy(e)
-            }
+        for (p in arrayOf(outerLeft, outerRight, innerLeft, innerRight, body)) {
+            if (p == null) continue
+            renderables.destroy(p.entity)
+            transforms.destroy(p.entity)
+            scene.removeEntity(p.entity)
+            EntityManager.get().destroy(p.entity)
+            p.mesh.destroy(engine)
+        }
+        if (rootEntity != 0) {
+            transforms.destroy(rootEntity)
+            scene.removeEntity(rootEntity)
+            EntityManager.get().destroy(rootEntity)
         }
         rootEntity = 0
-        bodyEntity = 0
-        innerLeft = 0
-        innerRight = 0
-        outerLeft = 0
-        outerRight = 0
-        bodyMesh?.destroy(engine)
-        innerMesh?.destroy(engine)
-        innerMeshL?.destroy(engine)
-        outerMesh?.destroy(engine)
-        outerMeshL?.destroy(engine)
-        bodyMesh = null
-        innerMesh = null
-        innerMeshL = null
-        outerMesh = null
-        outerMeshL = null
+        rootTransform = 0
+        body = null
+        innerLeft = null
+        innerRight = null
+        outerLeft = null
+        outerRight = null
     }
 }

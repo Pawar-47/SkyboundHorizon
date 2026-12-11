@@ -33,7 +33,16 @@ class CollectibleField(
         private const val PICK_RADIUS = 5.0f
     }
 
-    private class Shard(val entity: Int, val x: Float, val y: Float, val z: Float, var phase: Float, val spin: Float)
+    /** The entity drives the scene and the renderable; [transform] is its component instance. */
+    private class Shard(
+        val entity: Int,
+        val transform: Int,
+        val x: Float,
+        val y: Float,
+        val z: Float,
+        var phase: Float,
+        val spin: Float,
+    )
 
     private val active = HashMap<Int, Shard>()
     private var mesh: UploadedMesh? = null
@@ -125,7 +134,7 @@ class CollectibleField(
                 sa, 0f, ca,
                 s.x, s.y + bob, s.z
             )
-            transforms.setTransform(s.entity, matrix)
+            transforms.setTransform(s.transform, matrix)
 
             val ddx = s.x - px
             val ddy = s.y + bob - py
@@ -145,14 +154,18 @@ class CollectibleField(
     private fun spawn(k: Int, x: Float, y: Float, z: Float) {
         val m = mesh ?: return
         val entity = EntityManager.get().create()
-        transforms.create(entity)
-        transforms.setTransform(entity, Geo.mat4Translation(FloatArray(16), x, y, z))
+        val transform = transforms.create(entity)
+        transforms.setTransform(transform, Geo.mat4Translation(FloatArray(16), x, y, z))
         Geo.createRenderable(
             engine, renderables, entity, m, material,
             castShadows = false, receiveShadows = false, culling = true, priority = 6
         )
         scene.addEntity(entity)
-        active[k] = Shard(entity, x, y, z, Noise.rand(x.toInt(), z.toInt(), 31) * 6.28f, Noise.rand(x.toInt(), z.toInt(), 57) * 6.28f)
+        active[k] = Shard(
+            entity, transform, x, y, z,
+            Noise.rand(x.toInt(), z.toInt(), 31) * 6.28f,
+            Noise.rand(x.toInt(), z.toInt(), 57) * 6.28f
+        )
     }
 
     private fun release(shard: Shard) {

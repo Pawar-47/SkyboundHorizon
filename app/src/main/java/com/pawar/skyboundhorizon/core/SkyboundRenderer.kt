@@ -396,7 +396,6 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
                 it
             ).also { model -> model.create() }
         }
-        Diag.log("title: bird ${if (bird == null) "no plumage" else "ready"}")
         collectibles = mats.crystal?.let {
             CollectibleField(
                 engine, scene,
@@ -405,7 +404,6 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
                 it, field
             )
         }
-        Diag.log("title: shards ${if (collectibles == null) "no crystal" else "ready"}")
         publishSnapshot()
     }
 

@@ -66,18 +66,26 @@ class WorldStreamer(
         private const val RES_LOD2 = 8
     }
 
+    /**
+     * A streamed chunk. Filament addresses transform components by instance, so each entity
+     * carries its own transform instance next to it.
+     */
     private class Chunk(
         val cx: Int,
         val cz: Int,
         var lod: Int,
         val biome: Int,
         val entity: Int,
+        val transform: Int,
         val mesh: UploadedMesh,
         val floraEntity: Int?,
+        val floraTransform: Int?,
         val floraMesh: UploadedMesh?,
         val trunkEntity: Int?,
+        val trunkTransform: Int?,
         val trunkMesh: UploadedMesh?,
         val propsEntity: Int?,
+        val propsTransform: Int?,
         val propsMesh: UploadedMesh?,
     )
 
@@ -89,6 +97,7 @@ class WorldStreamer(
     private val normal = FloatArray(3)
 
     private var waterEntity = 0
+    private var waterTransform = 0
     private var waterMesh: UploadedMesh? = null
 
     private var built = 0
@@ -172,9 +181,6 @@ class WorldStreamer(
         buildChunk(p.cx, p.cz, p.lod, biome, near)
         built++
         lastBuildMs = (System.nanoTime() - start) / 1_000_000L
-        if (built == 1) {
-            com.pawar.skyboundhorizon.Diag.log("chunk ${p.cx},${p.cz} ${lastBuildMs}ms")
-        }
         return true
     }
 
@@ -256,15 +262,17 @@ class WorldStreamer(
 
         val material = mats.biomeTerrain[biome] ?: return
         val entity = EntityManager.get().create()
-        transforms.create(entity)
-        transforms.setTransform(entity, Geo.mat4Identity())
+        val transform = transforms.create(entity)
+        transforms.setTransform(transform, Geo.mat4Identity())
         val uploaded = mesh.upload(engine)
         Geo.createRenderable(engine, renderables, entity, uploaded, material, castShadows = true)
         scene.addEntity(entity)
 
         var floraEntity: Int? = null
+        var floraTransform: Int? = null
         var floraMesh: UploadedMesh? = null
         var trunkEntity: Int? = null
+        var trunkTransform: Int? = null
         var trunkMesh: UploadedMesh? = null
 
         val useProps = lod == 0 && near && mats.forest != null && propTree != null
@@ -273,47 +281,52 @@ class WorldStreamer(
             if (flora != null) {
                 if (flora.canopy.vertexCount > 0) {
                     val e = EntityManager.get().create()
-                    transforms.create(e)
-                    transforms.setTransform(e, Geo.mat4Identity())
+                    val t = transforms.create(e)
+                    transforms.setTransform(t, Geo.mat4Identity())
                     val m = flora.canopy.upload(engine)
                     Geo.createRenderable(engine, renderables, e, m, mats.biomeCanopy[biome]!!, castShadows = false)
                     scene.addEntity(e)
                     floraEntity = e
+                    floraTransform = t
                     floraMesh = m
                 }
                 if (flora.trunks.vertexCount > 0) {
                     val e = EntityManager.get().create()
-                    transforms.create(e)
-                    transforms.setTransform(e, Geo.mat4Identity())
+                    val t = transforms.create(e)
+                    transforms.setTransform(t, Geo.mat4Identity())
                     val m = flora.trunks.upload(engine)
                     Geo.createRenderable(engine, renderables, e, m, mats.bark!!, castShadows = true)
                     scene.addEntity(e)
                     trunkEntity = e
+                    trunkTransform = t
                     trunkMesh = m
                 }
             }
         }
 
         var propsEntity: Int? = null
+        var propsTransform: Int? = null
         var propsMesh: UploadedMesh? = null
         if (useProps) {
             val props = buildProps(ox, oz)
             if (props != null && props.vertexCount > 0) {
                 val e = EntityManager.get().create()
-                transforms.create(e)
-                transforms.setTransform(e, Geo.mat4Identity())
+                val t = transforms.create(e)
+                transforms.setTransform(t, Geo.mat4Identity())
                 val m = props.upload(engine)
                 Geo.createRenderable(engine, renderables, e, m, mats.forest!!, castShadows = true)
                 scene.addEntity(e)
                 propsEntity = e
+                propsTransform = t
                 propsMesh = m
             }
         }
 
         chunks[key(cx, cz)] = Chunk(
-            cx, cz, lod, biome, entity, uploaded,
-            floraEntity, floraMesh, trunkEntity, trunkMesh,
-            propsEntity, propsMesh
+            cx, cz, lod, biome, entity, transform, uploaded,
+            floraEntity, floraTransform, floraMesh,
+            trunkEntity, trunkTransform, trunkMesh,
+            propsEntity, propsTransform, propsMesh
         )
     }
 
@@ -520,17 +533,18 @@ class WorldStreamer(
             mesh.vertex(-extent, y, extent, 0f, 1f, 0f, 1f, 0f, 0f, -extent * 0.06f, extent * 0.06f, 1f, 1f, 1f)
             mesh.quad(base, base + 3, base + 2, base + 1)
             val e = EntityManager.get().create()
-            transforms.create(e)
-            transforms.setTransform(e, Geo.mat4Identity())
+            val t = transforms.create(e)
+            transforms.setTransform(t, Geo.mat4Identity())
             val uploaded = mesh.upload(engine)
             Geo.createRenderable(engine, renderables, e, uploaded, material, castShadows = false, receiveShadows = false, priority = 6)
             scene.addEntity(e)
             waterEntity = e
+            waterTransform = t
             waterMesh = uploaded
         }
         val cx = Math.round(px / 16f) * 16f
         val cz = Math.round(pz / 16f) * 16f
-        transforms.setTransform(waterEntity, Geo.mat4Translation(FloatArray(16), cx, 0f, cz))
+        transforms.setTransform(waterTransform, Geo.mat4Translation(FloatArray(16), cx, 0f, cz))
     }
 
     // --------------------------------------------------------------- teardown
@@ -574,6 +588,7 @@ class WorldStreamer(
             scene.removeEntity(waterEntity)
             EntityManager.get().destroy(waterEntity)
             waterEntity = 0
+            waterTransform = 0
         }
         waterMesh?.destroy(engine)
         waterMesh = null
