@@ -14,8 +14,9 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         ndk {
-            // Filament ships arm64-v8a and armeabi-v7a prebuilts.
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            // Filament ships arm64-v8a, armeabi-v7a and x86_64 prebuilts.
+            // x86_64 is what the CI emulator runs.
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
     }
 

@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -89,7 +92,7 @@ jobs:
           set -euo pipefail
           apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
           echo "== native libraries"
-          unzip -l "$apk" | grep -E "lib/[^/]+/lib(filament|filament-utils|gltfio)" || true
+          unzip -l "$apk" | grep -E "lib/" || true
           echo "== filamat assets"
           unzip -l "$apk" | grep -E "assets/materials/.*filamat" || true
           if ! unzip -l "$apk" | grep -q "lib/"; then
@@ -101,9 +104,104 @@ jobs:
             exit 1
           fi
 
+      - name: Diagnose Filament JNI symbols
+        run: |
+          set -euo pipefail
+          command -v nm >/dev/null || sudo apt-get install -y binutils
+          apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          rm -rf /tmp/apkx && mkdir -p /tmp/apkx
+          unzip -o -q "$apk" "lib/*" -d /tmp/apkx || true
+          find /tmp/apkx -name "*.so" -printf "%p  %s bytes\n" || true
+          for so in $(find /tmp/apkx -name "libfilament-jni.so"); do
+            echo "== symbols in $so"
+            nm -D --defined-only "$so" 2>/dev/null | grep -c "Java_com_google_android_filament" || echo "0"
+            nm -D --defined-only "$so" 2>/dev/null | grep -i "nCreateBuilder" || echo "nCreateBuilder: NOT FOUND"
+          done
+          echo "== resolved filament artifacts"
+          gradle :app:dependencies --configuration releaseRuntimeClasspath -q 2>/dev/null | grep -i "filament" || true
+
+      - name: Report APK size and hash
+        run: |
+          apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          ls -lh "$apk"
+          sha256sum "$apk"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SkyboundHorizon-APK
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+  emulator:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download the APK
+        uses: actions/download-artifact@v4
+        with:
+          name: SkyboundHorizon-APK
+          path: apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Launch on the emulator, screenshot and logcat
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: >-
+            -no-snapshot -no-window -no-audio -no-boot-anim
+            -gpu swiftshader_indirect -camera-back none -camera-front none
+          script: |
+            set +e
+            adb logcat -c
+            adb install -r apk/app-release.apk
+            adb shell am start -n com.pawar.skyboundhorizon/.MainActivity
+            sleep 40
+            adb exec-out screencap -p > screen1.png
+            sleep 25
+            adb exec-out screencap -p > screen2.png
+            adb logcat -d > logcat.txt
+            adb shell dumpsys activity activities > activity.txt
+            echo "== crash / filament lines"
+            grep -iE "filament|UnsatisfiedLink|FATAL|AndroidRuntime|skybound" logcat.txt | tail -80
+            true
+
+      - name: Publish screenshots and logcat to the repo
+        if: always()
+        run: |
+          mkdir -p ci
+          cp screen1.png screen2.png logcat.txt activity.txt ci/ 2>/dev/null || true
+          ls -l ci || true
+          git config user.name "skybound-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add ci || true
+          git commit -m "CI: emulator screenshots and logcat" || echo "nothing to commit"
+          git push || echo "push skipped"
+
+      - name: Upload logs as an artifact too
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-logs
+          path: |
+            screen1.png
+            screen2.png
+            logcat.txt
+            activity.txt
+          if-no-files-found: warn
