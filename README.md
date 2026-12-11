@@ -42,10 +42,13 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
 - Chunk streaming (192 m chunks, radius 4, three LOD rings), merged foliage geometry with
   props/trunks, one ocean plane that follows the camera, one chunk built per frame.
 
-**Flight**
+**Flight and creatures**
 - 360° heading/pitch flight with banked turns, spring-damped speed, dive acceleration,
   boosted sprint that spends stamina, barrel roll with i-frames, terrain contact damage,
   spring chase camera with bank coupling, speed FOV kick and impact shake.
+- **Storm drake predators** with telegraphed strikes: they orbit, rear up for 1.5 s while the HUD
+  flashes a warning and the screen edges pulse red, then commit to a dash that leads your flight
+  path. Roll during the telegraph to slip it; take 26 % damage otherwise.
 - Sky shards spawn deterministically per world cell, bob and spin, and are picked up by proximity.
 
 **UI**
@@ -59,8 +62,12 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
 ## Not in this build yet
 
 Honest list, in the order it is coming:
-1. Predators with telegraphed attacks and combat resolution (the HUD already carries a threat
-   slot, no AI is wired to it yet).
+1. **The `Assets/` packs are not wired in.** The project folder now holds real art (a stylized
+   nature MegaKit with glTF/OBJ/FBX trees, rocks, grass and bushes, a 512² surface texture pack,
+   a terrain OBJ and animation libraries). They are git-ignored and unused: this build still
+   renders the baked procedural PBR sets. Next step is a Filament `gltfio` loader (or an
+   OBJ→glTF conversion step in CI) so trees, rocks and grass become real HD geometry, with the
+   texture pack replacing the generated albedo.
 2. Abilities beyond boost/dive/roll, and the workshop upgrades that spend shards.
 3. Customise (plumage variants), encyclopedia and the full sanctuary map screen.
 4. Audio: no sound or music in this build.
