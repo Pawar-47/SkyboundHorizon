@@ -5,9 +5,15 @@ local.properties
 .idea/
 .DS_Store
 
+# Third-party asset packs staged in the project folder (too large to version)
+Assets/
+
 # Filament toolchain downloaded by CI, and the .filamat files it produces
 tools/
 app/src/main/assets/materials/
 
-# Third-party asset packs staged in the project folder (too large to version)
-Assets/
+# Filament release AARs are fetched by CI into app/libs
+app/libs/
+
+# Emulator screenshots / logcat committed by CI
+ci/
