@@ -142,28 +142,30 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
             .levels(LEVELS)
             .build(engine)
 
-        // Upload a hand-built mip chain: no prefilter pass, no driver-dependent code path.
-        // The texture is RGBA16F, which stores half floats, and Filament aborts on float data
-        // for a 16-bit internal format ("combination not supported"), so convert here.
+        // Upload a hand-built mip chain. The texture is RGBA16F: Filament only accepts RGBA
+        // half-float data for a 16-bit internal format (RGB data is rejected with a
+        // precondition abort), so write four half components per texel.
         var level = 0
         var size = FACE_SIZE
         var levelData = data
         while (level < LEVELS) {
             val texels = size * size * 6
-            val faceBytes = size * size * 3 * 2
+            val faceBytes = size * size * 4 * 2
             val buffer = ByteBuffer.allocateDirect(faceBytes * 6).order(ByteOrder.nativeOrder())
             val halves = buffer.asShortBuffer()
+            val one = halfBits(1.0f)
             for (t in 0 until texels) {
                 val i = t * 3
                 halves.put(halfBits(levelData[i]))
                 halves.put(halfBits(levelData[i + 1]))
                 halves.put(halfBits(levelData[i + 2]))
+                halves.put(one)
             }
             buffer.position(0)
             buffer.limit(faceBytes * 6)
             sky.setImage(
                 engine, level,
-                Texture.PixelBufferDescriptor(buffer, Texture.Format.RGB, Texture.Type.HALF),
+                Texture.PixelBufferDescriptor(buffer, Texture.Format.RGBA, Texture.Type.HALF),
                 intArrayOf(0, faceBytes, faceBytes * 2, faceBytes * 3, faceBytes * 4, faceBytes * 5)
             )
             level++
