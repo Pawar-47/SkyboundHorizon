@@ -9,6 +9,7 @@ import com.google.android.filament.Renderer as FilamentRenderer
 import com.google.android.filament.Scene
 import com.google.android.filament.SwapChain
 import com.google.android.filament.View
+import com.pawar.skyboundhorizon.Diag
 import com.pawar.skyboundhorizon.game.CameraRig
 import com.pawar.skyboundhorizon.game.InputState
 import com.pawar.skyboundhorizon.game.Mode
@@ -102,13 +103,20 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         renderer.setClearOptions(clear)
 
         configureView(save.quality)
+        Diag.log("init: view")
 
-        sky = SkySystem(engine, scene)
-        sky.build()
+        try {
+            sky = SkySystem(engine, scene)
+            sky.build()
+            Diag.log("init: sky ibl")
+        } catch (t: Throwable) {
+            Diag.fail("sky", t)
+        }
 
         mats = MaterialLibrary(engine, context.assets)
         mats.load()
         mats.startBaking()
+        Diag.log("init: materials")
 
         streamer = WorldStreamer(
             engine, scene,
@@ -120,6 +128,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         player.reset(0f, field.height(0f, 0f) + 95f, 0f, 0f)
         cameraRig.snap(player)
         started = true
+        Diag.log("init: ready")
     }
 
     fun configureView(quality: Int) {
@@ -154,6 +163,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         if (!started) return
         swapChain?.let { engine.destroySwapChain(it) }
         swapChain = engine.createSwapChain(surface)
+        Diag.log("swapchain ok")
     }
 
     fun detachSurface() {
@@ -214,11 +224,12 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
 
         // atmosphere follows the camera
         if (::mats.isInitialized) {
+            val horizon = if (::sky.isInitialized) sky.horizonColor else floatArrayOf(0.60f, 0.72f, 0.88f)
             mats.updateEnvironment(
                 cameraRig.position[0], cameraRig.position[1], cameraRig.position[2],
-                sky.horizonColor[0] * 0.85f,
-                sky.horizonColor[1] * 0.85f,
-                sky.horizonColor[2] * 0.88f,
+                horizon[0] * 0.85f,
+                horizon[1] * 0.85f,
+                horizon[2] * 0.88f,
                 simTime
             )
         }
@@ -250,7 +261,20 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         renderer.beginFrame(sc, frameTimeNanos)
         renderer.render(view)
         renderer.endFrame()
+
+        renderedFrames++
+        Diag.frames = renderedFrames
+        if (renderedFrames == 1) Diag.log("first frame")
+        if (renderedFrames == 120 && Diag.fatal == null) {
+            Diag.healthy = true
+            Diag.log("rendering stable")
+        }
+        if (renderedFrames % 180 == 0) {
+            Diag.log("fps $fps  chunks ${streamer?.chunkCount ?: 0}  mats ${(mats.progress * 100).toInt()}%  mode $mode")
+        }
     }
+
+    private var renderedFrames = 0
 
     private fun stepSimulation(dt: Float) {
         val ground = field.height(player.pos[0], player.pos[2])

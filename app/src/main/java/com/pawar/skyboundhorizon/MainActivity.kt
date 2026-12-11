@@ -1,18 +1,23 @@
 package com.pawar.skyboundhorizon
 
 import android.app.Activity
+import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.widget.TextView
 import com.pawar.skyboundhorizon.game.Mode
 import com.pawar.skyboundhorizon.game.SaveData
 import com.pawar.skyboundhorizon.game.Snapshot
 import com.pawar.skyboundhorizon.game.UiCommand
 import com.pawar.skyboundhorizon.ui.HudView
 import com.pawar.skyboundhorizon.ui.MenuHost
+import com.pawar.skyboundhorizon.ui.Ui
 
 class MainActivity : Activity() {
 
@@ -20,6 +25,7 @@ class MainActivity : Activity() {
     private lateinit var gameView: GameView
     private lateinit var hud: HudView
     private lateinit var menu: MenuHost
+    private lateinit var diagView: TextView
 
     private val uiHandler = Handler(Looper.getMainLooper())
     private var lastMode = -2
@@ -28,12 +34,14 @@ class MainActivity : Activity() {
     private val poller = object : Runnable {
         override fun run() {
             sync(gameView.snapshot())
+            updateDiagnostics()
             uiHandler.postDelayed(this, 90)
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Diag.log("activity created")
         save = SaveData(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         enterImmersive()
@@ -55,7 +63,32 @@ class MainActivity : Activity() {
         wireMenu()
         root.addView(menu, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
 
+        diagView = TextView(this).apply {
+            typeface = Typeface.MONOSPACE
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 7.5f)
+            setTextColor(0xFF8FE8FF.toInt())
+            setBackgroundColor(0xD905070E.toInt())
+            setPadding(Ui.dpI(this@MainActivity, 8f), Ui.dpI(this@MainActivity, 6f), Ui.dpI(this@MainActivity, 8f), Ui.dpI(this@MainActivity, 6f))
+            visibility = View.VISIBLE
+        }
+        root.addView(
+            diagView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.START
+            )
+        )
+
         setContentView(root)
+    }
+
+    private fun updateDiagnostics() {
+        val text = Diag.text()
+        if (diagView.text.toString() != text) diagView.text = text
+        // hide itself once the renderer has proven it is drawing frames
+        val show = Diag.fatal != null || !Diag.healthy
+        diagView.visibility = if (show) View.VISIBLE else View.GONE
     }
 
     private fun wireMenu() {
@@ -114,6 +147,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        Diag.log("activity resumed")
         enterImmersive()
         gameView.onHostResume()
         uiHandler.removeCallbacks(poller)

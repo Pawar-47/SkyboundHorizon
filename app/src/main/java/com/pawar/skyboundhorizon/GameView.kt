@@ -76,11 +76,17 @@ class GameView(context: Context, private val save: SaveData) : SurfaceView(conte
         lastFrameNanos = frameTimeNanos
         try {
             r.frame(frameTimeNanos, dt)
+            frameFailures = 0
         } catch (t: Throwable) {
+            frameFailures++
+            Diag.fail("frame #$frameFailures", t)
             Log.e(TAG, "frame failed", t)
-            loopEnabled = false
+            // keep trying - one bad frame must not leave a permanently black surface
+            if (frameFailures > 240) loopEnabled = false
         }
     }
+
+    private var frameFailures = 0
 
     override fun surfaceCreated(holder: SurfaceHolder) {
         ensureThread()
@@ -90,6 +96,7 @@ class GameView(context: Context, private val save: SaveData) : SurfaceView(conte
                 if (e == null) {
                     e = Engine.create()
                     engine = e
+                    Diag.log("engine created")
                 }
                 var r = renderer
                 if (r == null) {
@@ -99,9 +106,11 @@ class GameView(context: Context, private val save: SaveData) : SurfaceView(conte
                 }
                 r.resize(width, height)
                 r.attachSurface(holder.surface)
+                Diag.log("surface ${holder.surface.javaClass.simpleName} attached")
                 lastFrameNanos = 0L
                 startLoop()
             } catch (t: Throwable) {
+                Diag.fail("startup", t)
                 Log.e(TAG, "could not start the renderer", t)
             }
         }

@@ -1,0 +1,88 @@
+package com.pawar.skyboundhorizon
+
+import android.os.Build
+import java.util.Collections
+
+/**
+ * On-device diagnostics.
+ *
+ * The game is built by CI and installed on a phone, so there is no logcat to read. Everything
+ * important (device ABI, engine creation, each renderer init stage, the first frame, and any
+ * exception) is recorded here and painted on screen as small monospace text until the renderer
+ * has proven itself with a run of healthy frames.
+ */
+object Diag {
+
+    private val lines = Collections.synchronizedList(ArrayList<String>())
+    private val seen = HashSet<String>()
+
+    @Volatile
+    var fatal: String? = null
+        private set
+
+    @Volatile
+    var healthy = false
+
+    @Volatile
+    var frames = 0
+
+    private val device: String by lazy {
+        val abis = Build.SUPPORTED_ABIS?.joinToString(",") ?: "?"
+        "${Build.MANUFACTURER} ${Build.MODEL}  api ${Build.VERSION.SDK_INT}  abi $abis"
+    }
+
+    fun log(message: String) {
+        synchronized(lines) {
+            lines.add(message)
+            while (lines.size > 18) lines.removeAt(0)
+        }
+    }
+
+    fun once(key: String, message: String) {
+        synchronized(seen) {
+            if (!seen.add(key)) return
+        }
+        log(message)
+    }
+
+    fun fail(message: String, t: Throwable? = null) {
+        fatal = message
+        log("FAIL $message")
+        if (t != null) {
+            val head = t.javaClass.simpleName + ": " + (t.message ?: "")
+            once("s$head", "  " + head.take(160))
+            var cause = t.cause
+            var depth = 0
+            while (cause != null && depth < 2) {
+                val c = cause.javaClass.simpleName + ": " + (cause.message ?: "")
+                once("c$c", "  <- " + c.take(160))
+                cause = cause.cause
+                depth++
+            }
+            val frame = t.stackTrace.firstOrNull()
+            if (frame != null) once("f$frame", "  @ ${frame.fileName}:${frame.lineNumber}")
+        }
+    }
+
+    fun text(): String {
+        val sb = StringBuilder()
+        sb.append(device).append('\n')
+        sb.append("frames ").append(frames)
+        if (healthy) sb.append("  ok") else sb.append("  waiting")
+        sb.append('\n')
+        synchronized(lines) {
+            for (i in lines.indices.reversed()) {
+                sb.append(lines[i]).append('\n')
+            }
+        }
+        return sb.toString().trimEnd()
+    }
+
+    fun reset() {
+        synchronized(lines) { lines.clear() }
+        synchronized(seen) { seen.clear() }
+        fatal = null
+        healthy = false
+        frames = 0
+    }
+}
