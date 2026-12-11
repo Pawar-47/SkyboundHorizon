@@ -404,6 +404,10 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
                 it, field
             )
         }
+        Diag.log(
+            "title: bird y ${player.pos[1].toInt()} over ground " +
+                "${field.height(player.pos[0], player.pos[2]).toInt()}, sun ${sky.sunIntensity.toInt()} lux"
+        )
         publishSnapshot()
     }
 

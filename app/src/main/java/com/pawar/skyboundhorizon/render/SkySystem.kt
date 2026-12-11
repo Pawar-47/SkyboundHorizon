@@ -34,6 +34,13 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
     companion object {
         const val FACE_SIZE = 128
         const val LEVELS = 8 // log2(128) + 1
+
+        /**
+         * The sky is evaluated as a relative gradient in 0..1. Photometric units make the
+         * skybox visible: Filament draws it with the camera exposure (which is calibrated for
+         * daylight), so a relative cubemap renders black no matter how bright the light is.
+         */
+        private const val SKY_LUMINANCE = 8000.0f
     }
 
     var sunDirection = floatArrayOf(0.42f, 0.55f, 0.72f)
@@ -156,9 +163,9 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
             val one = halfBits(1.0f)
             for (t in 0 until texels) {
                 val i = t * 3
-                halves.put(halfBits(levelData[i]))
-                halves.put(halfBits(levelData[i + 1]))
-                halves.put(halfBits(levelData[i + 2]))
+                halves.put(halfBits(levelData[i] * SKY_LUMINANCE))
+                halves.put(halfBits(levelData[i + 1] * SKY_LUMINANCE))
+                halves.put(halfBits(levelData[i + 2] * SKY_LUMINANCE))
                 halves.put(one)
             }
             buffer.position(0)
@@ -180,9 +187,11 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
         scene.setSkybox(skybox)
         Diag.log("sky: skybox")
 
+        // The cubemap is stored in absolute radiance (see SKY_LUMINANCE), so the indirect
+        // light scales it by 1 and the skybox shows the same values the lighting uses.
         indirectLight = IndirectLight.Builder()
             .reflections(sky)
-            .intensity(30000.0f)
+            .intensity(1.0f)
             .build(engine)
         scene.setIndirectLight(indirectLight)
         Diag.log("sky: indirect light")
