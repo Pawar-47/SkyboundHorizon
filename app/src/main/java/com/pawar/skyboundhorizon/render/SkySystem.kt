@@ -99,8 +99,36 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
         Diag.log("sky: flat skybox + sun")
     }
 
-    private fun buildAtmosphere() {
-        val generated = generateFaceData()
+    /** IEEE-754 binary32 to binary16 conversion, with round-to-nearest. */
+    private fun halfBits(f: Float): Short {
+        val bits = java.lang.Float.floatToIntBits(f)
+        val sign = (bits ushr 16) and 0x8000
+        val exp = (bits ushr 23) and 0xFF
+        val mant = bits and 0x7FFFFF
+        if (exp == 0xFF) return (sign or 0x7C00 or (if (mant != 0) 0x200 else 0)).toShort()
+        var e = exp - 127 + 15
+        if (e >= 0x1F) return (sign or 0x7C00).toShort()
+        if (e <= 0) {
+            if (e < -10) return sign.toShort()
+            val m = mant or 0x800000
+            val shift = 14 - e
+            var h = m ushr shift
+            if (((m ushr (shift - 1)) and 1) == 1) h += 1
+            return (sign or h).toShort()
+        }
+        var m = mant ushr 13
+        if ((mant and 0x1000) != 0) {
+            m += 1
+            if (m == 0x400) {
+                m = 0
+                e += 1
+                if (e >= 0x1F) return (sign or 0x7C00).toShort()
+            }
+        }
+        return (sign or (e shl 10) or m).toShort()
+    }
+
+    private fun buildAtmosphere() {        val generated = generateFaceData()
         val data = generated.first
         horizonColor = generated.second
         zenithColor = generated.third
@@ -115,18 +143,27 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
             .build(engine)
 
         // Upload a hand-built mip chain: no prefilter pass, no driver-dependent code path.
+        // The texture is RGBA16F, which stores half floats, and Filament aborts on float data
+        // for a 16-bit internal format ("combination not supported"), so convert here.
         var level = 0
         var size = FACE_SIZE
         var levelData = data
         while (level < LEVELS) {
-            val faceBytes = size * size * 3 * 4
+            val texels = size * size * 6
+            val faceBytes = size * size * 3 * 2
             val buffer = ByteBuffer.allocateDirect(faceBytes * 6).order(ByteOrder.nativeOrder())
-            buffer.asFloatBuffer().put(levelData, 0, size * size * 3 * 6)
+            val halves = buffer.asShortBuffer()
+            for (t in 0 until texels) {
+                val i = t * 3
+                halves.put(halfBits(levelData[i]))
+                halves.put(halfBits(levelData[i + 1]))
+                halves.put(halfBits(levelData[i + 2]))
+            }
             buffer.position(0)
             buffer.limit(faceBytes * 6)
             sky.setImage(
                 engine, level,
-                Texture.PixelBufferDescriptor(buffer, Texture.Format.RGB, Texture.Type.FLOAT),
+                Texture.PixelBufferDescriptor(buffer, Texture.Format.RGB, Texture.Type.HALF),
                 intArrayOf(0, faceBytes, faceBytes * 2, faceBytes * 3, faceBytes * 4, faceBytes * 5)
             )
             level++
