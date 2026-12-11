@@ -1,120 +1,120 @@
-12-11 22:30:00.383  1154  4311 I PTCommittedOperation: Receive new configuration for com.google.android.gms.recaptcha
-12-11 22:30:00.388  1802  4306 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
-12-11 22:30:00.392  1802  5770 I MdiSyncModule: flag handling is skipping irrelevant intent.
-12-11 22:30:00.394  1802  4306 I MobileDataHub: Scheduling periodic tasks
-12-11 22:30:00.394  1802  4306 W MobileDataHub: [Service] appsupload-periodic periodic task disabled
-12-11 22:30:00.395  1802  5770 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
-12-11 22:30:00.400  1802  5735 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
-12-11 22:30:00.402  1802  5770 I MdiSyncModule: flag handling is skipping irrelevant intent.
-12-11 22:30:00.403  1802  4306 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
-12-11 22:30:00.409  1802  4306 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
-12-11 22:30:00.413  1154  4311 I PTCommittedOperation: Receive new configuration for com.google.android.gms.auth.api.credentials
-12-11 22:30:00.415  1802  4306 I MdiSyncModule: flag handling is skipping irrelevant intent.
-12-11 22:30:00.416  1154  5574 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Updating password complexity components state.
-12-11 22:30:00.416  1154  5574 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.admin.DeviceAdminReceiver
-12-11 22:30:00.416  1154  5574 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.ui.SetNewPasswordActivity
-12-11 22:30:00.417  1802  4306 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
-12-11 22:30:00.420  1802  4306 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
-12-11 22:30:00.423  1154  5574 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Updating password complexity components state.
-12-11 22:30:00.423  1154  5574 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.admin.DeviceAdminReceiver
-12-11 22:30:00.423  1154  5574 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.ui.SetNewPasswordActivity
-12-11 22:30:00.424  1802  4306 I MdiSyncModule: flag handling is skipping irrelevant intent.
-12-11 22:30:00.426  1802  5770 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
-12-11 22:30:00.429  1802  4306 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
-12-11 22:30:00.433  1802  4306 I MdiSyncModule: flag handling is skipping irrelevant intent.
-12-11 22:30:00.435  1802  4306 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
-12-11 22:30:00.448  1154  5574 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Updating password complexity components state.
-12-11 22:30:00.448  1154  5574 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.admin.DeviceAdminReceiver
-12-11 22:30:00.450  1154  5799 I PTCommittedOperation: Receive new configuration for com.google.android.gms.smartdevice
-12-11 22:30:00.450  1802  4306 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
-12-11 22:30:00.451  1154  5574 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.ui.SetNewPasswordActivity
-12-11 22:30:00.454  1802  4306 I MdiSyncModule: flag handling is skipping irrelevant intent.
-12-11 22:30:00.454  1154  5574 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Updating password complexity components state.
-12-11 22:30:00.454  1154  5574 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.admin.DeviceAdminReceiver
-12-11 22:30:00.456  1154  5574 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.ui.SetNewPasswordActivity
-12-11 22:30:00.457  1802  4306 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
-12-11 22:30:00.467  1802  2643 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms [CONTEXT service_id=21 ]
-12-11 22:30:00.487  1802  2643 I Icing   : Indexing done com.google.android.gms-apps [CONTEXT service_id=21 ]
-12-11 22:30:00.869  1154  2728 I NearbyDiscovery: Show notifications: 0 total, no changes since last shown, no-op. [CONTEXT service_id=49 ]
-12-11 22:30:02.002  5424  5551 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10112; state: DISABLED
-12-11 22:30:02.263  5455  5578 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10121; state: DISABLED
-12-11 22:30:02.427  4546  5700 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10118; state: DISABLED
-12-11 22:30:02.428  4503  5702 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10118; state: DISABLED
-12-11 22:30:02.438  1619  3212 I MediaProvider: Scanned internal due to REASON_MOUNTED, found 232 items in 8393ms, 0 inserts 226 updates 0 deletes
-12-11 22:30:02.493  1619  3212 I MediaProvider: Scanned external_primary due to REASON_MOUNTED, found 14 items in 44ms, 0 inserts 0 updates 0 deletes
-12-11 22:30:02.494  1619  3212 I MediaProvider: End Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///storage/emulated/0 flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
-12-11 22:30:03.345  4610  4628 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10143; state: DISABLED
-12-11 22:30:03.350  4952  4968 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10145; state: DISABLED
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: Could not register for notifications with InnerTube: 
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: rff: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at rex.b(PG:18)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at uqp.f(PG:65)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at uqp.g(PG:134)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at uqp.b(PG:99)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at uqn.run(Unknown Source:1)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at ywx.run(Unknown Source:1)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at pqt.run(PG:13)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:923)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: Caused by: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at zsp.a(PG:135)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at zsp.get(PG:91)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at rex.b(PG:17)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	... 11 more
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: Caused by: qjl: Precondition check failed.
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at rdu.b(PG:106)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at pyo.a(PG:61)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at pxo.run(Unknown Source:17)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	... 4 more
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: Caused by: bjj
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	at pxo.run(Unknown Source:13)
-12-11 22:30:03.479  5201  5470 W YouTubeMusic: 	... 4 more
-12-11 22:30:03.717  1509  3213 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
-12-11 22:30:03.720  1509  1509 I Dialer  : RetryPolicy - discarding deferred status: configuration_state=4
-12-11 22:30:03.722  1509  1509 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
-12-11 22:30:03.722  1509  1509 I Dialer  : VvmTaskReceiver - task received
-12-11 22:30:03.722  1509  1509 I Dialer  : VvmTaskReceiver - TaskExecutor already running
-12-11 22:30:03.722  1509  1509 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
-12-11 22:30:03.722  1509  1509 I Dialer  : RetryPolicy - retry #1 for com.android.voicemail.impl.ActivationTask@3cda6ef queued, executing in 5000
-12-11 22:30:03.723  1509  1509 I Dialer  : VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@3cda6ef added
-12-11 22:30:03.723  1509  1509 I Dialer  : VvmTaskExecutor - minimal wait time:5000
-12-11 22:30:03.723  1509  1509 I Dialer  : VvmTaskExecutor - sleep for 5000 millis
-12-11 22:30:04.300   495   600 E ReportEncoder: No watchlist hash
-12-11 22:30:04.302   495   600 I WatchlistLoggingHandler: Milliseconds spent on tryAggregateRecords(): 88325
-12-11 22:30:04.316   495   529 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
-12-11 22:30:04.657  5455  5813 I FirebaseCrash: Sending crashes
-12-11 22:30:05.262  5424  5815 I FirebaseCrash: Sending crashes
-12-11 22:30:05.513  1154  2115 I BeaconBle: Client requested scan, settings=BleSettings [scanMode=ZERO_POWER, callbackType=ALL_MATCHES, reportDelayMillis=0, 5 filters, 1 clients, callingClientName=Nearby] [CONTEXT service_id=111 ]
-12-11 22:30:05.517  1154  2115 I BeaconBle: Stopping scan on delegate scanner. BT state: 12 [CONTEXT service_id=111 ]
-12-11 22:30:05.517  1154  2115 D BluetoothAdapter: isLeEnabled(): ON
-12-11 22:30:05.519  1154  2115 I BeaconBle: Resetting - new scanner available: true [CONTEXT service_id=111 ]
-12-11 22:30:05.519  1154  2115 I BeaconBle: ZERO_POWER is disabled. [CONTEXT service_id=111 ]
-12-11 22:30:05.519  1154  2115 I BeaconBle: 'L' hardware scan: scan stopped, no powered clients [CONTEXT service_id=111 ]
-12-11 22:30:04.324   495   529 I chatty  : uid=1000(system) android.io identical 8 lines
-12-11 22:30:04.325   495   529 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
-12-11 22:30:05.860   495  1837 I ActivityManager: Killing 4580:com.google.android.setupwizard/u0a114 (adj 985): empty #17
-12-11 22:30:05.866   284   284 I Zygote  : Process 4580 exited due to signal 9 (Killed)
-12-11 22:30:05.906   495   538 I libprocessgroup: Successfully killed process cgroup uid 10114 pid 4580 in 45ms
-12-11 22:30:06.322   495   536 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
-12-11 22:30:06.322   495   536 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
-12-11 22:30:07.182   495  1826 I ActivityManager: Killing 4952:com.google.android.apps.messaging:rcs/u0a145 (adj 975): empty #17
-12-11 22:30:07.189   285   285 I Zygote  : Process 4952 exited due to signal 9 (Killed)
-12-11 22:30:07.231   495   538 I libprocessgroup: Successfully killed process cgroup uid 10145 pid 4952 in 45ms
-12-11 22:30:08.558   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
-12-11 22:30:08.559  5829  5829 I Gralloc4: mapper 4.x is not supported
-12-11 22:30:08.568  5829  5829 D HostConnection: createUnique: call
-12-11 22:30:08.568  5829  5829 D HostConnection: HostConnection::get() New Host Connection established 0x7687b6271d90, tid 5829
-12-11 22:30:08.585  5829  5829 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-12-11 22:30:08.611  5582  5698 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10142; state: DISABLED
-12-11 22:30:08.613  5668  5684 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10147; state: DISABLED
-12-11 22:30:08.853     0     0 D logd    : logdr: UID=2000 GID=2000 PID=5831 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns
-12-11 22:30:08.740  5201  5313 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10139; state: DISABLED
-12-11 22:30:08.740  4726  4906 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10146; state: DISABLED
-12-11 22:30:08.763  1509  3213 I Dialer  : VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@3cda6ef
-12-11 22:30:08.763  1509  3213 I Dialer  : PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, ***, UserHandle{0} already migrated
-12-11 22:30:08.835  5176  5253 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
-12-11 22:30:08.838  1509  3213 I Dialer  : VvmActivationTask - VVM content provider configured - vvm_type_cvvm
-12-11 22:30:08.838  1509  3213 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+12-11 22:39:08.827   495   536 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-11 22:39:08.827   495   536 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-11 22:39:09.077   495  1141 I ActivityManager: Killing 4759:com.google.android.syncadapters.contacts/u0a143 (adj 985): empty #17
+12-11 22:39:09.082   285   285 I Zygote  : Process 4759 exited due to signal 9 (Killed)
+12-11 22:39:09.121   495   538 I libprocessgroup: Successfully killed process cgroup uid 10143 pid 4759 in 43ms
+12-11 22:39:10.152  5332  5589 I FirebaseCrash: Sending crashes
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: Could not register for notifications with InnerTube: 
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: rff: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at rex.b(PG:18)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at uqp.f(PG:65)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at uqp.g(PG:134)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at uqp.b(PG:99)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at uqn.run(Unknown Source:1)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at ywx.run(Unknown Source:1)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at pqt.run(PG:13)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:923)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: Caused by: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at zsp.a(PG:135)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at zsp.get(PG:91)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at rex.b(PG:17)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	... 11 more
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: Caused by: qjl: Precondition check failed.
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at rdu.b(PG:106)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at pyo.a(PG:61)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at pxo.run(Unknown Source:17)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	... 4 more
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: Caused by: bjj
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	at pxo.run(Unknown Source:13)
+12-11 22:39:10.336  4178  4656 W YouTubeMusic: 	... 4 more
+12-11 22:39:10.691   495  1725 I ActivityManager: Killing 4845:android.process.acore/u0a79 (adj 975): empty #17
+12-11 22:39:10.695   285   285 I Zygote  : Process 4845 exited due to signal 9 (Killed)
+12-11 22:39:10.698   495  1601 D CountryDetector: No listener is left
+12-11 22:39:10.726   495   538 I libprocessgroup: Successfully killed process cgroup uid 10079 pid 4845 in 34ms
+12-11 22:39:11.178  5428  5445 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10145; state: DISABLED
+12-11 22:39:11.319  1851  5583 I Vision  : Requesting optional module download of ocr.
+12-11 22:39:11.320  1851  5583 I Vision  : Checking for download completion for 124794 -- ocr
+12-11 22:39:11.503  4178  4537 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10140; state: DISABLED
+12-11 22:39:11.504  4918  5202 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10147; state: DISABLED
+12-11 22:39:12.141   495  1601 I ActivityManager: Killing 3116:com.google.android.gms.unstable/u0a122 (adj 975): empty #17
+12-11 22:39:12.168   285   285 I Zygote  : Process 3116 exited due to signal 9 (Killed)
+12-11 22:39:12.171   495   538 I libprocessgroup: Successfully killed process cgroup uid 10122 pid 3116 in 30ms
+12-11 22:39:13.286  1675  3336 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+12-11 22:39:13.287  1675  1675 I Dialer  : RetryPolicy - discarding deferred status: configuration_state=4
+12-11 22:39:13.288  1675  1675 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+12-11 22:39:13.289  1675  1675 I Dialer  : VvmTaskReceiver - task received
+12-11 22:39:13.289  1675  1675 I Dialer  : VvmTaskReceiver - TaskExecutor already running
+12-11 22:39:13.289  1675  1675 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+12-11 22:39:13.290  1675  1675 I Dialer  : RetryPolicy - retry #1 for com.android.voicemail.impl.ActivationTask@c9be565 queued, executing in 5000
+12-11 22:39:13.291  1675  1675 I Dialer  : VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@c9be565 added
+12-11 22:39:13.291  1675  1675 I Dialer  : VvmTaskExecutor - minimal wait time:5000
+12-11 22:39:13.291  1675  1675 I Dialer  : VvmTaskExecutor - sleep for 5000 millis
+12-11 22:39:13.752  4918  5198 W YouTube : Could not register for notifications with InnerTube: 
+12-11 22:39:13.752  4918  5198 W YouTube : abwi: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-11 22:39:13.752  4918  5198 W YouTube : 	at abwa.b(PG:18)
+12-11 22:39:13.752  4918  5198 W YouTube : 	at aicr.f(PG:65)
+12-11 22:39:13.752  4918  5198 W YouTube : 	at aicr.g(PG:133)
+12-11 22:39:13.752  4918  5198 W YouTube : 	at aicr.b(PG:99)
+12-11 22:39:13.752  4918  5198 W YouTube : 	at ahyh.run(Unknown Source:1)
+12-11 22:39:13.752  4918  5198 W YouTube : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-11 22:39:13.752  4918  5198 W YouTube : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-11 22:39:13.752  4918  5198 W YouTube : 	at aosv.run(Unknown Source:1)
+12-11 22:39:13.752  4918  5198 W YouTube : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-11 22:39:13.752  4918  5198 W YouTube : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-11 22:39:13.752  4918  5198 W YouTube : 	at zdm.run(PG:13)
+12-11 22:39:13.752  4918  5198 W YouTube : 	at java.lang.Thread.run(Thread.java:923)
+12-11 22:39:13.752  4918  5198 W YouTube : Caused by: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-11 22:39:13.752  4918  5198 W YouTube : 	at apmr.a(PG:135)
+12-11 22:39:13.752  4918  5198 W YouTube : 	at apmr.get(PG:89)
+12-11 22:39:13.752  4918  5198 W YouTube : 	at abwa.b(PG:17)
+12-11 22:39:13.752  4918  5198 W YouTube : 	... 11 more
+12-11 22:39:13.752  4918  5198 W YouTube : Caused by: aacl: Precondition check failed.
+12-11 22:39:13.752  4918  5198 W YouTube : 	at abuo.c(PG:106)
+12-11 22:39:13.752  4918  5198 W YouTube : 	at znq.a(PG:62)
+12-11 22:39:13.752  4918  5198 W YouTube : 	at zmp.run(Unknown Source:18)
+12-11 22:39:13.752  4918  5198 W YouTube : 	... 4 more
+12-11 22:39:13.752  4918  5198 W YouTube : Caused by: btc
+12-11 22:39:13.752  4918  5198 W YouTube : 	at zmp.run(Unknown Source:6)
+12-11 22:39:13.752  4918  5198 W YouTube : 	... 4 more
+12-11 22:39:15.233   495   574 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-11 22:39:15.233   495   574 D PackageManager: Clear ephemeral installer activity
+12-11 22:39:15.290   495   522 W UriGrantsManagerService: No permission grants found for com.google.android.apps.photos
+12-11 22:39:15.291   495   522 W UriGrantsManagerService: No permission grants found for com.google.android.apps.photos
+12-11 22:39:15.298   495  1700 D CompatibilityChangeReporter: Compat change id reported: 149924527; UID 10137; state: ENABLED
+12-11 22:39:15.299   495  1700 D CompatibilityChangeReporter: Compat change id reported: 132649864; UID 10137; state: DISABLED
+12-11 22:39:15.320   495  1700 W UriGrantsManagerService: No permission grants found for com.google.android.apps.photos
+12-11 22:39:15.349   495  1700 I chatty  : uid=1000(system) Binder:495_1A identical 2 lines
+12-11 22:39:15.349   495  1700 W UriGrantsManagerService: No permission grants found for com.google.android.apps.photos
+12-11 22:39:15.597   495  1700 I ActivityManager: Killing 4531:com.google.android.packageinstaller/u0a89 (adj 985): empty #17
+12-11 22:39:15.602   285   285 I Zygote  : Process 4531 exited due to signal 9 (Killed)
+12-11 22:39:15.636   495   538 I libprocessgroup: Successfully killed process cgroup uid 10089 pid 4531 in 38ms
+12-11 22:39:16.242   694   694 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-11 22:39:16.242   694   694 D AvrcpMediaPlayerList: Name of package changed: com.google.android.gm
+12-11 22:39:16.245   495   593 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-11 22:39:16.256   495   527 I RoleManagerService: Granting default roles...
+12-11 22:39:16.264   495   535 E system_server: No package ID 7f found for ID 0x7f080205.
+12-11 22:39:16.264   495   535 E system_server: No package ID 7f found for ID 0x7f130252.
+12-11 22:39:16.269   495   495 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AJw
+12-11 22:39:16.270  1040  1040 D CarrierSvcBindHelper: No carrier app for: 0
+12-11 22:39:16.281  1152  5613 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.google.android.gm flg=0x45000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-11 22:39:16.288  1152  5615 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-11 22:39:16.308   720   750 I PermissionControllerServiceImpl: Updating user sensitive for uid 10134
+12-11 22:39:16.414   495   505 I system_server: Background young concurrent copying GC freed 362272(14MB) AllocSpace objects, 115(3748KB) LOS objects, 35% free, 30MB/46MB, paused 47us total 102.526ms
+12-11 22:39:16.414  1851  2684 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=36 [CONTEXT service_id=21 ]
+12-11 22:39:16.426  1851  3108 W Icing   : No valid account for uploading user actions [CONTEXT service_id=21 ]
+12-11 22:39:16.438  1851  2684 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30 [CONTEXT service_id=21 ]
+12-11 22:39:16.450  1851  3108 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
+12-11 22:39:16.452  1851  3108 W Icing   : No valid account for uploading user actions [CONTEXT service_id=21 ]
+12-11 22:39:16.456  1851  3108 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
+12-11 22:39:16.716   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-11 22:39:16.716  5624  5624 I Gralloc4: mapper 4.x is not supported
+12-11 22:39:16.726  5624  5624 D HostConnection: createUnique: call
+12-11 22:39:16.730  5624  5624 D HostConnection: HostConnection::get() New Host Connection established 0x7f5de3f72990, tid 5624
+12-11 22:39:16.752  5624  5624 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-11 22:38:54.732     0     0 I chatty  : uid=0(root) logd identical 5 lines
+12-11 22:38:54.798     0     0 I binder  : 1152:2301 transaction failed 29189/-22, size 176-0 line 3053
+12-11 22:39:17.057     0     0 D logd    : logdr: UID=2000 GID=2000 PID=5626 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns
