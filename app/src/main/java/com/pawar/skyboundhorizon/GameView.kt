@@ -97,6 +97,15 @@ class GameView(context: Context, private val save: SaveData) : SurfaceView(conte
      */
     private fun loadNatives(): Boolean {
         if (nativesLoaded) return true
+        // Filament.java's static initialiser is the documented entry point: it installs the
+        // Android platform and loads filament-jni. Nothing else in our code touches that class,
+        // which is why the JNI methods were unregistered on device.
+        try {
+            com.google.android.filament.Filament.init()
+            Diag.log("filament platform ready")
+        } catch (t: Throwable) {
+            Diag.fail("Filament.init", t)
+        }
         var core = false
         for (lib in arrayOf("filament-jni", "filament-utils-jni", "gltfio-jni")) {
             try {
