@@ -172,6 +172,9 @@ class WorldStreamer(
         buildChunk(p.cx, p.cz, p.lod, biome, near)
         built++
         lastBuildMs = (System.nanoTime() - start) / 1_000_000L
+        if (built == 1) {
+            com.pawar.skyboundhorizon.Diag.log("chunk ${p.cx},${p.cz} ${lastBuildMs}ms")
+        }
         return true
     }
 

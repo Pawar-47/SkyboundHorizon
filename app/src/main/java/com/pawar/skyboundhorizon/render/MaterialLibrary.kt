@@ -170,6 +170,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                 val foliageBase = foliageMaterial ?: return true
 
                 val mi = base.createInstance()
+                Diag.log("upload ${biome.name.lowercase()}")
                 val albedo = upload(terrain, 0)
                 val normal = upload(terrain, 1)
                 val rough = upload(terrain, 2)
@@ -205,6 +206,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                 ci.setParameter("fogDensity", 0.0016f)
                 biomeCanopy[result.kind] = ci
                 instances.add(ci)
+                Diag.log("world ${biome.name.lowercase()} ok")
             }
 
             result.kind == KIND_BARK -> {
@@ -230,7 +232,9 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
             result.kind == KIND_PLUMAGE -> {
                 val maps = result.terrain ?: return true
                 val base = birdMaterial ?: return true
+                Diag.log("upload plumage")
                 val albedo = upload(maps, 0)
+                Diag.log("upload plumage albedo")
                 val normal = upload(maps, 1)
                 val rough = upload(maps, 2)
                 plumageTextures = arrayOf(albedo, normal, rough)
@@ -249,6 +253,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                 mi.setParameter("fogDensity", 0.0f)
                 plumage = mi
                 instances.add(mi)
+                Diag.log("plumage ok")
             }
 
             result.kind == KIND_WATER -> {
