@@ -1,120 +1,120 @@
-12-11 23:22:23.287  5190  5190 I s.messaging:rc: The ClassLoaderContext is a special shared library.
-12-11 23:22:23.342  1999  2333 I PolicyConfigSyncManager: Refresh account policy.
-12-11 23:22:23.391  5190  5190 I s.messaging:rc: The ClassLoaderContext is a special shared library.
-12-11 23:22:23.397  5190  5190 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/PrebuiltBugle/lib/x86:/product/app/PrebuiltBugle/PrebuiltBugle.apk!/lib/x86:/product/lib:/system/product/lib
-12-11 23:22:23.428  1999  4472 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797031330892
-12-11 23:22:23.505  5190  5190 D NetworkSecurityConfig: No Network Security Config specified, using platform default
-12-11 23:22:23.505  5190  5190 D NetworkSecurityConfig: No Network Security Config specified, using platform default
-12-11 23:22:23.556  5190  5190 I MultiDex: VM with version 2.1.0 has multidex support
-12-11 23:22:23.562  5190  5190 I MultiDex: install
-12-11 23:22:23.562  5190  5190 I MultiDex: VM has multidex support, MultiDex support library is disabled.
-12-11 23:22:23.562  5190  5190 I MultiDex: install
-12-11 23:22:23.562  5190  5190 I MultiDex: VM has multidex support, MultiDex support library is disabled.
-12-11 23:22:23.589  4960  5005 W android.youtub: Unsupported class loader
-12-11 23:22:23.590   496   644 E system_server: Invalid class loader spec: =UnsupportedClassLoaderContext=
-12-11 23:22:23.590   496   644 E PackageDexUsage: Unsupported context?
-12-11 23:22:23.730  4960  5005 D DynamitePackage: Instantiated singleton DynamitePackage.
-12-11 23:22:23.730  4960  5005 D DynamitePackage: Instantiating com.google.android.gms.ads.adshield.ChimeraAdShieldCreatorImpl
-12-11 23:22:23.823  1439  2487 I Checkin : [CheckinRequestProcessor] updateCheckinIdTokenFileFromResponse, Reading existing AID
-12-11 23:22:23.840   496   506 I system_server: Background concurrent copying GC freed 380976(19MB) AllocSpace objects, 62(6184KB) LOS objects, 50% free, 18MB/36MB, paused 41us total 3.449s
-12-11 23:22:23.922  1999  2344 I PolicyConfigSyncManager: Refresh account policy.
-12-11 23:22:23.925  1999  2308 W SearchServiceCore: Abort, client detached.
-12-11 23:22:24.073  1439  2487 I Checkin : [CheckinRequestProcessor] CheckinNowTaskTag : Checkin Succeeded: https://android.googleapis.com/checkin (fragment #1).
-12-11 23:22:24.103  1163  3997 W .gms.persisten: Verification of void qzh.<clinit>() took 149.928ms (53.36 bytecodes/s) (1440B approximate peak alloc)
-12-11 23:22:24.123  1163  2583 I NearbyDiscovery: Show notifications: 0 total, no changes since last shown, no-op. [CONTEXT service_id=49 ]
-12-11 23:22:24.154  5190  5190 I adjo    : SslGuard completed installation.
-12-11 23:22:24.154  5190  5190 W s.messaging:rc: Accessing hidden field Ljava/util/Collections$SynchronizedCollection;->mutex:Ljava/lang/Object; (greylist-max-o, reflection, denied)
-12-11 23:22:24.154  5190  5190 W s.messaging:rc: Accessing hidden method Ljava/util/Collections$SynchronizedSet;-><init>(Ljava/util/Set;Ljava/lang/Object;)V (greylist-max-o, reflection, denied)
-12-11 23:22:24.154  5190  5190 W s.messaging:rc: Accessing hidden method Ljava/util/Collections$SynchronizedCollection;-><init>(Ljava/util/Collection;Ljava/lang/Object;)V (greylist-max-o, reflection, denied)
-12-11 23:22:24.185  4960  5005 W android.youtub: Verification of void dq.a(ep, aii, android.view.View, android.app.Activity, boolean) took 239.391ms (6395.38 bytecodes/s) (35184B approximate peak alloc)
-12-11 23:22:24.259  5190  5190 I Bugle   : BugleApplicationBase: Bugle version: 6.0.117 (xorn_rc10_alldpi.x86.phone)
-12-11 23:22:24.340  4960  5061 E YouTube : Failed to read the clientConfig
-12-11 23:22:24.340  4960  5061 E YouTube : java.lang.IllegalStateException: Future was expected to be done: apmu@9487002[status=PENDING, info=[inputFuture=[apmu@9847d13[status=PENDING, info=[inputFuture=[apmt@b373b50[status=PENDING, info=[inputFuture=[aotf@a76d149[status=PENDING, info=[callable=[vsg@fd18a4e], trial=[aotg@aafd76f[status=PENDING, setFuture=[apqj@f5cbc7c[status=PENDING, setFuture=[apnw@fd23905[status=PENDING, info=[futures=[aotf@8bffd5a[status=SUCCESS, result=[null]], apmt@b4e1f14[status=PENDING, info=[inputFuture=[apmt@b3383bd[status=PENDING, info=[inputFuture=[apow@840ddb2[status=PENDING, info=[delegate=[aotf@d6d103[status=PENDING]]]]], function=[propagating=[vsh@a781880]]]]], function=[propagating=[vqr@f999eb9]]]]]]]]]]]]]]], function=[propagating=[vsc@edb22fe]]]]], function=[afbx@66b7a5f]]]], function=[afcc@f863cac]]]
-12-11 23:22:24.340  4960  5061 E YouTube : 	at aoxj.b(PG:28)
-12-11 23:22:24.340  4960  5061 E YouTube : 	at apox.a(PG:3)
-12-11 23:22:24.340  4960  5061 E YouTube : 	at aerx.a(PG:9)
-12-11 23:22:24.340  4960  5061 E YouTube : 	at aerx.a(PG:23)
-12-11 23:22:24.340  4960  5061 E YouTube : 	at yzy.a(PG:5)
-12-11 23:22:24.340  4960  5061 E YouTube : 	at com.google.android.libraries.youtube.common.backgroundtask.workmanager.BackgroundTaskWorker.h(PG:8)
-12-11 23:22:24.340  4960  5061 E YouTube : 	at bfd.run(PG:2)
-12-11 23:22:24.340  4960  5061 E YouTube : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
-12-11 23:22:24.340  4960  5061 E YouTube : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
-12-11 23:22:24.340  4960  5061 E YouTube : 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:301)
-12-11 23:22:24.340  4960  5061 E YouTube : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
-12-11 23:22:24.340  4960  5061 E YouTube : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
-12-11 23:22:24.340  4960  5061 E YouTube : 	at zdm.run(PG:13)
-12-11 23:22:24.340  4960  5061 E YouTube : 	at java.lang.Thread.run(Thread.java:923)
-12-11 23:22:24.368   496  1978 I ActivityManager: Killing 2955:com.android.providers.calendar/u0a85 (adj 985): empty #17
-12-11 23:22:24.403   287   287 I Zygote  : Process 2955 exited due to signal 9 (Killed)
-12-11 23:22:24.420   496   541 I libprocessgroup: Successfully killed process cgroup uid 10085 pid 2955 in 49ms
-12-11 23:22:24.509  5190  5217 I PrimesApiImpl: background initialization
-12-11 23:22:24.527  1439  2097 W SQLiteLog: (28) double-quoted string literal: "1796858544527"
-12-11 23:22:24.527  1439  2097 W SQLiteLog: (28) double-quoted string literal: "1"
-12-11 23:22:24.536  4960  5005 W android.youtub: Verification of android.app.Activity es.a(android.view.View) took 130.368ms (299.15 bytecodes/s) (2472B approximate peak alloc)
-12-11 23:22:24.626  5190  5219 I CarrierServices: [78] wdp.b: Reinitialize CSLib Flags: com.google.android.ims.library
-12-11 23:22:24.693  5190  5230 I Bugle   : GServicesValues:
-12-11 23:22:24.693  5190  5230 I Bugle   : bugle_enable_primes_crash_metrics: true
-12-11 23:22:24.693  5190  5230 I Bugle   : bugle_max_telemetry_upload_retries: 10
-12-11 23:22:24.693  5190  5230 I Bugle   : bugle_sticker_set_list_version: 3
-12-11 23:22:25.038  5124  5149 I droid.apps.map: Waiting for a blocking GC ProfileSaver
-12-11 23:22:25.050  1439  1673 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms [CONTEXT service_id=21 ]
-12-11 23:22:25.051  1439  1673 I Icing   : Indexing done com.google.android.gms-apps [CONTEXT service_id=21 ]
-12-11 23:22:25.068  5124  5149 I droid.apps.map: WaitForGcToComplete blocked ProfileSaver on ClassLinker for 29.521ms
-12-11 23:22:25.074  4960  5005 W android.youtub: Verification of com.google.ads.afma.proto2api.e cn.b() took 288.667ms (135.10 bytecodes/s) (2032B approximate peak alloc)
-12-11 23:22:25.085  5124  5139 I droid.apps.map: WaitForGcToComplete blocked RunEmptyCheckpoint on ProfileSaver for 10.437ms
-12-11 23:22:25.317  5124  5176 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
-12-11 23:22:25.820  5124  5176 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
-12-11 23:22:25.861  5190  5255 I DynamiteModule: Considering local module com.google.android.gms.measurement.dynamite:13 and remote module com.google.android.gms.measurement.dynamite:0
-12-11 23:22:25.861  5190  5255 I DynamiteModule: Selected local version of com.google.android.gms.measurement.dynamite
-12-11 23:22:25.897  3664  3696 I Skybound: fps 60  chunks 81  mats 50%  mode 1
-12-11 23:22:25.907  1163  1530 I BeaconBle: Client requested scan, settings=BleSettings [scanMode=ZERO_POWER, callbackType=ALL_MATCHES, reportDelayMillis=0, 5 filters, 1 clients, callingClientName=Nearby] [CONTEXT service_id=111 ]
-12-11 23:22:25.939  5124  5176 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
-12-11 23:22:26.163  1063  1087 I m.android.phon: Background young concurrent copying GC freed 34873(2049KB) AllocSpace objects, 0(0B) LOS objects, 25% free, 4199KB/5618KB, paused 1.396ms total 958.757ms
-12-11 23:22:26.171   496  1960 I ActivityManager: Killing 4421:com.android.chrome/u0a131 (adj 975): empty #17
-12-11 23:22:26.270  1163  1530 I BeaconBle: Stopping scan on delegate scanner. BT state: 12 [CONTEXT service_id=111 ]
-12-11 23:22:26.270  1163  1530 D BluetoothAdapter: isLeEnabled(): ON
-12-11 23:22:26.311  1163  1530 I BeaconBle: Resetting - new scanner available: true [CONTEXT service_id=111 ]
-12-11 23:22:26.311  1163  1530 I BeaconBle: ZERO_POWER is disabled. [CONTEXT service_id=111 ]
-12-11 23:22:26.311  1163  1530 I BeaconBle: 'L' hardware scan: scan stopped, no powered clients [CONTEXT service_id=111 ]
-12-11 23:22:26.389   496   496 W system_server: Long monitor contention with owner android.bg (538) at boolean com.android.server.usage.AppStandbyController.isCarrierApp(java.lang.String)(AppStandbyController.java:1571) waiters=0 in int com.android.server.usage.AppStandbyController.getAppStandbyBucket(java.lang.String, int, long, boolean) for 2.857s
-12-11 23:22:26.453   496   496 W Looper  : Slow dispatch took 2934ms main h=com.android.server.job.JobSchedulerService$JobHandler c=null m=1
-12-11 23:22:26.480   496   496 W Looper  : Slow delivery took 2933ms main h=com.android.server.job.JobSchedulerService$JobHandler c=null m=3
-12-11 23:22:26.480   496   644 W system_server: Long monitor contention with owner main (496) at boolean com.android.server.job.JobServiceContext.executeRunnableJob(com.android.server.job.controllers.JobStatus)(JobServiceContext.java:303) waiters=2 in void com.android.server.job.JobServiceContext.doCallback(com.android.server.job.JobServiceContext$JobCallback, boolean, java.lang.String) for 2.551s
-12-11 23:22:26.485   496   530 W Looper  : Slow dispatch took 2088ms android.fg h=com.android.server.AppStateTracker$MyHandler c=null m=0
-12-11 23:22:26.511   496   655 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=37, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10147 AdministratorUids: [] RequestorUid: 10147 RequestorPackageName: com.google.android.youtube] ] (release request)
-12-11 23:22:26.526  1063  1063 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
-12-11 23:22:26.526  1063  1063 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
-12-11 23:22:26.529   720   720 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
-12-11 23:22:26.537  1999  1999 I BgTaskExecutorImpl: Starting PERIODIC background task MDD_WIFI_CHARGING_TASK.
-12-11 23:22:26.540   720   720 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@f92d30c mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
-12-11 23:22:26.624   288   288 I Zygote  : Process 4421 exited due to signal 9 (Killed)
-12-11 23:22:26.636   496   541 I libprocessgroup: Successfully killed process cgroup uid 10131 pid 4421 in 462ms
-12-11 23:22:26.678   496   496 W Looper  : Slow dispatch took 133ms main h=com.android.server.job.JobSchedulerService$JobHandler c=null m=3
-12-11 23:22:26.707  1999  1999 I BgTaskExecutorImpl: Starting PERIODIC background task MDH_FORCED_SYNC.
-12-11 23:22:26.709  1999  1999 I BgTaskExecutorImpl: Starting PERIODIC background task MDH_WIPEOUT.
-12-11 23:22:26.816  3134  3221 I GrowthKit: GrowthKit enabled by flag. Jobs scheduled
-12-11 23:22:26.833   496   575 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10145; state: DISABLED
-12-11 23:22:26.837   496   575 I ActivityManager: Killing 4574:com.google.android.onetimeinitializer/u0a150 (adj 985): empty #17
-12-11 23:22:26.844   496   540 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10145; state: DISABLED
-12-11 23:22:26.846   496   496 W Looper  : Drained
-12-11 23:22:26.876   287   287 D Zygote  : Forked child process 5259
-12-11 23:22:26.878   496   540 W ActivityManager: Slow operation: 59ms so far, now at startProcess: returned from zygote!
-12-11 23:22:26.878   496   540 W ActivityManager: Slow operation: 59ms so far, now at startProcess: done updating battery stats
-12-11 23:22:26.878   496   540 W ActivityManager: Slow operation: 59ms so far, now at startProcess: building log message
-12-11 23:22:26.878   496   540 I ActivityManager: Start proc 5259:com.google.android.calendar/u0a145 for broadcast {com.google.android.calendar/com.google.android.calendar.alerts.HabitsIntentReceiver}
-12-11 23:22:26.878   496   540 W ActivityManager: Slow operation: 59ms so far, now at startProcess: starting to update pids map
-12-11 23:22:26.878   496   540 W ActivityManager: Slow operation: 59ms so far, now at startProcess: done updating pids map
-12-11 23:22:26.893  5259  5259 W ndroid.calenda: Unexpected CPU variant for X86 using defaults: x86_64
-12-11 23:22:26.941   397   411 I adbd    : jdwp connection from 5259
-12-11 23:22:26.965   287   287 I Zygote  : Process 4574 exited due to signal 9 (Killed)
-12-11 23:22:26.975  5259  5259 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
-12-11 23:22:26.976  5259  5259 I ndroid.calenda: The ClassLoaderContext is a special shared library.
-12-11 23:22:26.981  5259  5259 I ndroid.calenda: The ClassLoaderContext is a special shared library.
-12-11 23:22:26.981  5259  5259 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/CalendarGooglePrebuilt/lib/x86_64:/product/lib64:/system/product/lib64
-12-11 23:22:26.988   496   541 I libprocessgroup: Successfully killed process cgroup uid 10150 pid 4574 in 149ms
-12-11 23:22:27.045   496   538 E system_server: No package ID 7f found for ID 0x7f080205.
-12-11 23:22:27.045   496   538 E system_server: No package ID 7f found for ID 0x7f130252.
-12-11 23:22:27.061  5259  5259 D NetworkSecurityConfig: No Network Security Config specified, using platform default
-12-11 23:22:27.062  5259  5259 D NetworkSecurityConfig: No Network Security Config specified, using platform default
-12-11 23:22:27.169  1439  1673 I Icing   : updateResources: need to parse abvr{com.google.android.gms} [CONTEXT service_id=21 ]
-12-11 23:22:27.326  5124  5176 D HostConnection: HostConnection::get() New Host Connection established 0x7be60b9e5910, tid 5176
+12-11 23:34:44.896  1143  2164 W GLSUser : 	at hug.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):10)
+12-11 23:34:44.896  1143  2164 W GLSUser : 	at fzn.call(:com.google.android.gms@201817023@20.18.17 (040800-311416286):5)
+12-11 23:34:44.896  1143  2164 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-11 23:34:44.896  1143  2164 W GLSUser : 	at sji.b(:com.google.android.gms@201817023@20.18.17 (040800-311416286):12)
+12-11 23:34:44.896  1143  2164 W GLSUser : 	at sji.run(:com.google.android.gms@201817023@20.18.17 (040800-311416286):7)
+12-11 23:34:44.896  1143  2164 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-11 23:34:44.896  1143  2164 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-11 23:34:44.896  1143  2164 W GLSUser : 	at spj.run(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-11 23:34:44.896  1143  2164 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-11 23:34:44.947  3220  3220 W GrowthKit: Failed to get phenotypeManager in PhenotypeBroadcastReceiver
+12-11 23:34:44.947  3220  3220 W GrowthKit: java.lang.NullPointerException: Unable to get GrowthKit Component from host app: com.google.android.calendar
+12-11 23:34:44.947  3220  3220 W GrowthKit: 	at cal.ott.a(PG:12)
+12-11 23:34:44.947  3220  3220 W GrowthKit: 	at com.google.android.libraries.internal.growth.growthkit.internal.experiments.impl.PhenotypeBroadcastReceiver.onReceive(PG:3)
+12-11 23:34:44.947  3220  3220 W GrowthKit: 	at android.app.ActivityThread.handleReceiver(ActivityThread.java:4032)
+12-11 23:34:44.947  3220  3220 W GrowthKit: 	at android.app.ActivityThread.access$1400(ActivityThread.java:237)
+12-11 23:34:44.947  3220  3220 W GrowthKit: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1924)
+12-11 23:34:44.947  3220  3220 W GrowthKit: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-11 23:34:44.947  3220  3220 W GrowthKit: 	at android.os.Looper.loop(Looper.java:223)
+12-11 23:34:44.947  3220  3220 W GrowthKit: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-11 23:34:44.947  3220  3220 W GrowthKit: 	at java.lang.reflect.Method.invoke(Native Method)
+12-11 23:34:44.947  3220  3220 W GrowthKit: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-11 23:34:44.947  3220  3220 W GrowthKit: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-11 23:34:44.989  3220  3220 W Notifications: [ChimeBroadcastReceiver] BroadcastReceiver stopped
+12-11 23:34:44.989  3220  3220 W Notifications: java.lang.IllegalStateException: Unable to get ChimeComponent from host app. Did you mean for your application to extend GeneratedComponentManager or HasComponent or to use jcga.libraries.notifications.injection.Chime#set(ChimeComponent)?
+12-11 23:34:44.989  3220  3220 W Notifications: 	at cal.pwl.a(PG:7)
+12-11 23:34:44.989  3220  3220 W Notifications: 	at cal.pun.onReceive(PG:8)
+12-11 23:34:44.989  3220  3220 W Notifications: 	at android.app.ActivityThread.handleReceiver(ActivityThread.java:4032)
+12-11 23:34:44.989  3220  3220 W Notifications: 	at android.app.ActivityThread.access$1400(ActivityThread.java:237)
+12-11 23:34:44.989  3220  3220 W Notifications: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1924)
+12-11 23:34:44.989  3220  3220 W Notifications: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-11 23:34:44.989  3220  3220 W Notifications: 	at android.os.Looper.loop(Looper.java:223)
+12-11 23:34:44.989  3220  3220 W Notifications: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-11 23:34:44.989  3220  3220 W Notifications: 	at java.lang.reflect.Method.invoke(Native Method)
+12-11 23:34:44.989  3220  3220 W Notifications: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-11 23:34:44.989  3220  3220 W Notifications: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-11 23:34:44.994   496  2148 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-11 23:34:44.995   496   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-11 23:34:44.995   496   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-11 23:34:44.995   496   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-11 23:34:44.995   496   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-11 23:34:44.995   496   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+12-11 23:34:45.014  1143  1143 I GeofencerStateMachine: sendQueryLocationOptIn
+12-11 23:34:45.032  1423  2356 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-11 23:34:45.032  1423  2356 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):2)
+12-11 23:34:45.032  1423  2356 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-11 23:34:45.045  1143  1143 I GeofencerStateMachine: sendQueryLocationOptIn
+12-11 23:34:45.056   496  4161 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-11 23:34:45.056   496   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-11 23:34:45.059   496  4161 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10118; state: DISABLED
+12-11 23:34:45.059   496   538 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10118; state: DISABLED
+12-11 23:34:45.068  1143  2462 I NearbyDiscovery: Show notifications: 0 total, no changes since last shown, no-op. [CONTEXT service_id=49 ]
+12-11 23:34:45.076   287   287 D Zygote  : Forked child process 5279
+12-11 23:34:45.078   496   538 I ActivityManager: Start proc 5279:com.android.dialer/u0a118 for broadcast {com.android.dialer/com.android.voicemail.impl.scheduling.TaskReceiver}
+12-11 23:34:45.082  1143  1143 I GeofencerStateMachine: sendQueryLocationOptIn
+12-11 23:34:45.085  5279  5279 W .android.diale: Unexpected CPU variant for X86 using defaults: x86_64
+12-11 23:34:45.093   394   406 I adbd    : jdwp connection from 5279
+12-11 23:34:45.102  1143  1143 I GeofencerStateMachine: sendQueryLocationOptIn
+12-11 23:34:45.107  1143  1143 I chatty  : uid=10122 com.google.android.gms.persistent identical 1 line
+12-11 23:34:45.116  1143  1143 I GeofencerStateMachine: sendQueryLocationOptIn
+12-11 23:34:45.138  1143  3924 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-11 23:34:45.138  1143  3924 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):2)
+12-11 23:34:45.138  1143  3924 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-11 23:34:45.139   496   542 E libprocessgroup: AddTidToCgroup failed to write '5296'; fd=67: Invalid argument
+12-11 23:34:45.139   496   542 E libprocessgroup: Failed to add task into cgroup
+12-11 23:34:45.139   496   542 W libprocessgroup: ExecuteForTask failed for aggregate profile: Invalid argument
+12-11 23:34:45.150  1143  1143 I GeofencerStateMachine: sendQueryLocationOptIn
+12-11 23:34:45.150  1143  2530 W .gms.persisten: Long monitor contention with owner highpool[3] (2164) at boolean android.app.ActivityThread.releaseProvider(android.content.IContentProvider, boolean)(ActivityThread.java:7029) waiters=1 in android.content.IContentProvider android.app.ActivityThread.acquireExistingProvider(android.content.Context, java.lang.String, int, boolean) for 228ms
+12-11 23:34:45.159  5279  5279 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-11 23:34:45.162  5279  5279 I .android.diale: The ClassLoaderContext is a special shared library.
+12-11 23:34:45.165  5279  5279 I .android.diale: The ClassLoaderContext is a special shared library.
+12-11 23:34:45.165  5279  5279 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/priv-app/Dialer/lib/x86_64:/product/lib64:/system/product/lib64
+12-11 23:34:45.180  1143  1143 I GeofencerStateMachine: sendQueryLocationOptIn
+12-11 23:34:45.307  1143  1143 I chatty  : uid=10122 com.google.android.gms.persistent identical 2 lines
+12-11 23:34:45.356  1143  1143 I GeofencerStateMachine: sendQueryLocationOptIn
+12-11 23:34:45.364  5279  5279 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-11 23:34:45.364  5279  5279 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-11 23:34:45.405  4926  4982 W android.youtub: Verification of void cu.a(byte[], byte[]) took 246.459ms (10760.40 bytecodes/s) (25752B approximate peak alloc)
+12-11 23:34:45.512  4926  5075 I FA      : App measurement disabled by setAnalyticsCollectionEnabled(false)
+12-11 23:34:45.533  1044  1062 I m.android.phon: Background concurrent copying GC freed 29626(2147KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 3338KB/6677KB, paused 14us total 274.397ms
+12-11 23:34:45.711  4926  5075 I FA      : App measurement initialized, version: 26017
+12-11 23:34:45.711  4926  5075 I FA      : To enable debug logging run: adb shell setprop log.tag.FA VERBOSE
+12-11 23:34:45.711  4926  5075 I FA      : To enable faster debug mode event logging run:
+12-11 23:34:45.711  4926  5075 I FA      :   adb shell setprop debug.firebase.analytics.app com.google.android.youtube
+12-11 23:34:45.871  5279  5279 I Dialer  : DialerExecutorModule.newThread - creating low priority thread
+12-11 23:34:45.876  5279  5279 I Dialer  : CallLogConfigImpl.schedulePollingJob - scheduling
+12-11 23:34:46.050  1423  2356 I Checkin : [CheckinRequestProcessor] updateCheckinIdTokenFileFromResponse, Reading existing AID
+12-11 23:34:46.073  1143  3924 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-11 23:34:46.073  1143  3924 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):2)
+12-11 23:34:46.073  1143  3924 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-11 23:34:46.097  1423  2356 I Checkin : [CheckinRequestProcessor] CheckinNowTaskTag : Checkin Succeeded: https://android.googleapis.com/checkin (fragment #1).
+12-11 23:34:46.129   496  1207 W system_server: Long monitor contention with owner android.bg (536) at boolean com.android.server.usage.AppStandbyController.isCarrierApp(java.lang.String)(AppStandbyController.java:1571) waiters=0 in int com.android.server.usage.AppStandbyController.getAppStandbyBucket(java.lang.String, int, long, boolean) for 252ms
+12-11 23:34:46.130  5279  5279 I Dialer  : DialerApplication.initializeAnnotatedCallLog - framework not enabled
+12-11 23:34:46.197  5279  5303 I Dialer  : BlockedNumbersAutoMigrator - updating state as already checked for auto-migrate.
+12-11 23:34:46.244  5279  5279 I Dialer  : VvmTaskReceiver - task received
+12-11 23:34:46.248  5279  5279 I Dialer  : VvmTaskReceiver - scheduling new job
+12-11 23:34:46.248  5279  5279 I Dialer  : TaskSchedulerJobService - scheduling job with 1 tasks
+12-11 23:34:46.266  1423  1826 I Icing   : Indexing done com.google.android.gms-apps [CONTEXT service_id=21 ]
+12-11 23:34:46.378  5279  5279 I Dialer  : TaskSchedulerJobService - running job instantly.
+12-11 23:34:46.428  5279  5279 I Dialer  : TaskSchedulerJobService - job 0 scheduled
+12-11 23:34:46.428  5279  5279 I Dialer  : BlockedNumbersAutoMigrator - attempting to auto-migrate.
+12-11 23:34:46.442  5279  5279 I Dialer  : TaskSchedulerJobService - starting 0
+12-11 23:34:46.538  5279  5279 I Dialer  : VvmTaskExecutor - onStartJob
+12-11 23:34:46.539  5279  5279 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+12-11 23:34:46.566  3552  3724 W BugleUsageStatistics: InstallReferrerFetcher: Bad response code: 2
+12-11 23:34:46.600  5279  5310 I Dialer  : VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@97198f8
+12-11 23:34:46.601  5279  5310 I Dialer  : PreOMigrationHandler - migrating ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, ***, UserHandle{0}
+12-11 23:34:46.601  5279  5310 I Dialer  : PreOMigrationHandler.migrateSettings - migrating settings
+12-11 23:34:46.696  1423  1826 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms [CONTEXT service_id=21 ]
+12-11 23:34:46.706  5279  5279 I Dialer  : BlockedNumbersAutoMigrator - auto-migrating: no blocked numbers.
+12-11 23:34:46.754  5053  5271 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-11 23:34:46.761  5053  5271 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-11 23:34:46.763  5279  5310 I Dialer  : VvmActivationTask - VVM content provider configured - vvm_type_cvvm
+12-11 23:34:46.763  5279  5310 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+12-11 23:34:46.773  5053  5271 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-11 23:34:46.794  1044  1373 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-11 23:34:46.796  1044  1373 D SmsNumberUtils: destAddr is not formatted.
+12-11 23:34:46.796  1044  1373 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-11 23:34:47.099  1423  1826 I Icing   : Indexing done com.google.android.gms-apps [CONTEXT service_id=21 ]
+12-11 23:34:47.263   496  1891 I ActivityManager: Killing 1294:com.google.android.apps.wellbeing/u0a113 (adj 975): empty #17
+12-11 23:34:47.288   287   287 I Zygote  : Process 1294 exited due to signal 9 (Killed)
