@@ -62,9 +62,11 @@ android {
 }
 
 dependencies {
-    // Filament 1.56.0, Java + native from the same published artifact.
+    // Only the core AAR: nothing in the game imports com.google.android.filament.utils any
+    // more (the sky prefilter was replaced by a CPU mip chain), and a second Filament AAR is
+    // the one place a *different* libfilament-jni.so can slip into the APK and make the Java
+    // classes call JNI symbols that the packaged library does not export.
     implementation("com.google.android.filament:filament-android:1.56.0")
-    implementation("com.google.android.filament:filament-utils-android:1.56.0")
     implementation("androidx.annotation:annotation:1.9.0")
     testImplementation("junit:junit:4.13.2")
 }
