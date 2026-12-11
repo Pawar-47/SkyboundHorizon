@@ -81,6 +81,9 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
     val progress: Float get() = completed.get().toFloat() / TOTAL_JOBS.toFloat()
     val ready: Boolean get() = completed.get() >= TOTAL_JOBS
 
+    /** True once the bird can be drawn; the title screen waits only for this, not for the world. */
+    val birdReady: Boolean get() = plumage != null
+
     fun load() {
         terrainMaterial = loadMaterial("terrain")
         foliageMaterial = loadMaterial("foliage")
@@ -118,6 +121,13 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         val startedAt = System.currentTimeMillis()
         worker = Thread({
             try {
+                // The bird comes first: the title screen only needs this one set, so the game
+                // starts flying while the (slower) world texture sets are still baking.
+                if (cancelled) return@Thread
+                results.add(BakeResult(KIND_PLUMAGE, TextureBaker.plumage(PLUMAGE_SIZE), null))
+                completed.incrementAndGet()
+                Diag.log("bake plumage ${elapsed(startedAt)}ms")
+
                 for (i in 0 until Biome.COUNT) {
                     if (cancelled) return@Thread
                     val biome = Biome.values()[i]
@@ -125,16 +135,12 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                     val canopy = TextureBaker.canopy(biome, CANOPY_SIZE)
                     results.add(BakeResult(KIND_BIOME + i, terrain, canopy))
                     completed.incrementAndGet()
-                    Diag.log("bake ${i + 1}/$TOTAL_JOBS ${biome.name.lowercase()} ${elapsed(startedAt)}ms")
+                    Diag.log("bake ${i + 2}/$TOTAL_JOBS ${biome.name.lowercase()} ${elapsed(startedAt)}ms")
                 }
                 if (cancelled) return@Thread
                 results.add(BakeResult(KIND_BARK, TextureBaker.bark(BARK_SIZE), null))
                 completed.incrementAndGet()
                 Diag.log("bake bark ${elapsed(startedAt)}ms")
-                if (cancelled) return@Thread
-                results.add(BakeResult(KIND_PLUMAGE, TextureBaker.plumage(PLUMAGE_SIZE), null))
-                completed.incrementAndGet()
-                Diag.log("bake plumage ${elapsed(startedAt)}ms")
                 if (cancelled) return@Thread
                 results.add(BakeResult(KIND_WATER, TextureBaker.waterNormal(WATER_SIZE), null))
                 completed.incrementAndGet()

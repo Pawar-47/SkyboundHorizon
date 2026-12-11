@@ -197,7 +197,9 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
             streamer?.ensure(player.pos[0], player.pos[2])
         }
         mats.pump()
-        if (mats.ready && mode == Mode.LOADING) enterTitle()
+        // The title needs the bird and nothing else, so it appears while the world's texture
+        // sets are still baking; chunks stream in as their biome set lands.
+        if (mats.birdReady && mode == Mode.LOADING) enterTitle()
         streamer?.buildNext()
 
         if (mode != Mode.PAUSED && mode != Mode.RESULTS) {
