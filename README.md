@@ -29,9 +29,10 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
 - **PBR materials** compiled from `app/src/main/materials/*.mat` by Filament's `matc` in CI
   (`terrain`, `foliage`, `bird`, `crystal`, `water`). Albedo/normal/roughness, vertex biome tint,
   distance fog, alpha-masked foliage, double-sided plumage.
-- Baked **procedural PBR texture sets at 512²/256²** on a worker thread while the game loads:
+- Baked **procedural PBR texture sets at 256²/128²** on a worker thread while the game loads:
   grass, rock, sand, snow, bark, leaf canopy, plumage, water normals — albedo + derived normal +
-  roughness, with GPU mip generation.
+  roughness, with GPU mip generation. The bird's plumage set is baked first, so the title screen
+  appears immediately and the world's sets stream in behind it.
 - View pipeline: cascaded-directional **shadow maps** (2048², PCF), **SSAO**, **bloom**,
   ACES tone mapping, temporal dithering, FXAA.
 
@@ -63,6 +64,8 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
 - Programmatic screens with a shared design system: title over the live 3D world, loading,
   pause, results, settings (quality preset, pitch mode, sensitivity), sanctuary.
 - Persistent save: best score, shards, XP/level, flights, distance, settings.
+- If the renderer ever fails to start, a small monospace panel appears in the top-left with the
+  failing step; a healthy start shows the game only.
 
 ## Not in this build yet
 

@@ -73,7 +73,7 @@ class MainActivity : Activity() {
             setTextColor(0xFF8FE8FF.toInt())
             setBackgroundColor(0xD905070E.toInt())
             setPadding(Ui.dpI(this@MainActivity, 8f), Ui.dpI(this@MainActivity, 6f), Ui.dpI(this@MainActivity, 8f), Ui.dpI(this@MainActivity, 6f))
-            visibility = View.VISIBLE
+            visibility = View.GONE
         }
         root.addView(
             diagView,
@@ -90,9 +90,9 @@ class MainActivity : Activity() {
     private fun updateDiagnostics() {
         val text = Diag.text()
         if (diagView.text.toString() != text) diagView.text = text
-        // hide itself once the renderer has proven it is drawing frames
-        val show = Diag.fatal != null || !Diag.healthy
-        diagView.visibility = if (show) View.VISIBLE else View.GONE
+        // The panel is for a build that failed, not part of the game: it only appears when
+        // something actually went wrong, so it can never sit on top of the UI.
+        diagView.visibility = if (Diag.fatal != null) View.VISIBLE else View.GONE
     }
 
     private fun wireMenu() {
