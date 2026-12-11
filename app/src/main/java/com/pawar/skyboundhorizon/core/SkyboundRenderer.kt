@@ -194,8 +194,6 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
             player.update(0f, InputState(), field.height(player.pos[0], player.pos[2]))
         }
 
-        streamer?.buildNext()
-
         // camera
         val camGround = field.height(cameraRig.position[0], cameraRig.position[2])
         if (mode != Mode.PAUSED) cameraRig.update(dt, player, camGround, mode == Mode.TITLE)

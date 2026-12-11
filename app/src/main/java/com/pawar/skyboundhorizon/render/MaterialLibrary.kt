@@ -65,7 +65,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         TextureSampler.MinFilter.LINEAR_MIPMAP_LINEAR,
         TextureSampler.MagFilter.LINEAR,
         TextureSampler.WrapMode.REPEAT
-    ).also { it.setAnisotropy(8f) }
+    ).also { it.setAnisotropy(4f) }
 
     val progress: Float get() = completed.get().toFloat() / TOTAL_JOBS.toFloat()
     val ready: Boolean get() = completed.get() >= TOTAL_JOBS
@@ -91,7 +91,10 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
     private fun loadMaterial(name: String): Material? {
         return try {
             val bytes = assets.open("materials/$name.filamat").use { it.readBytes() }
-            Material.Builder().payload(bytes, bytes.size).build(engine)
+            val buffer = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder())
+            buffer.put(bytes)
+            buffer.flip()
+            Material.Builder().payload(buffer, bytes.size).build(engine)
         } catch (t: Throwable) {
             Log.e(TAG, "Could not load material '$name'", t)
             null

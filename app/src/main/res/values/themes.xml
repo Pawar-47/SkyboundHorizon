@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Skybound" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/void</item>
+        <item name="android:windowBackground">@color/deep_space</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowContentTransitions">false</item>
         <item name="android:statusBarColor">#00000000</item>

@@ -79,6 +79,7 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
             .build(engine)
         sky.setImage(
             engine, 0,
+            0, 0, 0, FACE_SIZE, FACE_SIZE, 6,
             Texture.PixelBufferDescriptor(data, Texture.Format.RGB, Texture.Type.FLOAT)
         )
         skyTexture = sky

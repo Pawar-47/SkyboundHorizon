@@ -32,8 +32,8 @@ fragment {
         vec3 n = normalize(vec3(nA.xy + nB.xy, 1.0));
         material.normal = n;
 
-        float facing = clamp(1.0 - abs(dot(normalize(getWorldNormalVector()), vec3(0.0, 1.0, 0.0))), 0.0, 1.0);
-        vec3 color = mix(materialParams.deepColor, materialParams.shallowColor, facing);
+        float crest = clamp(length(n.xy) * 1.6, 0.0, 1.0);
+        vec3 color = mix(materialParams.deepColor, materialParams.shallowColor, crest);
 
         float dist = length(getWorldPosition().xyz - materialParams.cameraPos);
         float fog = 1.0 - exp(-dist * materialParams.fogDensity);
