@@ -7,6 +7,7 @@ import com.google.android.filament.LightManager
 import com.google.android.filament.Scene
 import com.google.android.filament.Skybox
 import com.google.android.filament.Texture
+import com.pawar.skyboundhorizon.Diag
 import com.pawar.skyboundhorizon.world.Noise
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -31,8 +32,8 @@ import kotlin.math.sqrt
 class SkySystem(private val engine: Engine, private val scene: Scene) {
 
     companion object {
-        const val FACE_SIZE = 256
-        const val LEVELS = 9 // log2(256) + 1
+        const val FACE_SIZE = 128
+        const val LEVELS = 8 // log2(128) + 1
     }
 
     var sunDirection = floatArrayOf(0.42f, 0.55f, 0.72f)
@@ -65,51 +66,53 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
         sunColor = floatArrayOf(1.0f, 0.97f - warm * 0.12f, 0.90f - warm * 0.30f)
         sunIntensity = 96000.0f * (0.65f + 0.35f * sin(el).coerceAtLeast(0.05f))
 
-        val (data, horizon, zenith) = generateFaces()
-        horizonColor = horizon
-        zenithColor = zenith
-        keepAlive = data
+        val generated = generateFaceData()
+        val data = generated.first
+        horizonColor = generated.second
+        zenithColor = generated.third
+        Diag.log("sky: shaded ${FACE_SIZE}px faces")
 
-        // skybox cubemap (base level only)
         val sky = Texture.Builder()
-            .sampler(Texture.Sampler.SAMPLER_CUBEMAP)
-            .format(Texture.InternalFormat.RGBA16F)
-            .width(FACE_SIZE)
-            .height(FACE_SIZE)
-            .levels(1)
-            .build(engine)
-        sky.setImage(
-            engine, 0,
-            0, 0, 0, FACE_SIZE, FACE_SIZE, 6,
-            Texture.PixelBufferDescriptor(data, Texture.Format.RGB, Texture.Type.FLOAT)
-        )
-        skyTexture = sky
-        skybox = Skybox.Builder().environment(sky).build(engine)
-        scene.setSkybox(skybox)
-
-        // prefiltered copy for image based lighting
-        val refl = Texture.Builder()
             .sampler(Texture.Sampler.SAMPLER_CUBEMAP)
             .format(Texture.InternalFormat.RGBA16F)
             .width(FACE_SIZE)
             .height(FACE_SIZE)
             .levels(LEVELS)
             .build(engine)
-        val faceBytes = FACE_SIZE * FACE_SIZE * 3 * 4
-        val offsets = intArrayOf(0, faceBytes, faceBytes * 2, faceBytes * 3, faceBytes * 4, faceBytes * 5)
-        refl.generatePrefilterMipmap(
-            engine,
-            Texture.PixelBufferDescriptor(data, Texture.Format.RGB, Texture.Type.FLOAT),
-            offsets,
-            Texture.PrefilterOptions()
-        )
-        reflectionTexture = refl
+
+        // Upload a hand-built mip chain: no prefilter pass, no driver-dependent code path.
+        var level = 0
+        var size = FACE_SIZE
+        var levelData = data
+        while (level < LEVELS) {
+            val faceBytes = size * size * 3 * 4
+            val buffer = ByteBuffer.allocateDirect(faceBytes * 6).order(ByteOrder.nativeOrder())
+            buffer.asFloatBuffer().put(levelData, 0, size * size * 3 * 6)
+            buffer.position(0)
+            buffer.limit(faceBytes * 6)
+            sky.setImage(
+                engine, level,
+                Texture.PixelBufferDescriptor(buffer, Texture.Format.RGB, Texture.Type.FLOAT),
+                intArrayOf(0, faceBytes, faceBytes * 2, faceBytes * 3, faceBytes * 4, faceBytes * 5)
+            )
+            level++
+            if (size <= 1) break
+            levelData = downsample(levelData, size)
+            size /= 2
+        }
+        Diag.log("sky: uploaded $level levels")
+
+        skyTexture = sky
+        skybox = Skybox.Builder().environment(sky).build(engine)
+        scene.setSkybox(skybox)
+        Diag.log("sky: skybox")
 
         indirectLight = IndirectLight.Builder()
-            .reflections(refl)
+            .reflections(sky)
             .intensity(30000.0f)
             .build(engine)
         scene.setIndirectLight(indirectLight)
+        Diag.log("sky: indirect light")
 
         // directional sun with cascaded shadow maps
         val shadow = LightManager.ShadowOptions().apply {
@@ -127,6 +130,39 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
             .shadowOptions(shadow)
             .build(engine, sunEntity)
         scene.addEntity(sunEntity)
+        Diag.log("sky: sun")
+    }
+
+    /** Box filter every face down by two, packed the same way as the source. */
+    private fun downsample(src: FloatArray, size: Int): FloatArray {
+        val ns = (size / 2).coerceAtLeast(1)
+        val dst = FloatArray(6 * ns * ns * 3)
+        for (f in 0 until 6) {
+            val srcFace = f * size * size * 3
+            val dstFace = f * ns * ns * 3
+            for (y in 0 until ns) {
+                for (x in 0 until ns) {
+                    var r = 0f
+                    var g = 0f
+                    var b = 0f
+                    for (dy in 0..1) {
+                        val sy = (y * 2 + dy).coerceAtMost(size - 1)
+                        for (dx in 0..1) {
+                            val sx = (x * 2 + dx).coerceAtMost(size - 1)
+                            val i = srcFace + (sy * size + sx) * 3
+                            r += src[i]
+                            g += src[i + 1]
+                            b += src[i + 2]
+                        }
+                    }
+                    val j = dstFace + (y * ns + x) * 3
+                    dst[j] = r * 0.25f
+                    dst[j + 1] = g * 0.25f
+                    dst[j + 2] = b * 0.25f
+                }
+            }
+        }
+        return dst
     }
 
     fun destroy() {
@@ -207,12 +243,11 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
         out[2] = b
     }
 
-    private fun generateFaces(): Triple<ByteBuffer, FloatArray, FloatArray> {
+    private fun generateFaceData(): Triple<FloatArray, FloatArray, FloatArray> {
         val n = FACE_SIZE
-        val faceBytes = n * n * 3 * 4
-        val buf = ByteBuffer.allocateDirect(faceBytes * 6).order(ByteOrder.nativeOrder())
-        val fb = buf.asFloatBuffer()
+        val out = FloatArray(6 * n * n * 3)
         val rgb = FloatArray(3)
+        var o = 0
 
         for (face in 0 until 6) {
             for (y in 0 until n) {
@@ -233,19 +268,19 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
                     val len = sqrt(dx * dx + dy * dy + dz * dz)
                     dx /= len; dy /= len; dz /= len
                     radiance(dx, dy, dz, rgb)
-                    fb.put(rgb[0]); fb.put(rgb[1]); fb.put(rgb[2])
+                    out[o++] = rgb[0]
+                    out[o++] = rgb[1]
+                    out[o++] = rgb[2]
                 }
             }
         }
-        buf.position(0)
-        buf.limit(faceBytes * 6)
 
         // horizon / zenith samples for fog and UI tinting
         radiance(0f, 0.02f, 1f, rgb)
         val horizon = floatArrayOf(rgb[0], rgb[1], rgb[2])
         radiance(0f, 1f, 0f, rgb)
         val zenith = floatArrayOf(rgb[0], rgb[1], rgb[2])
-        return Triple(buf, horizon, zenith)
+        return Triple(out, horizon, zenith)
     }
 
     /** Compass heading of the sun, for the HUD compass. */

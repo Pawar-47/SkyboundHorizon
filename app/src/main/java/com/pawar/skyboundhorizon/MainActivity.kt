@@ -42,6 +42,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Diag.attach(this)
         Diag.log("activity created")
         save = SaveData(this)
         Sfx.init(this)

@@ -15,6 +15,8 @@ object Diag {
 
     private val lines = Collections.synchronizedList(ArrayList<String>())
     private val seen = HashSet<String>()
+    @Volatile
+    private var prefs: android.content.SharedPreferences? = null
 
     @Volatile
     var fatal: String? = null
@@ -36,6 +38,7 @@ object Diag {
             lines.add(message)
             while (lines.size > 18) lines.removeAt(0)
         }
+        persist()
     }
 
     fun once(key: String, message: String) {
@@ -43,6 +46,34 @@ object Diag {
             if (!seen.add(key)) return
         }
         log(message)
+    }
+
+    /**
+     * Keeps the tail of the log in preferences, so if the renderer dies natively the next launch
+     * still shows which step it reached.
+     */
+    fun attach(context: android.content.Context) {
+        if (prefs != null) return
+        val p = context.getSharedPreferences("skybound_diag", android.content.Context.MODE_PRIVATE)
+        prefs = p
+        val previous = p.getString("log", null) ?: return
+        synchronized(lines) {
+            if (lines.isEmpty()) {
+                for (line in previous.lines().filter { it.isNotBlank() }.takeLast(12)) {
+                    lines.add("prev| $line")
+                }
+            }
+        }
+    }
+
+    private fun persist() {
+        val p = prefs ?: return
+        val snapshot = synchronized(lines) { lines.joinToString("\n") }
+        try {
+            p.edit().putString("log", snapshot).apply()
+        } catch (t: Throwable) {
+            // never let diagnostics break the game
+        }
     }
 
     fun fail(message: String, t: Throwable? = null) {

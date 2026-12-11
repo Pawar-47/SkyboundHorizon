@@ -107,6 +107,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
 
         try {
             sky = SkySystem(engine, scene)
+            Diag.log("init: sky cpu")
             sky.build()
             Diag.log("init: sky ibl")
         } catch (t: Throwable) {
