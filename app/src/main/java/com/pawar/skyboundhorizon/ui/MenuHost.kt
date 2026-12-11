@@ -175,23 +175,23 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         col.addView(Ui.spacer(context, 16f))
         col.addView(Ui.statsRow(context, "Shards", "${snap.shards}", Ui.GOLD))
         col.addView(Ui.statsRow(context, "Biome", snap.biome, Ui.TEXT))
-        col.addView(Ui.statsRow(context, "Distance", "${(snap.distance / 1000f)} km".replace(".", "."))
+        col.addView(Ui.statsRow(context, "Distance", String.format("%.2f km", snap.distance / 1000f)))
         col.addView(Ui.spacer(context, 18f))
         val resume = Ui.button(context, "Resume flight", primary = true)
         resume.setOnClickListener { onResume() }
-        col.addView(resume, LinearLayout.LayoutParams(MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        col.addView(resume, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         col.addView(Ui.spacer(context, 10f))
         val settings = Ui.button(context, "Settings")
         settings.setOnClickListener { onSettings() }
-        col.addView(settings, LinearLayout.LayoutParams(MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        col.addView(settings, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         col.addView(Ui.spacer(context, 10f))
         val end = Ui.button(context, "End flight")
         end.setOnClickListener { onEndFlight() }
-        col.addView(end, LinearLayout.LayoutParams(MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        col.addView(end, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         col.addView(Ui.spacer(context, 6f))
         val home = Ui.button(context, "Return to title")
         home.setOnClickListener { onHome() }
-        col.addView(home, LinearLayout.LayoutParams(MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        col.addView(home, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
         val params = LayoutParams(Ui.dpI(context, 300f), LayoutParams.WRAP_CONTENT, Gravity.CENTER)
         addView(col, params)
@@ -230,11 +230,11 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
 
         val again = Ui.button(context, "Fly again", primary = true)
         again.setOnClickListener { onPlay() }
-        col.addView(again, LinearLayout.LayoutParams(MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        col.addView(again, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         col.addView(Ui.spacer(context, 10f))
         val home = Ui.button(context, "Title screen")
         home.setOnClickListener { onHome() }
-        col.addView(home, LinearLayout.LayoutParams(MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        col.addView(home, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
         addView(col, LayoutParams(Ui.dpI(context, 330f), LayoutParams.WRAP_CONTENT, Gravity.CENTER))
     }
@@ -283,7 +283,7 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
             save.invertPitch = !save.invertPitch
             invert.text = if (save.invertPitch) "INVERTED (FLIGHT STICK)" else "STANDARD (PULL UP)"
         }
-        col.addView(invert, LinearLayout.LayoutParams(MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        col.addView(invert, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         col.addView(Ui.spacer(context, 14f))
 
         col.addView(Ui.label(context, "STICK SENSITIVITY", 9f, Ui.TEXT_DIM, false, 0.18f))
@@ -309,7 +309,7 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
 
         val back = Ui.button(context, "Back", primary = true)
         back.setOnClickListener { onBack() }
-        col.addView(back, LinearLayout.LayoutParams(MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        col.addView(back, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
         val scroll = ScrollView(context)
         scroll.addView(col)
@@ -356,7 +356,7 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
 
         val back = Ui.button(context, "Back", primary = true)
         back.setOnClickListener { onBack() }
-        col.addView(back, LinearLayout.LayoutParams(MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        col.addView(back, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
         val scroll = ScrollView(context)
         scroll.addView(col)

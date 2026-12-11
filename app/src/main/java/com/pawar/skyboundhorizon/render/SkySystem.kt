@@ -1,6 +1,7 @@
 package com.pawar.skyboundhorizon.render
 
 import com.google.android.filament.Engine
+import com.google.android.filament.EntityManager
 import com.google.android.filament.IndirectLight
 import com.google.android.filament.LightManager
 import com.google.android.filament.Scene
@@ -117,8 +118,8 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
             constantBias = 0.018f
             normalBias = 2.0f
         }
-        sunEntity = engine.createEntity()
-        engine.lightManager.Builder(LightManager.Type.DIRECTIONAL)
+        sunEntity = EntityManager.get().create()
+        LightManager.Builder(LightManager.Type.DIRECTIONAL)
             .color(sunColor[0], sunColor[1], sunColor[2])
             .intensity(sunIntensity)
             .direction(-sunDirection[0], -sunDirection[1], -sunDirection[2])
@@ -131,7 +132,7 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
     fun destroy() {
         if (sunEntity != 0) {
             engine.lightManager.destroy(sunEntity)
-            engine.destroyEntity(sunEntity)
+            EntityManager.get().destroy(sunEntity)
             sunEntity = 0
         }
         skybox?.let { scene.setSkybox(null); engine.destroySkybox(it) }

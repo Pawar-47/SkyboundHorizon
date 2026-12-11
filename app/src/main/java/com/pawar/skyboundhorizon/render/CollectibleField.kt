@@ -1,6 +1,7 @@
 package com.pawar.skyboundhorizon.render
 
 import com.google.android.filament.Engine
+import com.google.android.filament.EntityManager
 import com.google.android.filament.MaterialInstance
 import com.google.android.filament.RenderableManager
 import com.google.android.filament.Scene
@@ -143,7 +144,7 @@ class CollectibleField(
 
     private fun spawn(k: Int, x: Float, y: Float, z: Float) {
         val m = mesh ?: return
-        val entity = engine.createEntity()
+        val entity = EntityManager.get().create()
         transforms.create(entity)
         transforms.setTransform(entity, Geo.mat4Translation(FloatArray(16), x, y, z))
         Geo.createRenderable(
@@ -158,7 +159,7 @@ class CollectibleField(
         renderables.destroy(shard.entity)
         transforms.destroy(shard.entity)
         scene.removeEntity(shard.entity)
-        engine.destroyEntity(shard.entity)
+        EntityManager.get().destroy(shard.entity)
     }
 
     fun reset() {

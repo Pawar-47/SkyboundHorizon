@@ -1,6 +1,7 @@
 package com.pawar.skyboundhorizon.render
 
 import com.google.android.filament.Engine
+import com.google.android.filament.EntityManager
 import com.google.android.filament.RenderableManager
 import com.google.android.filament.Scene
 import com.google.android.filament.TransformManager
@@ -219,7 +220,7 @@ class WorldStreamer(
         }
 
         val material = mats.biomeTerrain[biome] ?: return
-        val entity = engine.createEntity()
+        val entity = EntityManager.get().create()
         transforms.create(entity)
         transforms.setTransform(entity, Geo.mat4Identity())
         val uploaded = mesh.upload(engine)
@@ -235,7 +236,7 @@ class WorldStreamer(
             val flora = buildFlora(ox, oz, res, lod, heights, gn)
             if (flora != null) {
                 if (flora.canopy.vertexCount > 0) {
-                    val e = engine.createEntity()
+                    val e = EntityManager.get().create()
                     transforms.create(e)
                     transforms.setTransform(e, Geo.mat4Identity())
                     val m = flora.canopy.upload(engine)
@@ -245,7 +246,7 @@ class WorldStreamer(
                     floraMesh = m
                 }
                 if (flora.trunks.vertexCount > 0) {
-                    val e = engine.createEntity()
+                    val e = EntityManager.get().create()
                     transforms.create(e)
                     transforms.setTransform(e, Geo.mat4Identity())
                     val m = flora.trunks.upload(engine)
@@ -404,7 +405,7 @@ class WorldStreamer(
             mesh.vertex(extent, y, extent, 0f, 1f, 0f, 1f, 0f, 0f, extent * 0.06f, extent * 0.06f, 1f, 1f, 1f)
             mesh.vertex(-extent, y, extent, 0f, 1f, 0f, 1f, 0f, 0f, -extent * 0.06f, extent * 0.06f, 1f, 1f, 1f)
             mesh.quad(base, base + 3, base + 2, base + 1)
-            val e = engine.createEntity()
+            val e = EntityManager.get().create()
             transforms.create(e)
             transforms.setTransform(e, Geo.mat4Identity())
             val uploaded = mesh.upload(engine)
@@ -424,20 +425,20 @@ class WorldStreamer(
         renderables.destroy(chunk.entity)
         transforms.destroy(chunk.entity)
         scene.removeEntity(chunk.entity)
-        engine.destroyEntity(chunk.entity)
+        EntityManager.get().destroy(chunk.entity)
         chunk.mesh.destroy(engine)
         chunk.floraEntity?.let {
             renderables.destroy(it)
             transforms.destroy(it)
             scene.removeEntity(it)
-            engine.destroyEntity(it)
+            EntityManager.get().destroy(it)
         }
         chunk.floraMesh?.destroy(engine)
         chunk.trunkEntity?.let {
             renderables.destroy(it)
             transforms.destroy(it)
             scene.removeEntity(it)
-            engine.destroyEntity(it)
+            EntityManager.get().destroy(it)
         }
         chunk.trunkMesh?.destroy(engine)
     }
@@ -450,7 +451,7 @@ class WorldStreamer(
             renderables.destroy(waterEntity)
             transforms.destroy(waterEntity)
             scene.removeEntity(waterEntity)
-            engine.destroyEntity(waterEntity)
+            EntityManager.get().destroy(waterEntity)
             waterEntity = 0
         }
         waterMesh?.destroy(engine)

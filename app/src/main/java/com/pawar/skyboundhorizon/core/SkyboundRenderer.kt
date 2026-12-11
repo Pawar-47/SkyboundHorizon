@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.Surface
 import com.google.android.filament.Camera
 import com.google.android.filament.Engine
+import com.google.android.filament.EntityManager
 import com.google.android.filament.Renderer as FilamentRenderer
 import com.google.android.filament.Scene
 import com.google.android.filament.SwapChain
@@ -87,7 +88,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         scene = engine.createScene()
         view = engine.createView()
         view.setScene(scene)
-        cameraEntity = engine.createEntity()
+        cameraEntity = EntityManager.get().create()
         camera = engine.createCamera(cameraEntity)
         view.setCamera(camera)
 
@@ -422,7 +423,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         engine.destroyRenderer(renderer)
         engine.destroyView(view)
         engine.destroyCamera(camera)
-        engine.destroyEntity(cameraEntity)
+        EntityManager.get().destroy(cameraEntity)
         engine.destroyScene(scene)
         started = false
     }

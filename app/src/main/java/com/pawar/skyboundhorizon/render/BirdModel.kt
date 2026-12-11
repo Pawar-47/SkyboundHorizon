@@ -1,6 +1,7 @@
 package com.pawar.skyboundhorizon.render
 
 import com.google.android.filament.Engine
+import com.google.android.filament.EntityManager
 import com.google.android.filament.MaterialInstance
 import com.google.android.filament.RenderableManager
 import com.google.android.filament.Scene
@@ -62,7 +63,7 @@ class BirdModel(
         }
 
     fun create() {
-        rootEntity = engine.createEntity()
+        rootEntity = EntityManager.get().create()
         transforms.create(rootEntity)
         transforms.setTransform(rootEntity, Geo.mat4Identity())
         scene.addEntity(rootEntity)
@@ -89,7 +90,7 @@ class BirdModel(
     }
 
     private fun buildPart(mesh: MeshData, parent: Int, local: FloatArray): Pair<Int, UploadedMesh> {
-        val entity = engine.createEntity()
+        val entity = EntityManager.get().create()
         transforms.create(entity)
         transforms.setParent(entity, parent)
         transforms.setTransform(entity, local)
@@ -413,7 +414,7 @@ class BirdModel(
                 renderables.destroy(e)
                 transforms.destroy(e)
                 scene.removeEntity(e)
-                engine.destroyEntity(e)
+                EntityManager.get().destroy(e)
             }
         }
         rootEntity = 0
