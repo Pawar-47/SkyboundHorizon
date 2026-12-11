@@ -127,10 +127,8 @@ jobs:
           for so in $(find /tmp/apkx -name "libfilament-jni.so"); do
             echo "== symbols in $so"
             nm -D --defined-only "$so" 2>/dev/null | grep -c "Java_com_google_android_filament" || echo "0"
-            nm -D --defined-only "$so" 2>/dev/null | grep -i "nCreateBuilder" || echo "nCreateBuilder: NOT FOUND"
+            nm -D --defined-only "$so" 2>/dev/null | grep -i "nCreateBuilder" || echo "nCreateBuilder: not in the dynamic symbol table"
           done
-          echo "== resolved filament artifacts"
-          gradle :app:dependencies --configuration releaseRuntimeClasspath -q 2>/dev/null | grep -i "filament" || true
 
       - name: Report APK size and hash
         run: |
