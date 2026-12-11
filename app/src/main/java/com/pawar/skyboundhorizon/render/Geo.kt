@@ -1,5 +1,6 @@
 package com.pawar.skyboundhorizon.render
 
+import com.google.android.filament.Box
 import com.google.android.filament.Engine
 import com.google.android.filament.IndexBuffer
 import com.google.android.filament.MaterialInstance
@@ -186,7 +187,7 @@ class MeshData(capacity: Int = 512) {
         val useShort = vcount < 65536
         val ib = IndexBuffer.Builder()
             .indexCount(icount)
-            .bufferType(if (useShort) IndexBuffer.Builder.IndexType.USHRT else IndexBuffer.Builder.IndexType.UINT)
+            .bufferType(if (useShort) IndexBuffer.Builder.IndexType.USHORT else IndexBuffer.Builder.IndexType.UINT)
             .build(engine)
 
         if (useShort) {
@@ -263,8 +264,17 @@ object Geo {
         culling: Boolean = true,
         priority: Int = 4,
     ) {
+        val b = mesh.bounds
+        val box = Box(
+            floatArrayOf((b[0] + b[3]) * 0.5f, (b[1] + b[4]) * 0.5f, (b[2] + b[5]) * 0.5f),
+            floatArrayOf(
+                (b[3] - b[0]) * 0.5f + 0.01f,
+                (b[4] - b[1]) * 0.5f + 0.01f,
+                (b[5] - b[2]) * 0.5f + 0.01f
+            )
+        )
         RenderableManager.Builder(1)
-            .boundingBox(mesh.bounds)
+            .boundingBox(box)
             .geometry(0, RenderableManager.PrimitiveType.TRIANGLES, mesh.vertexBuffer, mesh.indexBuffer)
             .material(0, material)
             .priority(priority)

@@ -93,8 +93,8 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         view.setCamera(camera)
 
         val clear = FilamentRenderer.ClearOptions()
-        clear.clear(true)
-        clear.clearColor(0.02f, 0.03f, 0.06f, 1.0f)
+        clear.clear = true
+        clear.clearColor = floatArrayOf(0.02f, 0.03f, 0.06f, 1.0f)
         renderer.setClearOptions(clear)
 
         configureView(save.quality)
@@ -120,10 +120,8 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
 
     fun configureView(quality: Int) {
         if (!::view.isInitialized) return
-        view.setAntiAliasing(
-            if (quality >= 2) View.AntiAliasing.TAA else View.AntiAliasing.FXAA
-        )
-        view.setToneMapping(View.ToneMapping.ACES_LEGACY)
+        view.setAntiAliasing(View.AntiAliasing.FXAA)
+        view.setToneMapping(View.ToneMapping.ACES)
         view.setDithering(View.Dithering.TEMPORAL)
         view.setShadowType(View.ShadowType.PCF)
 
@@ -139,7 +137,6 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         val bloom = View.BloomOptions()
         bloom.enabled = true
         bloom.strength = if (quality >= 2) 0.14f else 0.10f
-        bloom.threshold = 0.92f
         view.setBloomOptions(bloom)
 
         if (::mats.isInitialized) {
@@ -199,9 +196,9 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         val camGround = field.height(cameraRig.position[0], cameraRig.position[2])
         if (mode != Mode.PAUSED) cameraRig.update(dt, player, camGround, mode == Mode.TITLE)
         camera.lookAt(
-            cameraRig.position[0], cameraRig.position[1], cameraRig.position[2],
-            cameraRig.target[0], cameraRig.target[1], cameraRig.target[2],
-            cameraRig.up[0], cameraRig.up[1], cameraRig.up[2]
+            cameraRig.position[0].toDouble(), cameraRig.position[1].toDouble(), cameraRig.position[2].toDouble(),
+            cameraRig.target[0].toDouble(), cameraRig.target[1].toDouble(), cameraRig.target[2].toDouble(),
+            cameraRig.up[0].toDouble(), cameraRig.up[1].toDouble(), cameraRig.up[2].toDouble()
         )
         camera.setProjection(
             cameraRig.fov.toDouble(),
@@ -422,7 +419,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         swapChain = null
         engine.destroyRenderer(renderer)
         engine.destroyView(view)
-        engine.destroyCamera(camera)
+        engine.destroyCameraComponent(cameraEntity)
         EntityManager.get().destroy(cameraEntity)
         engine.destroyScene(scene)
         started = false

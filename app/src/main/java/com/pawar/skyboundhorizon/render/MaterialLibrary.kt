@@ -30,7 +30,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         private const val KIND_BARK = 7
         private const val KIND_PLUMAGE = 8
         private const val KIND_WATER = 9
-        private const val TOTAL_JOBS = Biome.COUNT + 3
+        private val TOTAL_JOBS = Biome.COUNT + 3
     }
 
     private class BakeResult(val kind: Int, val terrain: BakedMaps?, val canopy: BakedMaps?)

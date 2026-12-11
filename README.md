@@ -33,7 +33,7 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
   grass, rock, sand, snow, bark, leaf canopy, plumage, water normals — albedo + derived normal +
   roughness, with GPU mip generation.
 - View pipeline: cascaded-directional **shadow maps** (2048², PCF), **SSAO**, **bloom**,
-  ACES tone mapping, temporal dithering, FXAA (TAA on the cinematic preset).
+  ACES tone mapping, temporal dithering, FXAA.
 
 **World**
 - 7 biomes blended continuously over a warped 2D biome field: Emerald Forest, Frozen Highlands,
