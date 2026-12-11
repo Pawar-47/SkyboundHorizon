@@ -62,11 +62,9 @@ android {
 }
 
 dependencies {
-    // Filament's own release AARs (fetched by CI, see the workflow). Using the exact files
-    // published next to the matc toolchain guarantees the Java classes and the native
-    // libraries are the same build.
-    implementation(files("libs/filament-android.aar"))
-    implementation(files("libs/filament-utils-android.aar"))
+    // Filament 1.56.0, Java + native from the same published artifact.
+    implementation("com.google.android.filament:filament-android:1.56.0")
+    implementation("com.google.android.filament:filament-utils-android:1.56.0")
     implementation("androidx.annotation:annotation:1.9.0")
     testImplementation("junit:junit:4.13.2")
 }
