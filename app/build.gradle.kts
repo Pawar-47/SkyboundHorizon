@@ -45,6 +45,11 @@ android {
         }
     }
 
+    androidResources {
+        // SoundPool loads from a file descriptor, which needs these stored, not deflated.
+        noCompress += setOf("ogg")
+    }
+
     buildFeatures {
         buildConfig = false
     }

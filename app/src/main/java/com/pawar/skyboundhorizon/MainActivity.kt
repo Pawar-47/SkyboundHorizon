@@ -11,6 +11,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
+import com.pawar.skyboundhorizon.audio.Sfx
 import com.pawar.skyboundhorizon.game.Mode
 import com.pawar.skyboundhorizon.game.SaveData
 import com.pawar.skyboundhorizon.game.Snapshot
@@ -43,6 +44,8 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         Diag.log("activity created")
         save = SaveData(this)
+        Sfx.init(this)
+        Sfx.enabled = save.audio
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         enterImmersive()
 
@@ -166,6 +169,7 @@ class MainActivity : Activity() {
         super.onDestroy()
         uiHandler.removeCallbacks(poller)
         gameView.shutdown()
+        Sfx.release()
     }
 
     @Suppress("DEPRECATION")
