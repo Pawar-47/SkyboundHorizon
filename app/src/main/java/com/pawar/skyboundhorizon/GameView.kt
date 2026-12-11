@@ -113,7 +113,9 @@ class GameView(context: Context, private val save: SaveData) : SurfaceView(conte
                 Diag.log("loaded $lib")
                 if (lib == "filament-jni") core = true
             } catch (t: Throwable) {
-                Diag.fail("load $lib", t)
+                // Only filament-jni is required. The glTF loader and the Kotlin helpers are
+                // optional and simply not shipped, so their absence is not a failure.
+                if (lib == "filament-jni") Diag.fail("load $lib", t) else Diag.log("no $lib")
             }
         }
         nativesLoaded = core
