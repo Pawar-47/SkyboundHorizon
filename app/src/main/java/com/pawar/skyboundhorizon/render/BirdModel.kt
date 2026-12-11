@@ -67,26 +67,32 @@ class BirdModel(
         transforms.create(rootEntity)
         transforms.setTransform(rootEntity, Geo.mat4Identity())
         scene.addEntity(rootEntity)
+        com.pawar.skyboundhorizon.Diag.log("bird: root")
 
         val body = buildPart(buildBody(), rootEntity, Geo.mat4Identity())
         bodyEntity = body.first
         bodyMesh = body.second
+        com.pawar.skyboundhorizon.Diag.log("bird: body")
 
         val right = buildPart(buildWing(1f, true), rootEntity, Geo.mat4Translation(FloatArray(16), shoulderX, 0f, 0f))
         innerRight = right.first
         innerMesh = right.second
+        com.pawar.skyboundhorizon.Diag.log("bird: inner right")
 
         val left = buildPart(buildWing(-1f, true), rootEntity, Geo.mat4Translation(FloatArray(16), -shoulderX, 0f, 0f))
         innerLeft = left.first
         innerMeshL = left.second
+        com.pawar.skyboundhorizon.Diag.log("bird: inner left")
 
         val outerR = buildPart(buildWing(1f, false), innerRight, Geo.mat4Translation(FloatArray(16), elbowX, 0f, 0f))
         outerRight = outerR.first
         outerMesh = outerR.second
+        com.pawar.skyboundhorizon.Diag.log("bird: outer right")
 
         val outerL = buildPart(buildWing(-1f, false), innerLeft, Geo.mat4Translation(FloatArray(16), -elbowX, 0f, 0f))
         outerLeft = outerL.first
         outerMeshL = outerL.second
+        com.pawar.skyboundhorizon.Diag.log("bird: outer left")
     }
 
     private fun buildPart(mesh: MeshData, parent: Int, local: FloatArray): Pair<Int, UploadedMesh> {
@@ -94,8 +100,11 @@ class BirdModel(
         transforms.create(entity)
         transforms.setParent(entity, parent)
         transforms.setTransform(entity, local)
+        com.pawar.skyboundhorizon.Diag.log("part: entity")
         val uploaded = mesh.upload(engine)
+        com.pawar.skyboundhorizon.Diag.log("part: mesh ${mesh.vertexCount}v ${mesh.indexCount}i")
         Geo.createRenderable(engine, renderables, entity, uploaded, material, castShadows = true, receiveShadows = true)
+        com.pawar.skyboundhorizon.Diag.log("part: renderable")
         return entity to uploaded
     }
 
