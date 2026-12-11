@@ -38,6 +38,11 @@ object Diag {
             lines.add(message)
             while (lines.size > 18) lines.removeAt(0)
         }
+        // mirrored to logcat so the CI emulator run shows the same startup story
+        try {
+            android.util.Log.println(android.util.Log.INFO, "Skybound", message)
+        } catch (t: Throwable) {
+        }
         persist()
     }
 

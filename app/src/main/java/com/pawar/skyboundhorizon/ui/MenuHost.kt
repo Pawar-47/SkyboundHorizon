@@ -1,12 +1,14 @@
 package com.pawar.skyboundhorizon.ui
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import com.pawar.skyboundhorizon.game.SaveData
@@ -29,8 +31,7 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
 
     private var screen = SCREEN_NONE
     private var progressView: TextView? = null
-
-    private val scrimPaintWidth = 0
+    private var progressBar: ProgressBar? = null
 
     companion object {
         const val SCREEN_NONE = -1
@@ -40,12 +41,16 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         const val SCREEN_RESULTS = 3
         const val SCREEN_SETTINGS = 4
         const val SCREEN_SANCTUARY = 5
+        private const val DEEP = 0xFF05070E.toInt()
     }
 
     private fun clear() {
         removeAllViews()
         progressView = null
+        progressBar = null
         screen = SCREEN_NONE
+        // every screen but the loading one sits over the live 3D world
+        setBackgroundColor(0)
     }
 
     fun hideAll() {
@@ -56,26 +61,39 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
     // ------------------------------------------------------------------ loading
 
     fun showLoading(progress: Float, message: String = "SHAPING THE HORIZON") {
-        if (screen == SCREEN_LOADING && progressView != null) {
-            progressView?.text = "${(progress * 100).toInt()}%   $message"
+        val pct = (progress * 100f).toInt().coerceIn(0, 100)
+        if (screen == SCREEN_LOADING) {
+            progressView?.text = "$pct%   $message"
+            progressBar?.progress = pct * 10
             return
         }
         clear()
         screen = SCREEN_LOADING
-        addView(Ui.scrim(context, 0xA6000000.toInt()), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        setBackgroundColor(DEEP)
 
         val col = LinearLayout(context)
         col.orientation = LinearLayout.VERTICAL
-        col.gravity = Gravity.CENTER
+        col.gravity = Gravity.CENTER_HORIZONTAL
         col.addView(Ui.heading(context, "SKYBOUND", 40f).apply {
             setTextColor(Ui.TEXT)
             letterSpacing = 0.16f
         })
         col.addView(Ui.label(context, "H O R I Z O N", 15f, Ui.ACCENT, true, 0.42f))
-        col.addView(Ui.spacer(context, 26f))
-        val p = Ui.label(context, "0%   $message", 11f, Ui.TEXT_DIM, false, 0.16f)
+        col.addView(Ui.spacer(context, 30f))
+
+        val bar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal)
+        bar.max = 1000
+        bar.progress = pct * 10
+        bar.progressTintList = ColorStateList.valueOf(Ui.ACCENT)
+        bar.progressBackgroundTintList = ColorStateList.valueOf(0x33FFFFFF)
+        progressBar = bar
+        col.addView(bar, LinearLayout.LayoutParams(Ui.dpI(context, 260f), Ui.dpI(context, 4f)))
+
+        col.addView(Ui.spacer(context, 14f))
+        val p = Ui.label(context, "$pct%   $message", 11f, Ui.TEXT_DIM, false, 0.16f)
         progressView = p
         col.addView(p)
+
         addView(col, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
     }
 

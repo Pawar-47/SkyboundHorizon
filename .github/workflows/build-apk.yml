@@ -170,21 +170,29 @@ jobs:
             adb logcat -c
             adb install -r apk/app-release.apk
             adb shell am start -n com.pawar.skyboundhorizon/.MainActivity
-            sleep 40
+            sleep 12
+            adb exec-out screencap -p > screen0.png
+            sleep 18
             adb exec-out screencap -p > screen1.png
             sleep 25
             adb exec-out screencap -p > screen2.png
+            adb shell pidof com.pawar.skyboundhorizon > pid.txt
+            adb shell dumpsys window windows > window.txt
             adb logcat -d > logcat.txt
             adb shell dumpsys activity activities > activity.txt
-            echo "== crash / filament lines"
-            grep -iE "filament|UnsatisfiedLink|FATAL|AndroidRuntime|skybound" logcat.txt | tail -80
+            # small, readable summaries: logcat.txt is far too large to read on a phone
+            grep -iE "Skybound|filament|Fatal|AndroidRuntime|SIGSEGV|SIGABRT|libc |ANR in|lowmemorykiller|am_kill|Force stopping|died" \
+              logcat.txt | tail -400 > crash.txt
+            tail -200 logcat.txt > tail.txt
+            echo "== pid"; cat pid.txt
+            echo "== skybound lines"; grep -i "skybound" logcat.txt | tail -60
             true
 
       - name: Publish screenshots and logcat to the repo
         if: always()
         run: |
           mkdir -p ci
-          cp screen1.png screen2.png logcat.txt activity.txt ci/ 2>/dev/null || true
+          cp screen0.png screen1.png screen2.png logcat.txt activity.txt window.txt pid.txt crash.txt tail.txt ci/ 2>/dev/null || true
           ls -l ci || true
           git config user.name "skybound-ci"
           git config user.email "ci@users.noreply.github.com"
@@ -198,8 +206,13 @@ jobs:
         with:
           name: emulator-logs
           path: |
+            screen0.png
             screen1.png
             screen2.png
             logcat.txt
             activity.txt
+            window.txt
+            pid.txt
+            crash.txt
+            tail.txt
           if-no-files-found: warn

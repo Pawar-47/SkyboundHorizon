@@ -32,6 +32,14 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         private const val KIND_PLUMAGE = 8
         private const val KIND_WATER = 9
         private val TOTAL_JOBS = Biome.COUNT + 3
+
+        // Bake sizes: tiled world materials repeat many times, so 256 is plenty and keeps
+        // first-launch time down (512 terrain took far too long on a mid-range device).
+        private const val TERRAIN_SIZE = 256
+        private const val CANOPY_SIZE = 128
+        private const val BARK_SIZE = 128
+        private const val PLUMAGE_SIZE = 256
+        private const val WATER_SIZE = 128
     }
 
     private class BakeResult(val kind: Int, val terrain: BakedMaps?, val canopy: BakedMaps?)
@@ -107,31 +115,42 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
 
     fun startBaking() {
         if (worker != null) return
+        val startedAt = System.currentTimeMillis()
         worker = Thread({
             try {
                 for (i in 0 until Biome.COUNT) {
                     if (cancelled) return@Thread
                     val biome = Biome.values()[i]
-                    val terrain = TextureBaker.terrain(biome, 512)
-                    val canopy = TextureBaker.canopy(biome, 256)
+                    val terrain = TextureBaker.terrain(biome, TERRAIN_SIZE)
+                    val canopy = TextureBaker.canopy(biome, CANOPY_SIZE)
                     results.add(BakeResult(KIND_BIOME + i, terrain, canopy))
                     completed.incrementAndGet()
+                    Diag.log("bake ${i + 1}/$TOTAL_JOBS ${biome.name.lowercase()} ${elapsed(startedAt)}ms")
                 }
                 if (cancelled) return@Thread
-                results.add(BakeResult(KIND_BARK, TextureBaker.bark(256), null))
+                results.add(BakeResult(KIND_BARK, TextureBaker.bark(BARK_SIZE), null))
                 completed.incrementAndGet()
-                results.add(BakeResult(KIND_PLUMAGE, TextureBaker.plumage(512), null))
+                Diag.log("bake bark ${elapsed(startedAt)}ms")
+                if (cancelled) return@Thread
+                results.add(BakeResult(KIND_PLUMAGE, TextureBaker.plumage(PLUMAGE_SIZE), null))
                 completed.incrementAndGet()
-                results.add(BakeResult(KIND_WATER, TextureBaker.waterNormal(256), null))
+                Diag.log("bake plumage ${elapsed(startedAt)}ms")
+                if (cancelled) return@Thread
+                results.add(BakeResult(KIND_WATER, TextureBaker.waterNormal(WATER_SIZE), null))
                 completed.incrementAndGet()
+                Diag.log("bake done ${elapsed(startedAt)}ms")
             } catch (t: Throwable) {
+                // A silent failure here would leave the loading screen up forever.
                 Log.e(TAG, "Texture baking failed", t)
+                Diag.fail("bake", t)
             }
         }, "skybound-baker").apply {
             priority = Thread.NORM_PRIORITY - 1
             start()
         }
     }
+
+    private fun elapsed(since: Long): Long = System.currentTimeMillis() - since
 
     /** Uploads at most one finished bake set. Returns true when work was done. */
     fun pump(): Boolean {

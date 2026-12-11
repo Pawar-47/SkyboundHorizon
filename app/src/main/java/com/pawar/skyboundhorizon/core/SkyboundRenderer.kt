@@ -196,9 +196,8 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
             streamTimer = 0f
             streamer?.ensure(player.pos[0], player.pos[2])
         }
-        if (mats.pump()) {
-            if (mats.ready && mode == Mode.LOADING) enterTitle()
-        }
+        mats.pump()
+        if (mats.ready && mode == Mode.LOADING) enterTitle()
         streamer?.buildNext()
 
         if (mode != Mode.PAUSED && mode != Mode.RESULTS) {
