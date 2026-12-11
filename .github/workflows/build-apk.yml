@@ -166,33 +166,39 @@ jobs:
             -no-snapshot -no-window -no-audio -no-boot-anim
             -gpu swiftshader_indirect -camera-back none -camera-front none
           script: |
-            set +e
-            adb logcat -c
-            adb install -r apk/app-release.apk
-            adb shell am start -n com.pawar.skyboundhorizon/.MainActivity
-            sleep 12
-            adb exec-out screencap -p > screen0.png
-            sleep 18
-            adb exec-out screencap -p > screen1.png
-            sleep 25
-            adb exec-out screencap -p > screen2.png
-            adb shell pidof com.pawar.skyboundhorizon > pid.txt
-            adb shell dumpsys window windows > window.txt
-            adb logcat -d > logcat.txt
-            adb shell dumpsys activity activities > activity.txt
+            # Each line runs in its own shell, so nothing may return non-zero: a dead app
+            # process must not abort the run before the logs are captured.
+            adb logcat -c || true
+            adb install -r apk/app-release.apk || true
+            adb shell am start -n com.pawar.skyboundhorizon/.MainActivity || true
+            rm -f probe.txt
+            for i in $(seq 1 45); do
+              pid=$(adb shell pidof com.pawar.skyboundhorizon | tr -d '\r' || true)
+              echo "t=${i}s pid=${pid:-gone}" >> probe.txt
+              case "$i" in
+                8) adb exec-out screencap -p > screen0.png || true ;;
+                25) adb exec-out screencap -p > screen1.png || true ;;
+                38) adb exec-out screencap -p > screen2.png || true ;;
+              esac
+              sleep 1
+            done
+            adb exec-out screencap -p > screen3.png || true
+            adb logcat -d > logcat.txt || true
+            adb shell dumpsys window windows > window.txt || true
+            adb shell dumpsys activity activities > activity.txt || true
             # small, readable summaries: logcat.txt is far too large to read on a phone
-            grep -iE "Skybound|filament|Fatal|AndroidRuntime|SIGSEGV|SIGABRT|libc |ANR in|lowmemorykiller|am_kill|Force stopping|died" \
-              logcat.txt | tail -400 > crash.txt
-            tail -200 logcat.txt > tail.txt
-            echo "== pid"; cat pid.txt
-            echo "== skybound lines"; grep -i "skybound" logcat.txt | tail -60
+            grep -iE "Skybound|filament|Fatal|AndroidRuntime|SIGSEGV|SIGABRT|signal [0-9]|libc |ANR in|lowmemorykiller|am_kill|Force stopping|died" \
+              logcat.txt | tail -300 > crash.txt || true
+            tail -120 logcat.txt > tail.txt || true
+            echo "== probe"; cat probe.txt
+            echo "== crash"; cat crash.txt
             true
 
       - name: Publish screenshots and logcat to the repo
         if: always()
         run: |
           mkdir -p ci
-          cp screen0.png screen1.png screen2.png logcat.txt activity.txt window.txt pid.txt crash.txt tail.txt ci/ 2>/dev/null || true
+          cp screen0.png screen1.png screen2.png screen3.png logcat.txt activity.txt window.txt probe.txt crash.txt tail.txt ci/ 2>/dev/null || true
           ls -l ci || true
           git config user.name "skybound-ci"
           git config user.email "ci@users.noreply.github.com"
@@ -209,10 +215,11 @@ jobs:
             screen0.png
             screen1.png
             screen2.png
+            screen3.png
             logcat.txt
             activity.txt
             window.txt
-            pid.txt
+            probe.txt
             crash.txt
             tail.txt
           if-no-files-found: warn
