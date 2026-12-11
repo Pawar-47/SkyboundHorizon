@@ -67,6 +67,23 @@ jobs:
       - name: Report APK
         run: ls -lh app/build/outputs/apk/release/
 
+      - name: Verify the APK really carries Filament and the materials
+        run: |
+          set -euo pipefail
+          apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          echo "== native libraries"
+          unzip -l "$apk" | grep -E "lib/[^/]+/lib(filament|filament-utils|gltfio)" || true
+          echo "== filamat assets"
+          unzip -l "$apk" | grep -E "assets/materials/.*filamat" || true
+          if ! unzip -l "$apk" | grep -q "lib/"; then
+            echo "::error::APK has no native libraries - Filament would fail at runtime"
+            exit 1
+          fi
+          if ! unzip -l "$apk" | grep -q "assets/materials/terrain.filamat"; then
+            echo "::error::compiled materials are missing from the APK"
+            exit 1
+          fi
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

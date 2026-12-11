@@ -7,6 +7,7 @@ import com.google.android.filament.Material
 import com.google.android.filament.MaterialInstance
 import com.google.android.filament.Texture
 import com.google.android.filament.TextureSampler
+import com.pawar.skyboundhorizon.Diag
 import com.pawar.skyboundhorizon.world.Biome
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -57,6 +58,8 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         private set
     var water: MaterialInstance? = null
         private set
+    var forest: MaterialInstance? = null
+        private set
 
     private val textures = ArrayList<Texture>(32)
     private val instances = ArrayList<MaterialInstance>(24)
@@ -76,6 +79,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         crystalMaterial = loadMaterial("crystal")
         waterMaterial = loadMaterial("water")
         birdMaterial = loadMaterial("bird")
+        loadForestKit()
 
         crystalMaterial?.let {
             val mi = it.createInstance()
@@ -258,6 +262,74 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
             .levels(levels)
             .build(engine)
 
+        val buffer = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder())
+        buffer.put(bytes)
+        buffer.position(0)
+        buffer.limit(bytes.size)
+        tex.setImage(engine, 0, Texture.PixelBufferDescriptor(buffer, Texture.Format.RGBA, Texture.Type.UBYTE))
+        tex.generateMipmaps(engine)
+        textures.add(tex)
+        return tex
+    }
+
+    /** KayKit forest kit: one shared atlas, so every prop merges into a single draw call. */
+    private fun loadForestKit() {
+        val base = terrainMaterial ?: return
+        val albedo = loadPngTexture("forest/forest_texture.png", srgb = true) ?: return
+        val mi = base.createInstance()
+        mi.setParameter("albedo", albedo, sampler)
+        mi.setParameter("tiling", 1.0f)
+        mi.setParameter("roughnessScale", 0.88f)
+        mi.setParameter("metallic", 0.0f)
+        mi.setParameter("reflectance", 0.35f)
+        mi.setParameter("normalStrength", 0.0f)
+        mi.setParameter("tint", 1.0f, 1.0f, 1.0f)
+        mi.setParameter("fogColor", 0.62f, 0.74f, 0.90f)
+        mi.setParameter("cameraPos", 0.0f, 0.0f, 0.0f)
+        mi.setParameter("fogDensity", 0.0016f)
+        forest = mi
+        instances.add(mi)
+        Diag.log("forest atlas loaded")
+    }
+
+    private fun loadPngTexture(path: String, srgb: Boolean): Texture? {
+        return try {
+            val bitmap = android.graphics.BitmapFactory.decodeStream(assets.open(path)) ?: return null
+            val w = bitmap.width
+            val h = bitmap.height
+            val pixels = IntArray(w * h)
+            bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
+            bitmap.recycle()
+            val bytes = ByteArray(w * h * 4)
+            for (i in pixels.indices) {
+                val c = pixels[i]
+                bytes[i * 4] = (c and 0xFF).toByte()
+                bytes[i * 4 + 1] = ((c shr 8) and 0xFF).toByte()
+                bytes[i * 4 + 2] = ((c shr 16) and 0xFF).toByte()
+                bytes[i * 4 + 3] = ((c ushr 24) and 0xFF).toByte()
+            }
+            uploadBytes(bytes, w, h, srgb)
+        } catch (t: Throwable) {
+            Diag.log("png $path failed: ${t.javaClass.simpleName}")
+            null
+        }
+    }
+
+    private fun uploadBytes(bytes: ByteArray, width: Int, height: Int, srgb: Boolean): Texture {
+        val format = if (srgb) Texture.InternalFormat.SRGB8_A8 else Texture.InternalFormat.RGBA8
+        var levels = 1
+        var size = kotlin.math.max(width, height)
+        while (size > 1) {
+            size /= 2
+            levels++
+        }
+        val tex = Texture.Builder()
+            .sampler(Texture.Sampler.SAMPLER_2D)
+            .format(format)
+            .width(width)
+            .height(height)
+            .levels(levels)
+            .build(engine)
         val buffer = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder())
         buffer.put(bytes)
         buffer.position(0)

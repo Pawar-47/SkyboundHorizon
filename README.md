@@ -41,6 +41,11 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
   profile, palette, texture set, canopy tint, fog and tree density.
 - Chunk streaming (192 m chunks, radius 4, three LOD rings), merged foliage geometry with
   props/trunks, one ocean plane that follows the camera, one chunk built per frame.
+- **Real art in the near chunks**: the KayKit Forest Nature Pack (CC0) is now shipped in
+  `app/src/main/assets/forest/` as OBJ + its shared atlas. A small OBJ reader
+  ([ObjLoader.kt](app/src/main/java/com/pawar/skyboundhorizon/render/ObjLoader.kt)) parses trees,
+  bushes, rocks and grass once at start, and the streamer merges them into one mesh per chunk —
+  a whole forest is one draw call, lit by the same sky IBL and shadows as the terrain.
 
 **Flight and creatures**
 - 360° heading/pitch flight with banked turns, spring-damped speed, dive acceleration,
@@ -62,16 +67,23 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
 ## Not in this build yet
 
 Honest list, in the order it is coming:
-1. **The `Assets/` packs are not wired in.** The project folder now holds real art (a stylized
-   nature MegaKit with glTF/OBJ/FBX trees, rocks, grass and bushes, a 512² surface texture pack,
-   a terrain OBJ and animation libraries). They are git-ignored and unused: this build still
-   renders the baked procedural PBR sets. Next step is a Filament `gltfio` loader (or an
-   OBJ→glTF conversion step in CI) so trees, rocks and grass become real HD geometry, with the
-   texture pack replacing the generated albedo.
+1. **More of the `Assets/` packs.** The KayKit forest kit is in the APK (trees, bushes, rocks,
+   grass + atlas) and the JDSherbert UI sounds are staged in `app/src/main/assets/audio/`.
+   Still unused: the 2K PBR sets (Bark001, Grass005, Ground048, Rocks007), the 9 bird GLBs
+   (Eagle/Owl/Crow/Heron/Vulture/…), the Bestiary monsters, the Medieval Village kit, the forest
+   ambience and the EveningSky HDRI. The remaining pieces need a CI conversion pass
+   (2K PNG → 1024, EXR → HDR, WAV → OGG) and a glTF loader for the .glb creatures.
 2. Abilities beyond boost/dive/roll, and the workshop upgrades that spend shards.
 3. Customise (plumage variants), encyclopedia and the full sanctuary map screen.
-4. Audio: no sound or music in this build.
+4. Audio playback wiring (the sound files are in the APK, nothing plays them yet).
 5. Sky mood per biome, floating sky-islands in the Sky Kingdom, particle systems, extra polish.
+
+## Credits
+
+- KayKit Forest Nature Pack (Kay Lousberg) — CC0, shipped as OBJ + atlas.
+- JDSherbert Ultimate UI SFX Pack — staged for menu audio.
+- Additional art (bird GLBs, Bestiary, Medieval Village, Poly by Google models and the HDRI)
+  remains in `Assets/` on the device, outside the APK, until it is converted and licensed in.
 
 ## Build locally (optional)
 

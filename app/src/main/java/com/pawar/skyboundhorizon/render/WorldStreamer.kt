@@ -28,7 +28,34 @@ class WorldStreamer(
     private val renderables: RenderableManager,
     private val field: BiomeField,
     private val mats: MaterialLibrary,
+    private val assets: android.content.res.AssetManager,
 ) {
+
+    // KayKit forest props, parsed once and merged into the near chunk meshes
+    private var propTree: ObjModel? = null
+    private var propTreeAlt: ObjModel? = null
+    private var propBush: ObjModel? = null
+    private var propRock: ObjModel? = null
+    private var propGrass: ObjModel? = null
+    private var playerX = 0f
+    private var playerZ = 0f
+
+    init {
+        propTree = loadProp("Tree_1_A_Color1.obj")
+        propTreeAlt = loadProp("Tree_4_A_Color1.obj")
+        propBush = loadProp("Bush_2_E_Color1.obj")
+        propRock = loadProp("Rock_3_G_Color1.obj")
+        propGrass = loadProp("Grass_1_C_Singlesided_Color1.obj")
+        val loaded = listOf(propTree, propTreeAlt, propBush, propRock, propGrass).count { it != null }
+        com.pawar.skyboundhorizon.Diag.log("forest props: $loaded/5")
+    }
+
+    private fun loadProp(name: String): ObjModel? = try {
+        assets.open("forest/$name").bufferedReader().use { ObjLoader.parse(it.readText()) }
+    } catch (t: Throwable) {
+        com.pawar.skyboundhorizon.Diag.log("prop $name: ${t.javaClass.simpleName}")
+        null
+    }
 
     companion object {
         const val CHUNK = 192.0f
@@ -50,6 +77,8 @@ class WorldStreamer(
         val floraMesh: UploadedMesh?,
         val trunkEntity: Int?,
         val trunkMesh: UploadedMesh?,
+        val propsEntity: Int?,
+        val propsMesh: UploadedMesh?,
     )
 
     private class Pending(val cx: Int, val cz: Int, val lod: Int, val dist: Float)
@@ -85,6 +114,8 @@ class WorldStreamer(
 
     /** Queues every chunk that should exist around the player and evicts the rest. */
     fun ensure(px: Float, pz: Float) {
+        playerX = px
+        playerZ = pz
         val ccx = floor(px / CHUNK).toInt()
         val ccz = floor(pz / CHUNK).toInt()
         pending.clear()
@@ -137,7 +168,8 @@ class WorldStreamer(
         val biome = field.dominant(p.cx * CHUNK + CHUNK * 0.5f, p.cz * CHUNK + CHUNK * 0.5f)
         if (mats.biomeTerrain[biome] == null) return false
         val start = System.nanoTime()
-        buildChunk(p.cx, p.cz, p.lod, biome)
+        val near = distToChunk(playerX, playerZ, p.cx, p.cz) < 1.7f
+        buildChunk(p.cx, p.cz, p.lod, biome, near)
         built++
         lastBuildMs = (System.nanoTime() - start) / 1_000_000L
         return true
@@ -147,7 +179,7 @@ class WorldStreamer(
 
     // --------------------------------------------------------------- terrain
 
-    private fun buildChunk(cx: Int, cz: Int, lod: Int, biome: Int) {
+    private fun buildChunk(cx: Int, cz: Int, lod: Int, biome: Int, near: Boolean) {
         val mesh = MeshData(1024)
         val res = resolution(lod)
         val step = CHUNK / res
@@ -232,8 +264,9 @@ class WorldStreamer(
         var trunkEntity: Int? = null
         var trunkMesh: UploadedMesh? = null
 
+        val useProps = lod == 0 && near && mats.forest != null && propTree != null
         if (lod <= 1 && mats.biomeCanopy[biome] != null && mats.bark != null) {
-            val flora = buildFlora(ox, oz, res, lod, heights, gn)
+            val flora = buildFlora(ox, oz, res, lod, heights, gn, useProps)
             if (flora != null) {
                 if (flora.canopy.vertexCount > 0) {
                     val e = EntityManager.get().create()
@@ -258,12 +291,32 @@ class WorldStreamer(
             }
         }
 
-        chunks[key(cx, cz)] = Chunk(cx, cz, lod, biome, entity, uploaded, floraEntity, floraMesh, trunkEntity, trunkMesh)
+        var propsEntity: Int? = null
+        var propsMesh: UploadedMesh? = null
+        if (useProps) {
+            val props = buildProps(ox, oz)
+            if (props != null && props.vertexCount > 0) {
+                val e = EntityManager.get().create()
+                transforms.create(e)
+                transforms.setTransform(e, Geo.mat4Identity())
+                val m = props.upload(engine)
+                Geo.createRenderable(engine, renderables, e, m, mats.forest!!, castShadows = true)
+                scene.addEntity(e)
+                propsEntity = e
+                propsMesh = m
+            }
+        }
+
+        chunks[key(cx, cz)] = Chunk(
+            cx, cz, lod, biome, entity, uploaded,
+            floraEntity, floraMesh, trunkEntity, trunkMesh,
+            propsEntity, propsMesh
+        )
     }
 
     private class Flora(val canopy: MeshData, val trunks: MeshData)
 
-    private fun buildFlora(ox: Float, oz: Float, res: Int, lod: Int, heights: FloatArray, gn: Int): Flora? {
+    private fun buildFlora(ox: Float, oz: Float, res: Int, lod: Int, heights: FloatArray, gn: Int, useProps: Boolean): Flora? {
         val biomeWeights = FloatArray(Biome.COUNT)
         field.weights(ox + CHUNK * 0.5f, oz + CHUNK * 0.5f, biomeWeights)
         var density = 0f
@@ -299,6 +352,7 @@ class WorldStreamer(
                     tintG += w * Biome.values()[i].tintG
                     tintB += w * Biome.values()[i].tintB
                 }
+                if (useProps) continue
                 if (pick > localDensity) continue
 
                 field.normal(lx, lz, normal)
@@ -335,6 +389,63 @@ class WorldStreamer(
             }
         }
         return Flora(canopy, trunks)
+    }
+
+    /**
+     * Real KayKit forest geometry for the chunks around the player: trees, bushes, rocks and
+     * grass tufts merged into one mesh per chunk, so a whole forest is a single draw call.
+     */
+    private fun buildProps(ox: Float, oz: Float): MeshData? {
+        val tree = propTree ?: return null
+        val mesh = MeshData(8192)
+        val cells = 6
+        val cellSize = CHUNK / cells
+        val biomeWeights = FloatArray(Biome.COUNT)
+
+        for (cz in 0 until cells) {
+            for (cx in 0 until cells) {
+                val seedX = cx + (ox / cellSize).toInt()
+                val seedZ = cz + (oz / cellSize).toInt()
+                val hx = Noise.rand(seedX, seedZ, 3301)
+                val hz = Noise.rand(seedX, seedZ, 3307)
+                val pick = Noise.rand(seedX * 3 + 1, seedZ * 5 + 2, 4513)
+                val lx = ox + (cx + 0.18f + 0.64f * hx) * cellSize
+                val lz = oz + (cz + 0.18f + 0.64f * hz) * cellSize
+
+                field.sample(lx, lz, sample)
+                val ground = sample[0]
+                if (ground < SEA_LEVEL + 1.2f) continue
+                field.normal(lx, lz, normal)
+                if (normal[1] < 0.80f) continue
+                field.weights(lx, lz, biomeWeights)
+
+                var density = 0f
+                for (i in 0 until Biome.COUNT) density += biomeWeights[i] * Biome.values()[i].treeDensity
+                if (pick > density * 1.25f + 0.10f) continue
+
+                val rot = Noise.rand(seedX, seedZ, 9901) * 6.2831855f
+                val size = 0.8f + 0.5f * Noise.rand(seedX, seedZ, 6607)
+                val kind = Noise.rand(seedX, seedZ, 8821)
+                val shade = 0.86f + 0.22f * Noise.rand(seedX, seedZ, 4243)
+                when {
+                    kind < 0.55f -> {
+                        val alt = Noise.rand(seedX, seedZ, 77) < 0.35f
+                        val model = if (alt) (propTreeAlt ?: tree) else tree
+                        ObjLoader.append(mesh, model, lx, ground, lz, (3.1f + 1.2f * size), rot, shade, shade, shade)
+                    }
+                    kind < 0.70f -> propBush?.let {
+                        ObjLoader.append(mesh, it, lx, ground, lz, 1.6f + 0.9f * size, rot, shade, shade, shade)
+                    }
+                    kind < 0.86f -> propRock?.let {
+                        ObjLoader.append(mesh, it, lx, ground - 0.15f, lz, 1.2f + 1.4f * size, rot, shade * 0.95f, shade * 0.95f, shade)
+                    }
+                    else -> propGrass?.let {
+                        ObjLoader.append(mesh, it, lx, ground, lz, 1.0f + 0.5f * size, rot, shade, shade * 1.05f, shade * 0.85f)
+                    }
+                }
+            }
+        }
+        return if (mesh.isEmpty) null else mesh
     }
 
     private fun addTrunk(mesh: MeshData, x: Float, y: Float, z: Float, height: Float, radius: Float, r: Float, g: Float, b: Float) {
@@ -441,6 +552,13 @@ class WorldStreamer(
             EntityManager.get().destroy(it)
         }
         chunk.trunkMesh?.destroy(engine)
+        chunk.propsEntity?.let {
+            renderables.destroy(it)
+            transforms.destroy(it)
+            scene.removeEntity(it)
+            EntityManager.get().destroy(it)
+        }
+        chunk.propsMesh?.destroy(engine)
     }
 
     fun destroy() {

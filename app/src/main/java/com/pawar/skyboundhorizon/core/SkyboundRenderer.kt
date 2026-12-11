@@ -122,7 +122,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
             engine, scene,
             engine.transformManager,
             engine.renderableManager,
-            field, mats
+            field, mats, context.assets
         )
 
         player.reset(0f, field.height(0f, 0f) + 95f, 0f, 0f)
