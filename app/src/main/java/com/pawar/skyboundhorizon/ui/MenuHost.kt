@@ -108,7 +108,7 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         // never falls off the bottom on a short (landscape phone) screen.
         val w = resources.configuration.screenWidthDp
         val h = resources.configuration.screenHeightDp
-        val titleSize = (w * 0.10f).coerceIn(20f, 42f)
+        val titleSize = (w * 0.085f).coerceIn(18f, 38f)
         val buttonWidth = (w * 0.50f).coerceIn(150f, 230f)
         val gap = if (h < 340) 8f else 12f
 
@@ -122,18 +122,19 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         val left = LinearLayout(context)
         left.orientation = LinearLayout.VERTICAL
         left.gravity = Gravity.CENTER_VERTICAL
-        left.setPadding(Ui.dpI(context, 28f), Ui.dpI(context, 14f), Ui.dpI(context, 16f), Ui.dpI(context, 14f))
+        // the bottom inset keeps the last button clear of the stats footer
+        left.setPadding(Ui.dpI(context, 26f), Ui.dpI(context, 10f), Ui.dpI(context, 14f), Ui.dpI(context, 38f))
 
         val kicker = Ui.label(context, "A   B I R D   F L I G H T   O D Y S S E Y", 9f, Ui.ACCENT, true, 0.30f)
         left.addView(kicker)
         left.addView(Ui.spacer(context, 8f))
 
         val title = Ui.heading(context, "SKYBOUND", titleSize)
-        title.letterSpacing = 0.10f
+        title.letterSpacing = 0.06f
         left.addView(title)
         val title2 = Ui.heading(context, "HORIZON", titleSize)
         title2.setTextColor(Ui.ACCENT)
-        title2.letterSpacing = 0.10f
+        title2.letterSpacing = 0.06f
         left.addView(title2)
 
         left.addView(Ui.spacer(context, 10f))
