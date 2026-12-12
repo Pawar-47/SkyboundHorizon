@@ -178,7 +178,12 @@ jobs:
           git config user.email "ci@users.noreply.github.com"
           git add -f ci || true
           git commit -m "CI: emulator screenshots and logcat" || echo "nothing to commit"
-          git push || echo "push skipped"
+          # another run may have published in the meantime, so rebase and retry
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main || true
+            if git push; then echo "published"; break; fi
+            sleep 5
+          done
 
       - name: Upload logs as an artifact too
         if: always()

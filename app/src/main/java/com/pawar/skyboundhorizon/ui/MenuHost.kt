@@ -104,6 +104,14 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         clear()
         screen = SCREEN_TITLE
 
+        // Everything scales with the screen, so the title never clips and the third button
+        // never falls off the bottom on a short (landscape phone) screen.
+        val w = resources.configuration.screenWidthDp
+        val h = resources.configuration.screenHeightDp
+        val titleSize = (w * 0.10f).coerceIn(20f, 42f)
+        val buttonWidth = (w * 0.50f).coerceIn(150f, 230f)
+        val gap = if (h < 340) 8f else 12f
+
         val shade = View(context)
         shade.background = GradientDrawable(
             GradientDrawable.Orientation.LEFT_RIGHT,
@@ -114,37 +122,37 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         val left = LinearLayout(context)
         left.orientation = LinearLayout.VERTICAL
         left.gravity = Gravity.CENTER_VERTICAL
-        left.setPadding(Ui.dpI(context, 40f), Ui.dpI(context, 20f), Ui.dpI(context, 20f), Ui.dpI(context, 20f))
+        left.setPadding(Ui.dpI(context, 28f), Ui.dpI(context, 14f), Ui.dpI(context, 16f), Ui.dpI(context, 14f))
 
         val kicker = Ui.label(context, "A   B I R D   F L I G H T   O D Y S S E Y", 9f, Ui.ACCENT, true, 0.30f)
         left.addView(kicker)
-        left.addView(Ui.spacer(context, 10f))
+        left.addView(Ui.spacer(context, 8f))
 
-        val title = Ui.heading(context, "SKYBOUND", 46f)
+        val title = Ui.heading(context, "SKYBOUND", titleSize)
         title.letterSpacing = 0.10f
         left.addView(title)
-        val title2 = Ui.heading(context, "HORIZON", 46f)
+        val title2 = Ui.heading(context, "HORIZON", titleSize)
         title2.setTextColor(Ui.ACCENT)
         title2.letterSpacing = 0.10f
         left.addView(title2)
 
-        left.addView(Ui.spacer(context, 12f))
+        left.addView(Ui.spacer(context, 10f))
         left.addView(Ui.label(context, "Seven skies. One pair of wings.", 13f, Ui.TEXT_DIM, false, 0.06f))
-        left.addView(Ui.spacer(context, 30f))
+        left.addView(Ui.spacer(context, 18f))
 
         val fly = Ui.button(context, "Take flight", primary = true)
         fly.setOnClickListener { onPlay() }
-        left.addView(fly, LinearLayout.LayoutParams(Ui.dpI(context, 230f), LinearLayout.LayoutParams.WRAP_CONTENT))
+        left.addView(fly, LinearLayout.LayoutParams(Ui.dpI(context, buttonWidth), LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        left.addView(Ui.spacer(context, 12f))
+        left.addView(Ui.spacer(context, gap))
         val sanctuary = Ui.button(context, "Sanctuary")
         sanctuary.setOnClickListener { onSanctuary() }
-        left.addView(sanctuary, LinearLayout.LayoutParams(Ui.dpI(context, 230f), LinearLayout.LayoutParams.WRAP_CONTENT))
+        left.addView(sanctuary, LinearLayout.LayoutParams(Ui.dpI(context, buttonWidth), LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        left.addView(Ui.spacer(context, 12f))
+        left.addView(Ui.spacer(context, gap))
         val settings = Ui.button(context, "Settings")
         settings.setOnClickListener { onSettings() }
-        left.addView(settings, LinearLayout.LayoutParams(Ui.dpI(context, 230f), LinearLayout.LayoutParams.WRAP_CONTENT))
+        left.addView(settings, LinearLayout.LayoutParams(Ui.dpI(context, buttonWidth), LinearLayout.LayoutParams.WRAP_CONTENT))
 
         addView(left, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT, Gravity.START))
 
