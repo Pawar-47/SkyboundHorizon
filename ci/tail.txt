@@ -1,120 +1,120 @@
-12-12 00:26:46.716  1515  2956 I Icing   : Indexing done com.google.android.gms-apps [CONTEXT service_id=21 ]
-12-12 00:26:46.741  1627  1641 I ocess.gservice: Background concurrent copying GC freed 35008(1244KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2458KB/4916KB, paused 15us total 108.545ms
-12-12 00:26:46.748  2003  2250 I OpaEligibilityChecker: send OpaEligibilityChange broadcast to CommonBroadcastReceiver
-12-12 00:26:46.997  2003  2486 I ModelDownloadController: shouldDownloadModel: modelLocale is en-US
-12-12 00:26:46.997  2003  2486 I ModelDownloadController: #requestHotwordModelDownload
-12-12 00:26:46.998  2003  2486 I ModelDownloadController: Model download canceled - previously pending request found
-12-12 00:26:46.998  2003  2486 I ModelDownloadController: Model download not requested.
-12-12 00:26:47.046  2003  2239 W SearchServiceCore: Abort, client detached.
-12-12 00:26:47.046  2003  2239 W SearchServiceCore: Abort, client detached.
-12-12 00:26:47.144  1627  2860 W ocess.gservice: Long monitor contention with owner Binder:1627_1 (1645) at android.os.BinderProxy android.os.BinderProxy.getInstance(long, long)(BinderProxy.java:423) waiters=1 in android.os.BinderProxy android.os.BinderProxy.getInstance(long, long) for 135ms
-12-12 00:26:47.189  5463  5505 W s.youtube.musi: Unsupported class loader
-12-12 00:26:47.189   496  1215 E system_server: Invalid class loader spec: =UnsupportedClassLoaderContext=
-12-12 00:26:47.189   496  1215 E PackageDexUsage: Unsupported context?
-12-12 00:26:47.190  5463  5505 I s.youtube.musi: Waiting for a blocking GC ClassLinker
-12-12 00:26:47.214  2003  2250 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
-12-12 00:26:47.214  2003  2250 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
-12-12 00:26:47.214  2003  2250 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
-12-12 00:26:47.214  2003  2250 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
-12-12 00:26:47.214  2003  2250 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
-12-12 00:26:47.214  2003  2250 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
-12-12 00:26:47.214  2003  2250 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
-12-12 00:26:47.214  2003  2250 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.a(SourceFile:25)
-12-12 00:26:47.214  2003  2250 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.j.a(SourceFile:1)
-12-12 00:26:47.214  2003  2250 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.i.i.run(Unknown Source:2)
-12-12 00:26:47.214  2003  2250 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.l.a.l.call(Unknown Source:2)
-12-12 00:26:47.214  2003  2250 W CorpusConfigHelper: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
-12-12 00:26:47.214  2003  2250 W CorpusConfigHelper: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
-12-12 00:26:47.214  2003  2250 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
-12-12 00:26:47.214  2003  2250 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
-12-12 00:26:47.214  2003  2250 W CorpusConfigHelper: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
-12-12 00:26:47.214  2003  2250 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:923)
-12-12 00:26:47.258  1515  2816 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=32 [CONTEXT service_id=21 ]
-12-12 00:26:47.309  1515  2816 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=33 [CONTEXT service_id=21 ]
-12-12 00:26:47.351  1515  2956 W Icing   : No valid account for uploading user actions [CONTEXT service_id=21 ]
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: Failed to apply ContentProviderOperation(type=insert uri=content://media/internal/file values={instance_id=null, compilation=null, disc_number=0, duration=12956, is_ringtone=1, album_artist=null, resolution=null, orientation=null, artist=pdx, author=null, height=null, is_drm=0, is_audiobook=0, date_modified=1721854889, writer=null, composer=null, datetaken=null, mime_type=audio/ogg, is_notification=0, bitrate=96000, cd_track_number=0, xmp=[], year=null, _data=/product/media/audio/ringtones/URSAMINOR.ogg, _size=144112, album=Unknown, genre=Unknown, is_alarm=0, title=Ursa Minor, track=0, width=null, is_music=0, document_id=null, is_podcast=0, capture_framerate=null, num_tracks=1, original_document_id=null, media_type=2} exceptionAllowed)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForLastInsertedRowId(Native Method)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at android.database.sqlite.SQLiteConnection.executeForLastInsertedRowId(SQLiteConnection.java:938)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at android.database.sqlite.SQLiteSession.executeForLastInsertedRowId(SQLiteSession.java:790)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at android.database.sqlite.SQLiteStatement.executeInsert(SQLiteStatement.java:88)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.util.DatabaseUtils.executeInsert(DatabaseUtils.java:457)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder.insert(SQLiteQueryBuilder.java:597)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$insert$1(SQLiteQueryBuilder.java:561)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$insert$1$SQLiteQueryBuilder(Unknown Source:0)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.util.-$$Lambda$SQLiteQueryBuilder$YklJ51_aF7j8568p4VYgJs-CWNI.apply(Unknown Source:6)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:564)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder.insert(SQLiteQueryBuilder.java:560)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.lambda$insertAllowingUpsert$14(MediaProvider.java:3076)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.lambda$insertAllowingUpsert$14$MediaProvider(Unknown Source:0)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.-$$Lambda$MediaProvider$FjHWs2-fjgG761OzVFzdTX4EWZg.apply(Unknown Source:13)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:564)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.insertAllowingUpsert(MediaProvider.java:3066)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.insertFile(MediaProvider.java:3048)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.insertInternal(MediaProvider.java:3486)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.insert(MediaProvider.java:3208)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at android.content.ContentProviderOperation.applyInternal(ContentProviderOperation.java:375)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at android.content.ContentProviderOperation.apply(ContentProviderOperation.java:347)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at android.content.ContentProvider.applyBatch(ContentProvider.java:2422)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.applyBatch(MediaProvider.java:3538)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at android.content.ContentProvider.applyBatch(ContentProvider.java:2413)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at android.content.ContentResolver.applyBatch(ContentResolver.java:2186)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.applyPending(ModernMediaScanner.java:700)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.maybeApplyPending(ModernMediaScanner.java:690)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:650)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:273)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at java.nio.file.Files.walkFileTree(Files.java:2670)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at java.nio.file.Files.walkFileTree(Files.java:2742)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.walkFileTree(ModernMediaScanner.java:367)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.run(ModernMediaScanner.java:330)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner.scanDirectory(ModernMediaScanner.java:227)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.scanDirectory(MediaProvider.java:1111)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:148)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:117)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:108)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at com.android.providers.media.MediaService.onHandleWork(MediaService.java:71)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:391)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:382)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at android.os.AsyncTask$3.call(AsyncTask.java:394)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
-12-12 00:26:47.392  1638  2896 W ModernMediaScanner: 	at java.lang.Thread.run(Thread.java:923)
-12-12 00:26:47.418  1515  1542 I gle.android.gm: Background young concurrent copying GC freed 41416(2449KB) AllocSpace objects, 9(372KB) LOS objects, 50% free, 8477KB/16MB, paused 30.330ms total 154.312ms
-12-12 00:26:47.493  1515  2956 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
-12-12 00:26:47.522  1515  2956 W Icing   : No valid account for uploading user actions [CONTEXT service_id=21 ]
-12-12 00:26:47.558  5463  5505 I s.youtube.musi: WaitForGcToComplete blocked ClassLinker on ClassLinker for 368.312ms
-12-12 00:26:47.566  1515  2816 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30 [CONTEXT service_id=21 ]
-12-12 00:26:47.572  1515  2956 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
-12-12 00:26:47.606  1515  2956 W Icing   : No valid account for uploading user actions [CONTEXT service_id=21 ]
-12-12 00:26:47.608  1146  5231 W NetworkScheduler: The Firebase Job Dispatcher and GmsTaskScheduler are deprecated for apps targeting API 30 or newer. Application com.google.android.apps.maps has targetSdkVersion 30. Please migrate to the WorkManager or JobScheduler.
-12-12 00:26:47.635  3612  3736 I Skybound: bake bark 60311ms
-12-12 00:26:47.648  1515  2956 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
-12-12 00:26:47.669  1146  5231 W NetworkScheduler: Running in whitelist mode. Ignoring task: com.google.android.apps.maps/com.google.android.apps.gmm.shared.cache.glide.GlideDiskCacheExpirationService{u=0 tag="glide.cache.periodic" trigger=window{period=86400s,flex=900s,earliest=82073s,latest=86393s} requirements=[NET_CONNECTED] attributes=[PERSISTED,RECURRING] scheduled=-6s last_run=N/A jid=N/A status=UNKNOWN retries=0 client_lib=MANCHEGO_GCM-202210000}
-12-12 00:26:47.704  5463  5505 D DynamitePackage: Instantiated singleton DynamitePackage.
-12-12 00:26:47.704  5463  5505 D DynamitePackage: Instantiating com.google.android.gms.ads.adshield.ChimeraAdShieldCreatorImpl
-12-12 00:26:47.736  1146  5231 W NetworkScheduler: The Firebase Job Dispatcher and GmsTaskScheduler are deprecated for apps targeting API 30 or newer. Application com.google.android.apps.maps has targetSdkVersion 30. Please migrate to the WorkManager or JobScheduler.
-12-12 00:26:47.736  1146  5231 W NetworkScheduler: Running in whitelist mode. Ignoring task: com.google.android.apps.maps/com.google.android.apps.gmm.offline.update.OfflineAutoUpdateMaintenanceGcmService{u=0 tag="default-tag" trigger=window{period=86400s,flex=1800s,earliest=82073s,latest=86393s} requirements=[NET_ANY,CHARGING] attributes=[PERSISTED,RECURRING] scheduled=-6s last_run=N/A jid=N/A status=UNKNOWN retries=0 client_lib=MANCHEGO_GCM-202210000}
-12-12 00:26:47.867  3612  3651 I Skybound: fps 59  chunks 81  mats 90%  mode 1
-12-12 00:26:48.023  1515  1971 W SQLiteLog: (28) double-quoted string literal: "1796862408023"
-12-12 00:26:48.023  1515  1971 W SQLiteLog: (28) double-quoted string literal: "1"
-12-12 00:26:48.025  3612  3736 I Skybound: bake done 60701ms
-12-12 00:26:48.186  1515  2956 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms [CONTEXT service_id=21 ]
-12-12 00:26:48.386  1146  3130 W .gms.persisten: Long monitor contention with owner lowpool[22] (5231) at void apkp.a(aphr, aphr, int)(:com.google.android.gms@201817023@20.18.17 (040800-311416286):199) waiters=0 in int apkp.a(apki, aamz) for 535ms
-12-12 00:26:48.545  1146  4678 W PhenotypeFlagCommitter: Committing snapshot for com.google.android.gms.playlog.uploader failed, retrying
-12-12 00:26:48.545  1146  4678 W PhenotypeFlagCommitter: java.util.concurrent.TimeoutException: Timed out waiting for Task
-12-12 00:26:48.545  1146  4678 W PhenotypeFlagCommitter: 	at auct.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):22)
-12-12 00:26:48.545  1146  4678 W PhenotypeFlagCommitter: 	at anen.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):19)
-12-12 00:26:48.545  1146  4678 W PhenotypeFlagCommitter: 	at anen.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):27)
-12-12 00:26:48.545  1146  4678 W PhenotypeFlagCommitter: 	at com.google.android.gms.clearcut.uploader.QosUploaderChimeraService.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):26)
-12-12 00:26:48.545  1146  4678 W PhenotypeFlagCommitter: 	at com.google.android.gms.clearcut.uploader.QosUploaderChimeraService.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):2)
-12-12 00:26:48.545  1146  4678 W PhenotypeFlagCommitter: 	at adyp.call(Unknown Source:4)
-12-12 00:26:48.545  1146  4678 W PhenotypeFlagCommitter: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
-12-12 00:26:48.545  1146  4678 W PhenotypeFlagCommitter: 	at sji.b(:com.google.android.gms@201817023@20.18.17 (040800-311416286):12)
-12-12 00:26:48.545  1146  4678 W PhenotypeFlagCommitter: 	at sji.run(:com.google.android.gms@201817023@20.18.17 (040800-311416286):7)
-12-12 00:26:48.545  1146  4678 W PhenotypeFlagCommitter: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
-12-12 00:26:48.545  1146  4678 W PhenotypeFlagCommitter: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
-12-12 00:26:48.545  1146  4678 W PhenotypeFlagCommitter: 	at spj.run(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
-12-12 00:26:48.545  1146  4678 W PhenotypeFlagCommitter: 	at java.lang.Thread.run(Thread.java:923)
-12-12 00:26:48.575  3612  3626 I skyboundhorizo: Background young concurrent copying GC freed 113033(3974KB) AllocSpace objects, 48(3852KB) LOS objects, 0% free, 28MB/28MB, paused 14us total 150.229ms
-12-12 00:26:48.678  5463  5496 I FA      : App measurement disabled by setAnalyticsCollectionEnabled(false)
+12-12 02:08:52.016  1168  6261 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.admin.DeviceAdminReceiver
+12-12 02:08:52.016  1168  6261 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.ui.SetNewPasswordActivity
+12-12 02:08:52.022  1168  4965 I GCoreUlr: WorldUpdater:android.location.PROVIDERS_CHANGED: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-12 02:08:52.048  1386  6245 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
+12-12 02:08:52.057  1168  4965 I GCoreUlr: Unbound from all signal providers.
+12-12 02:08:52.109  1386  6228 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-12 02:08:52.129  1168  4965 I GCoreUlr: DispatchingService ignoring Intent { act=android.net.wifi.WIFI_STATE_CHANGED flg=0x44000010 (has extras) } because ULR inactive
+12-12 02:08:52.136  1386  6235 I MdiSyncModule: flag handling is skipping irrelevant intent.
+12-12 02:08:52.158  1386  6231 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-12 02:08:52.187  1168  6261 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Updating password complexity components state.
+12-12 02:08:52.187  1168  6261 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.admin.DeviceAdminReceiver
+12-12 02:08:52.188  1168  6261 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.ui.SetNewPasswordActivity
+12-12 02:08:52.206   499  6294 I ConfigUpdateInstallReceiver: Couldn't find current metadata, assuming first update
+12-12 02:08:52.206   499  6294 I ConfigUpdateInstallReceiver: Failed to read current content, assuming first update!
+12-12 02:08:52.206   499  6294 I ConfigUpdateInstallReceiver: Found new update, installing...
+12-12 02:08:52.269   499  6294 I ConfigUpdateInstallReceiver: Installation successful
+12-12 02:08:52.357  1168  1168 I GCoreUlr: Unbound from all signal providers.
+12-12 02:08:52.357  1168  1168 I GCoreUlr: Stopping handler for UlrDispSvcFast
+12-12 02:08:52.461  1168  6253 I PTCommittedOperation: Receive new configuration for com.google.android.gms.tapandpay
+12-12 02:08:52.465  1386  6229 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-12 02:08:52.494  1386  6229 I MdiSyncModule: flag handling is skipping irrelevant intent.
+12-12 02:08:52.501  1386  6235 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-12 02:08:52.589   499  3546 W system_server: Long monitor contention with owner NetworkPolicy.uid (648) at boolean com.android.server.net.NetworkPolicyManagerService.isUidIdle(int)(NetworkPolicyManagerService.java:4150) waiters=0 in boolean com.android.server.net.NetworkPolicyManagerService$NetworkPolicyManagerInternalImpl.isUidNetworkingBlocked(int, java.lang.String) for 226ms
+12-12 02:08:52.590   499   537 W system_server: Long monitor contention with owner NetworkPolicy.uid (648) at boolean com.android.server.usage.AppStandbyController.isCarrierApp(java.lang.String)(AppStandbyController.java:1571) waiters=0 in java.util.List com.android.server.usage.AppStandbyController.getCrossProfileTargets(java.lang.String, int) for 340ms
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: Could not register for notifications with InnerTube: 
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: rff: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at rex.b(PG:18)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at uqp.f(PG:65)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at uqp.g(PG:134)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at uqp.b(PG:99)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at uqn.run(Unknown Source:1)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at ywx.run(Unknown Source:1)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at pqt.run(PG:13)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:923)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: Caused by: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at zsp.a(PG:135)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at zsp.get(PG:91)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at rex.b(PG:17)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	... 11 more
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: Caused by: qjl: Precondition check failed.
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at rdu.b(PG:106)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at pyo.a(PG:61)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at pxo.run(Unknown Source:17)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	... 4 more
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: Caused by: bjj
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	at pxo.run(Unknown Source:13)
+12-12 02:08:52.745  5414  5612 W YouTubeMusic: 	... 4 more
+12-12 02:08:52.793  1999  6277 D DownloadManager: [12] Finished with status SUCCESS
+12-12 02:08:52.829  1168  6260 I PTCommittedOperation: Receive new configuration for com.google.android.gms.photos
+12-12 02:08:52.841  1386  6227 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-12 02:08:52.889  1386  6235 I MdiSyncModule: flag handling is skipping irrelevant intent.
+12-12 02:08:52.898  1386  6235 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-12 02:08:52.981  1038  1051 I m.android.phon: Background concurrent copying GC freed 67614(4754KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2760KB/5521KB, paused 49us total 641.468ms
+12-12 02:08:53.092  1386  6245 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms [CONTEXT service_id=21 ]
+12-12 02:08:53.125  1168  2531 E NearbyDiscovery: DiscoveryNearbyMessagesManager failed to background subscribe [CONTEXT service_id=49 ]
+12-12 02:08:53.125  1168  2531 E NearbyDiscovery: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-12 02:08:53.125  1168  2531 E NearbyDiscovery: 	at auct.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):22)
+12-12 02:08:53.125  1168  2531 E NearbyDiscovery: 	at ahoi.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):23)
+12-12 02:08:53.125  1168  2531 E NearbyDiscovery: 	at ahnz.run(:com.google.android.gms@201817023@20.18.17 (040800-311416286):3)
+12-12 02:08:53.125  1168  2531 E NearbyDiscovery: 	at buwi.handleMessage(:com.google.android.gms@201817023@20.18.17 (040800-311416286):6)
+12-12 02:08:53.125  1168  2531 E NearbyDiscovery: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-12 02:08:53.125  1168  2531 E NearbyDiscovery: 	at adxm.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):2)
+12-12 02:08:53.125  1168  2531 E NearbyDiscovery: 	at adxm.dispatchMessage(:com.google.android.gms@201817023@20.18.17 (040800-311416286):14)
+12-12 02:08:53.125  1168  2531 E NearbyDiscovery: 	at android.os.Looper.loop(Looper.java:223)
+12-12 02:08:53.125  1168  2531 E NearbyDiscovery: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-12 02:08:53.182  1168  2531 I NearbyDiscovery: Show notifications: 0 total, no changes since last shown, no-op. [CONTEXT service_id=49 ]
+12-12 02:08:53.246  1168  6218 I PTCommittedOperation: Receive new configuration for com.google.android.gms.places
+12-12 02:08:53.249  1168  6261 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Updating password complexity components state.
+12-12 02:08:53.249  1168  6261 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.admin.DeviceAdminReceiver
+12-12 02:08:53.254  1386  6227 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-12 02:08:53.255  1386  6180 I MdiSyncModule: flag handling is skipping irrelevant intent.
+12-12 02:08:53.258  1168  6261 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.ui.SetNewPasswordActivity
+12-12 02:08:53.262  1386  6231 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-12 02:08:53.301  1168  1499 I BeaconBle: Client requested scan, settings=BleSettings [scanMode=LOW_LATENCY, callbackType=ALL_MATCHES, reportDelayMillis=0, 5 filters, 1 clients, callingClientName=Nearby] [CONTEXT service_id=111 ]
+12-12 02:08:53.317  1386  6245 I Icing   : Indexing done com.google.android.gms-apps [CONTEXT service_id=21 ]
+12-12 02:08:53.329  1168  6253 I PTCommittedOperation: Receive new configuration for com.google.android.gms.signin
+12-12 02:08:53.338  1386  6227 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-12 02:08:53.340  1386  6227 I MdiSyncModule: flag handling is skipping irrelevant intent.
+12-12 02:08:53.363  1386  6226 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-12 02:08:53.367   499  1749 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10152; state: DISABLED
+12-12 02:08:53.367   499   539 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10152; state: DISABLED
+12-12 02:08:53.389   286   286 D Zygote  : Forked child process 6302
+12-12 02:08:53.395   499   539 I ActivityManager: Start proc 6302:com.google.android.apps.wallpaper/u0a152 for broadcast {com.google.android.apps.wallpaper/com.android.wallpaper.module.DailyLoggingAlarmReceiver}
+12-12 02:08:53.397  1386  6225 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-12 02:08:53.405  1386  6180 I MdiSyncModule: flag handling is skipping irrelevant intent.
+12-12 02:08:53.406  1386  6234 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-12 02:08:53.406  1386  6234 I SystemUpdate: [Installation,ReceiverIntentOperation] Received intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-12 02:08:53.407  6302  6302 W .apps.wallpape: Unexpected CPU variant for X86 using defaults: x86_64
+12-12 02:08:53.429   397   404 I adbd    : jdwp connection from 6302
+12-12 02:08:53.448  1386  6301 I Vision  : Requesting optional module download of ocr.
+12-12 02:08:53.448  1386  6301 I Vision  : Checking for download completion for 140825 -- ocr
+12-12 02:08:53.450  1386  6301 I SystemUpdate: [Execution,InstallationEventIntentOperation] Handling event of type 2.
+12-12 02:08:53.450  1386  6225 I SystemUpdate: [Execution,InstallationIntentOperation] Received intent: Intent { act=com.google.android.gms.update.INSTALL_UPDATE cat=[targeted_intent_op_prefix:.update.execution.InstallationIntentOperation] cmp=com.google.android.gms/.chimera.GmsIntentOperationService }.
+12-12 02:08:53.451  1386  6225 I SystemUpdate: [Execution,ExecutionManager] Action finished-execution executed for 0.00 seconds.
+12-12 02:08:53.454  1168  1499 I BeaconBle: 'L' hardware scan: 5 filters, scanMode=2, reportdelay=0, callback type=1, #clients=1, workSource=WorkSource{10122 com.google.android.gms} [CONTEXT service_id=111 ]
+12-12 02:08:53.454  1168  1499 I BeaconBle: Starting scan on OS scanner. BT state: 12 [CONTEXT service_id=111 ]
+12-12 02:08:53.454  1168  1499 D BluetoothAdapter: isLeEnabled(): ON
+12-12 02:08:53.478   699  1184 I bt_stack: [INFO:gatt_api.cc(947)] GATT_Register 99fe8d05-9894-ac30-ffe3-000f7baa7c30
+12-12 02:08:53.478   699  1184 I bt_stack: [INFO:gatt_api.cc(967)] allocated gatt_if=5
+12-12 02:08:53.479  1168  2705 D BluetoothLeScanner: onScannerRegistered() - status=0 scannerId=5 mScannerId=0
+12-12 02:08:53.522  6302  6302 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-12 02:08:53.523  6302  6302 I .apps.wallpape: The ClassLoaderContext is a special shared library.
+12-12 02:08:53.532  1168  6259 I PTCommittedOperation: Receive new configuration for com.google.android.gms.auth.proximity
+12-12 02:08:53.537  1168  6261 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Updating password complexity components state.
+12-12 02:08:53.537  1168  6261 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.admin.DeviceAdminReceiver
+12-12 02:08:53.537  1168  6261 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.ui.SetNewPasswordActivity
+12-12 02:08:53.539  6302  6302 I .apps.wallpape: The ClassLoaderContext is a special shared library.
+12-12 02:08:53.541  1168  6257 I PTCommittedOperation: Receive new configuration for com.google.android.gms.update
+12-12 02:08:53.549  2049  2049 I BgTaskExecutorImpl: Starting EXCLUSIVE background task UPDATE_HOTWORD_MODELS.
+12-12 02:08:53.573  2049  2418 I ModelDownloadController: requestHotwordModelUpdate modelType-2 modelLocale-en-US
+12-12 02:08:53.574  2049  2418 I ModelDownloadController: shouldDownloadModel: modelLocale is en-US
+12-12 02:08:53.574  2049  2418 I ModelDownloadController: We already downloaded model from given location.
+12-12 02:08:53.647  6302  6302 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-12 02:08:53.647  6302  6302 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-12 02:08:53.706  2049  2418 I ModelDownloadController: Model download not requested.
+12-12 02:08:53.812  1999  6322 D DownloadManager: [14] Starting
