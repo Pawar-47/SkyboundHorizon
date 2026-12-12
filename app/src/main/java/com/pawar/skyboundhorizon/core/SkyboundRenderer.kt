@@ -9,6 +9,7 @@ import com.google.android.filament.Renderer as FilamentRenderer
 import com.google.android.filament.Scene
 import com.google.android.filament.SwapChain
 import com.google.android.filament.View
+import com.google.android.filament.Viewport
 import com.pawar.skyboundhorizon.Diag
 import com.pawar.skyboundhorizon.game.CameraRig
 import com.pawar.skyboundhorizon.game.InputState
@@ -96,9 +97,9 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         cameraEntity = EntityManager.get().create()
         camera = engine.createCamera(cameraEntity)
         view.setCamera(camera)
-        // Filament's View does not inherit the swap chain's size: Renderer::render() bails out
+        // Filament's View does not inherit the swap chain's size: Renderer::renderJob() bails out
         // on an empty viewport, which is a permanently black surface with no error at all.
-        view.setViewport(0, 0, width, height)
+        view.setViewport(Viewport(0, 0, width, height))
 
         val clear = FilamentRenderer.ClearOptions()
         clear.clear = true
@@ -179,7 +180,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         width = max(1, w)
         height = max(1, h)
         // the viewport has to follow the surface, or the frame is skipped entirely
-        if (::view.isInitialized) view.setViewport(0, 0, width, height)
+        if (::view.isInitialized) view.setViewport(Viewport(0, 0, width, height))
     }
 
     fun command(command: Int) {
