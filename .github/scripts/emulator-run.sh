@@ -24,6 +24,12 @@ while [ "$i" -le 45 ]; do
 done
 
 adb exec-out screencap -p > screen3.png || true
+
+# tap TAKE FLIGHT so the flight itself is captured too, not only the menu
+adb shell input tap 142 190 || true
+sleep 12
+adb exec-out screencap -p > screen4.png || true
+
 adb logcat -d > logcat.txt || true
 adb shell dumpsys window windows > window.txt || true
 adb shell dumpsys activity activities > activity.txt || true
