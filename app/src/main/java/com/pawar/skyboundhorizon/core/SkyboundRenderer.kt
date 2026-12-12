@@ -96,14 +96,13 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         cameraEntity = EntityManager.get().create()
         camera = engine.createCamera(cameraEntity)
         view.setCamera(camera)
+        // Filament's View does not inherit the swap chain's size: Renderer::render() bails out
+        // on an empty viewport, which is a permanently black surface with no error at all.
+        view.setViewport(0, 0, width, height)
 
-        // TEMPORARY DIAGNOSTIC: the CI emulator screenshots show an empty dark screen, so the
-        // clear colour is a loud magenta for one build. If the screenshots turn magenta the
-        // Filament surface does reach the display and the world is what is missing; if they stay
-        // dark the surface itself is not being composited, and the fix is in the view layer.
         val clear = FilamentRenderer.ClearOptions()
         clear.clear = true
-        clear.clearColor = floatArrayOf(0.65f, 0.02f, 0.75f, 1.0f)
+        clear.clearColor = floatArrayOf(0.02f, 0.03f, 0.06f, 1.0f)
         renderer.setClearOptions(clear)
 
         configureView(save.quality)
@@ -179,6 +178,8 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
     fun resize(w: Int, h: Int) {
         width = max(1, w)
         height = max(1, h)
+        // the viewport has to follow the surface, or the frame is skipped entirely
+        if (::view.isInitialized) view.setViewport(0, 0, width, height)
     }
 
     fun command(command: Int) {

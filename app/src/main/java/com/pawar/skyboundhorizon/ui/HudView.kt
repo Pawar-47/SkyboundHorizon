@@ -240,8 +240,10 @@ class HudView(context: Context) : View(context) {
         canvas.drawRoundRect(RectF(2f * dp, 2f * dp, w - 2f * dp, h - 2f * dp), 20f * dp, 20f * dp, stroke)
 
         val message = if (t > 0.72f) "STRIKE INBOUND  ·  ROLL TO EVADE" else "DRAKE ON YOUR TAIL"
-        val y = 74f * dp
-        val rect = RectF(w * 0.5f - 165f * dp, y - 24f * dp, w * 0.5f + 165f * dp, y + 8f * dp)
+        // below the compass ribbon, never over the vitals panel or the score
+        val y = 172f * dp
+        val half = minOf(150f * dp, w * 0.5f - 20f * dp)
+        val rect = RectF(w * 0.5f - half, y - 24f * dp, w * 0.5f + half, y + 8f * dp)
         fillStyle(Ui.translucent(0xFF3A0A12.toInt(), 0.55f + 0.35f * t))
         canvas.drawRoundRect(rect, 16f * dp, 16f * dp, fill)
         strokeStyle(Ui.translucent(Ui.DANGER, 0.5f + 0.4f * t), 1.4f)
@@ -262,8 +264,8 @@ class HudView(context: Context) : View(context) {
         label(canvas, "STAMINA", left, panelRect.top + 58f * dp, 8.5f * dp, Ui.TEXT_DIM, 0.18f)
         bar(canvas, left, panelRect.top + 64f * dp, barW, 9f * dp, snap.stamina, Ui.ACCENT, 0xFF7CFFC9.toInt())
 
-        // biome pill
-        val pillTop = panelRect.bottom + 10f * dp
+        // biome pill, level with the compass ribbon
+        val pillTop = panelRect.bottom + 8f * dp
         val pill = RectF(panelRect.left, pillTop, panelRect.left + 200f * dp, pillTop + 30f * dp)
         fillStyle(0x99101828.toInt())
         canvas.drawRoundRect(pill, 15f * dp, 15f * dp, fill)
@@ -274,8 +276,11 @@ class HudView(context: Context) : View(context) {
 
     private fun drawCompass(canvas: Canvas, snap: Snapshot) {
         val cx = w * 0.5f
-        val top = 16f * dp
-        val width = 260f * dp
+        // The top row belongs to the vitals panel and the score, so the ribbon sits just below
+        // them and takes only the room the biome pill leaves free.
+        val top = 112f * dp
+        val width = minOf(220f * dp, w - 400f * dp)
+        if (width < 120f * dp) return
         val height = 34f * dp
         val rect = RectF(cx - width * 0.5f, top, cx + width * 0.5f, top + height)
         fillStyle(0x8C0A1220.toInt())
