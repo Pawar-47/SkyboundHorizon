@@ -104,13 +104,14 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         clear()
         screen = SCREEN_TITLE
 
-        // Everything scales with the screen, so the title never clips and the third button
-        // never falls off the bottom on a short (landscape phone) screen.
+        // Everything scales with the screen: the title block, the three buttons and the stats
+        // footer have to fit together on a short landscape phone, so the type follows the
+        // smaller of the two screen dimensions and the leftover height goes to spacers.
         val w = resources.configuration.screenWidthDp
         val h = resources.configuration.screenHeightDp
-        val titleSize = (w * 0.085f).coerceIn(18f, 38f)
+        val titleSize = minOf(w * 0.085f, h * 0.100f).coerceIn(16f, 36f)
         val buttonWidth = (w * 0.50f).coerceIn(150f, 230f)
-        val gap = if (h < 340) 8f else 12f
+        val gap = if (h < 380) 6f else 12f
 
         val shade = View(context)
         shade.background = GradientDrawable(
@@ -123,11 +124,11 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         left.orientation = LinearLayout.VERTICAL
         left.gravity = Gravity.CENTER_VERTICAL
         // the bottom inset keeps the last button clear of the stats footer
-        left.setPadding(Ui.dpI(context, 26f), Ui.dpI(context, 10f), Ui.dpI(context, 14f), Ui.dpI(context, 38f))
+        left.setPadding(Ui.dpI(context, 26f), Ui.dpI(context, 8f), Ui.dpI(context, 14f), Ui.dpI(context, 34f))
 
         val kicker = Ui.label(context, "A   B I R D   F L I G H T   O D Y S S E Y", 9f, Ui.ACCENT, true, 0.30f)
         left.addView(kicker)
-        left.addView(Ui.spacer(context, 8f))
+        left.addView(flex(0.5f))
 
         val title = Ui.heading(context, "SKYBOUND", titleSize)
         title.letterSpacing = 0.06f
@@ -137,9 +138,9 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         title2.letterSpacing = 0.06f
         left.addView(title2)
 
-        left.addView(Ui.spacer(context, 10f))
-        left.addView(Ui.label(context, "Seven skies. One pair of wings.", 13f, Ui.TEXT_DIM, false, 0.06f))
-        left.addView(Ui.spacer(context, 18f))
+        left.addView(Ui.spacer(context, 8f))
+        left.addView(Ui.label(context, "Seven skies. One pair of wings.", 12f, Ui.TEXT_DIM, false, 0.06f))
+        left.addView(flex(0.5f))
 
         val fly = Ui.button(context, "Take flight", primary = true)
         fly.setOnClickListener { onPlay() }
@@ -178,6 +179,18 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
     private fun gap(): View {
         val v = View(context)
         v.layoutParams = LinearLayout.LayoutParams(Ui.dpI(context, 22f), 1)
+        return v
+    }
+
+    /**
+     * A spacer that takes a share of the height the fixed content leaves over, so a short
+     * screen squeezes the air between the blocks instead of clipping the last button.
+     */
+    private fun flex(weight: Float): View {
+        val v = View(context)
+        val lp = LinearLayout.LayoutParams(1, 0)
+        lp.weight = weight
+        v.layoutParams = lp
         return v
     }
 

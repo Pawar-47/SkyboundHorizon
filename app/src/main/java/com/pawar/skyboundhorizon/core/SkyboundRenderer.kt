@@ -97,9 +97,13 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         camera = engine.createCamera(cameraEntity)
         view.setCamera(camera)
 
+        // TEMPORARY DIAGNOSTIC: the CI emulator screenshots show an empty dark screen, so the
+        // clear colour is a loud magenta for one build. If the screenshots turn magenta the
+        // Filament surface does reach the display and the world is what is missing; if they stay
+        // dark the surface itself is not being composited, and the fix is in the view layer.
         val clear = FilamentRenderer.ClearOptions()
         clear.clear = true
-        clear.clearColor = floatArrayOf(0.02f, 0.03f, 0.06f, 1.0f)
+        clear.clearColor = floatArrayOf(0.65f, 0.02f, 0.75f, 1.0f)
         renderer.setClearOptions(clear)
 
         configureView(save.quality)
@@ -273,6 +277,13 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         }
         if (renderedFrames % 180 == 0) {
             Diag.log("fps $fps  chunks ${streamer?.chunkCount ?: 0}  mats ${(mats.progress * 100).toInt()}%  mode $mode")
+        }
+        if (renderedFrames == 60) {
+            Diag.log(
+                "cam ${cameraRig.position[0].toInt()},${cameraRig.position[1].toInt()},${cameraRig.position[2].toInt()}" +
+                    " -> ${cameraRig.target[0].toInt()},${cameraRig.target[1].toInt()},${cameraRig.target[2].toInt()}" +
+                    " up ${cameraRig.up[1]} fov ${cameraRig.fov.toInt()} view ${width}x$height"
+            )
         }
     }
 
