@@ -22,10 +22,10 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
 
 **Rendering — Filament 1.56, GLES 3.1+**
 - Procedural **HDR sky evaluated per cubemap texel** on the CPU (gradient + sun disc with limb
-  glow + two cloud decks), uploaded as an `RGBA16F` cubemap. One copy is the skybox, a
-  `generatePrefilterMipmap` copy becomes the **IndirectLight**, so every surface is lit by the sky
-  it flies under. The directional sun is derived from the same vector as the visible disc, so
-  shadows always agree with the sun.
+  glow + two cloud decks), uploaded as an `RGBA16F` cubemap. One copy is the skybox, and
+  `IndirectLight.reflections()` prefilters the same cubemap into the scene's **IBL**, so every
+  surface is lit by the sky it flies under. The directional sun is derived from the same vector as
+  the visible disc, so shadows always agree with the sun.
 - **PBR materials** compiled from `app/src/main/materials/*.mat` by Filament's `matc` in CI
   (`terrain`, `foliage`, `bird`, `crystal`, `water`). Albedo/normal/roughness, vertex biome tint,
   distance fog, alpha-masked foliage, double-sided plumage.
@@ -33,8 +33,9 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
   grass, rock, sand, snow, bark, leaf canopy, plumage, water normals — albedo + derived normal +
   roughness, with GPU mip generation. The bird's plumage set is baked first, so the title screen
   appears immediately and the world's sets stream in behind it.
-- View pipeline: cascaded-directional **shadow maps** (2048², PCF), **SSAO**, **bloom**,
-  ACES tone mapping, temporal dithering, FXAA.
+- View pipeline: a directional **shadow map** (2048², PCF), **SSAO**, **bloom**, ACES tone
+  mapping, temporal dithering, FXAA. The view gets its viewport from the surface size: Filament
+  draws nothing at all while that viewport is empty.
 
 **World**
 - 7 biomes blended continuously over a warped 2D biome field: Emerald Forest, Frozen Highlands,

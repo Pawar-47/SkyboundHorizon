@@ -1,6 +1,5 @@
 package com.pawar.skyboundhorizon.game
 
-import kotlin.math.abs
 import kotlin.math.acos
 import kotlin.math.cos
 import kotlin.math.max
@@ -199,8 +198,6 @@ class Predator(private val lane: Int) {
         desired[2] = z - pos[2]
         normalize(desired)
         blendForward(desired, dt * rate)
-        val target = abs(desired[0]) * 0.02f
-        if (target > 1f) Unit
     }
 
     private fun blendForward(dir: FloatArray, t: Float) {
