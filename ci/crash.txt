@@ -1,195 +1,242 @@
-12-12 00:25:21.012  1442  1442 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-12 00:25:21.255     0     0 I init    : Sending signal 9 to service 'ranchu-setup' (pid 1552) process group...
-12-12 00:25:21.075  1442  1442 D AndroidRuntime: Shutting down VM
-12-12 00:25:21.402   496   997 W OverlayManager: service 'idmap' died
-12-12 00:25:21.615     0     0 I init    : Sending signal 9 to service 'idmap2d' (pid 419) process group...
-12-12 00:25:21.719     0     0 I init    : Service 'idmap2d' (pid 419) received signal 9
-12-12 00:25:23.540   496   496 W ContentCapturePerUserService: remote service died: RemoteContentCaptureService[ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentCaptureService} 97945419 (unbound)]
-12-12 00:25:23.540   496   496 W ContentCapturePerUserService: remote service died: RemoteContentCaptureService[ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentCaptureService} 44819430 (unbound)]
-12-12 00:25:25.481   286   286 I Zygote  : Process 1783 exited due to signal 9 (Killed)
-12-12 00:25:26.643   496   552 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~om-GZJK8VgQTWKhCy01nsg==/com.pawar.skyboundhorizon-gB-M-KTOWs217U8B8W_pvw==/base.apk pkg=com.pawar.skyboundhorizon isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/~~om-GZJK8VgQTWKhCy01nsg==/com.pawar.skyboundhorizon-gB-M-KTOWs217U8B8W_pvw==/oat classLoaderContext=PCL[]{}
-12-12 00:25:26.649   423   572 V installd: DexInv: --- BEGIN '/data/app/~~om-GZJK8VgQTWKhCy01nsg==/com.pawar.skyboundhorizon-gB-M-KTOWs217U8B8W_pvw==/base.apk' ---
-12-12 00:25:26.934   496   496 W ContentSuggestionsPerUserService: remote content suggestions service died
-12-12 00:25:26.943   413   413 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
-12-12 00:25:27.605     0     0 I init    : Sending signal 9 to service 'apexd' (pid 218) process group...
-12-12 00:25:28.386  2348  2348 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --classpath-dir=/data/app/~~om-GZJK8VgQTWKhCy01nsg==/com.pawar.skyboundhorizon-gB-M-KTOWs217U8B8W_pvw== --class-loader-context=PCL[]{} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=install
-12-12 00:25:31.722   496   496 W ContentCapturePerUserService: remote service died: RemoteContentCaptureService[ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentCaptureService} 232365127 (unbound)]
-12-12 00:25:31.723   496   496 W ContentCapturePerUserService: remote service died: RemoteContentCaptureService[ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentCaptureService} 219014557 (unbound)]
-12-12 00:25:34.956   286   286 I Zygote  : Process 1106 exited due to signal 9 (Killed)
-12-12 00:25:35.193   286   286 I Zygote  : Process 1067 exited due to signal 9 (Killed)
-12-12 00:25:35.294  2914  3073 V GmsHeadClearcutMetricTr: ClQKQQo/CLU+EL8SGLqWASDcOiiAEDDIEDikQ0DgxwFI/EJQAFj4PmCERGisA3AAeKAIgAHnSIgBmOU7kAG9D5gBr+cBEgkKBwiOAhAAGBQYACICCAEqSgoWY29tLmdvb2dsZS5hbmRyb2lkLmltcxIoMzkuMC4zMDg5MTc2NTMtY2FycmllcnNlcnZpY2VzX1YzOVdfUkMwNxgBIOLT3o4BigEOaG91cmx5U25hcHNob3S6AQoIjJHtAhDgnPMC
-12-12 00:25:35.711   286   286 I Zygote  : Process 1447 exited due to signal 9 (Killed)
-12-12 00:25:35.718  2348  2348 W dex2oat32: Verification of com.google.android.filament.Texture$Sampler[] com.google.android.filament.Texture$Sampler.$values() took 118.111ms (127.00 bytecodes/s) (808B approximate peak alloc)
-12-12 00:25:36.007  2348  2348 W dex2oat32: Verification of void com.pawar.skyboundhorizon.audio.Sfx.play(int) took 215.183ms (106.89 bytecodes/s) (1096B approximate peak alloc)
-12-12 00:25:36.075  2348  3059 W dex2oat32: Verification of float com.pawar.skyboundhorizon.game.Snapshot.getAltitude() took 164.294ms (18.26 bytecodes/s) (704B approximate peak alloc)
-12-12 00:25:36.141   286   286 I Zygote  : Process 2151 exited due to signal 9 (Killed)
-12-12 00:25:36.169   286   286 I Zygote  : Process 1340 exited due to signal 9 (Killed)
-12-12 00:25:38.393   286   286 I Zygote  : Process 2397 exited due to signal 9 (Killed)
-12-12 00:25:38.445   286   286 I Zygote  : Process 2420 exited due to signal 9 (Killed)
-12-12 00:25:38.725   286   286 I Zygote  : Process 2346 exited due to signal 9 (Killed)
-12-12 00:25:38.815   496   525 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=20, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10139 AdministratorUids: [] RequestorUid: 10139 RequestorPackageName: com.google.android.apps.youtube.music] ], android.os.BinderProxy@68b6d9e)
-12-12 00:25:38.815   496  1848 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=21, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10139 AdministratorUids: [] RequestorUid: 10139 RequestorPackageName: com.google.android.apps.youtube.music] ], android.os.BinderProxy@af8007f)
-12-12 00:25:38.853   286   286 I Zygote  : Process 1996 exited due to signal 9 (Killed)
-12-12 00:25:38.901  3036  3056 E libc    : Access denied finding property "persist.adb.tls_server.enable"
-12-12 00:25:38.901  3036  3056 E libc    : Access denied finding property "service.adb.tls.port"
-12-12 00:25:39.131   286   286 I Zygote  : Process 2670 exited due to signal 9 (Killed)
-12-12 00:25:39.332  2348  2348 W dex2oat32: Compilation of void com.google.android.filament.ColorGrading.nBuilderToneMapper(long, long) took 133.023ms
-12-12 00:25:39.758  2348  3059 W dex2oat32: Compilation of int com.google.android.filament.TransformManager.nGetParent(long, int) took 150.729ms
-12-12 00:25:40.628   423   572 V installd: DexInv: --- END '/data/app/~~om-GZJK8VgQTWKhCy01nsg==/com.pawar.skyboundhorizon-gB-M-KTOWs217U8B8W_pvw==/base.apk' (success) ---
-12-12 00:25:40.751   496   552 V BackupManagerService: [UserID:0] restoreAtInstall pkg=com.pawar.skyboundhorizon token=1 restoreSet=0
-12-12 00:25:41.024  3036  3490 E libc    : Access denied finding property "persist.adb.tls_server.enable"
-12-12 00:25:41.024  3036  3490 E libc    : Access denied finding property "service.adb.tls.port"
-12-12 00:25:41.095   286   286 I Zygote  : Process 3444 exited due to signal 9 (Killed)
-12-12 00:25:41.512   496   552 I ActivityManager:   Force stopping service ServiceRecord{4c80007 u0 com.google.android.apps.messaging/com.google.android.ims.binding.SystemBindingService}
-12-12 00:25:41.711   496   574 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.pawar.skyboundhorizon/.MainActivity} from uid 2000
-12-12 00:25:42.023   496   537 I ActivityManager: Start proc 3612:com.pawar.skyboundhorizon/u0a167 for pre-top-activity {com.pawar.skyboundhorizon/com.pawar.skyboundhorizon.MainActivity}
-12-12 00:25:42.035  3612  3612 W skyboundhorizo: Unexpected CPU variant for X86 using defaults: x86_64
-12-12 00:25:42.450  3612  3612 I Skybound: activity created
-12-12 00:25:42.650  3612  3612 I Skybound: activity resumed
-12-12 00:25:43.198  3612  3651 I Skybound: filament platform ready
-12-12 00:25:43.198  3612  3651 I Skybound: loaded filament-jni
-12-12 00:25:43.216  3612  3651 I Skybound: no filament-utils-jni
-12-12 00:25:43.218  3612  3651 I Skybound: no gltfio-jni
-12-12 00:25:43.469  3612  3651 W Filament: Using 'soft' CircularBuffer (12288 KiB)
-12-12 00:25:43.476  3612  3651 I Filament: FEngine (64 bits) created at 0x7768dc1eef00 (threading is enabled)
-12-12 00:25:43.479  3612  3670 D Filament: Using ASurfaceTexture
-12-12 00:25:43.544  3612  3670 I Filament: FEngine resolved backend: OpenGL
-12-12 00:25:44.116  3612  3670 V Filament: [Google (Google Inc.)], [Android Emulator OpenGL ES Translator (Google SwiftShader)], [OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)], [OpenGL ES GLSL ES 3.00]
-12-12 00:25:44.135  3612  3670 V Filament: Feature level: 1
-12-12 00:25:44.135  3612  3670 V Filament: Active workarounds: 
-12-12 00:25:44.257  3612  3651 I Filament: Backend feature level: 1
-12-12 00:25:44.257  3612  3651 I Filament: FEngine feature level: 1
-12-12 00:25:44.318  3612  3651 I Skybound: engine created
-12-12 00:25:44.320  3612  3651 I Skybound: init: view
-12-12 00:25:44.320  3612  3651 I Skybound: init: sky cpu
-12-12 00:25:44.739  1671  1671 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) }
-12-12 00:25:44.743   699   699 D AvrcpMediaPlayerList: Name of package changed: com.pawar.skyboundhorizon
-12-12 00:25:44.744  1638  1638 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.pawar.skyboundhorizon. Reason: package android.intent.action.PACKAGE_ADDED
-12-12 00:25:44.918  3612  3626 I skyboundhorizo: Background young concurrent copying GC freed 17294(1007KB) AllocSpace objects, 6(312KB) LOS objects, 88% free, 3159KB/27MB, paused 29us total 879.414ms
-12-12 00:25:45.636  3612  3647 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.pawar.skyboundhorizon/shared_prefs/skybound_diag.xml: [<1: 0, <2: 0, <4: 1, <8: 1, <16: 0, <32: 0, <64: 0, <128: 0, <256: 0, <512: 0, <1024: 0, <2048: 0, <4096: 1, <8192: 0, <16384: 0, >=16384: 0]
-12-12 00:25:46.020  3612  3651 I Skybound: sky: shaded 128px faces
-12-12 00:25:46.221  3612  3654 I chatty  : uid=10167(com.pawar.skyboundhorizon) identical 1 line
-12-12 00:25:46.361  3612  3651 I Skybound: sky: uploaded 8 levels
-12-12 00:25:46.377  3612  3651 I Skybound: sky: skybox
-12-12 00:25:46.377  3612  3651 I Skybound: sky: indirect light
-12-12 00:25:46.378  3612  3651 I Skybound: sky: sun
-12-12 00:25:46.378  3612  3651 I Skybound: init: sky ibl
-12-12 00:25:46.770   413   413 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
-12-12 00:25:47.210  3612  3634 I skyboundhorizo: Waiting for a blocking GC ProfileSaver
-12-12 00:25:47.294  3612  3634 I skyboundhorizo: WaitForGcToComplete blocked ProfileSaver on RunEmptyCheckpoint for 83.482ms
-12-12 00:25:47.324  3612  3651 I Skybound: forest atlas loaded
-12-12 00:25:47.324  3612  3651 I Skybound: init: materials
-12-12 00:25:47.911  3612  3647 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.pawar.skyboundhorizon/shared_prefs/skybound_diag.xml: [<1: 0, <2: 1, <4: 1, <8: 2, <16: 1, <32: 0, <64: 0, <128: 0, <256: 0, <512: 1, <1024: 0, <2048: 0, <4096: 1, <8192: 0, <16384: 0, >=16384: 0]
-12-12 00:25:48.146   496   535 W AppBindingService: Binding died: com.google.android.apps.messaging/com.google.android.ims.binding.SystemBindingService u0
-12-12 00:25:48.349   286   286 I Zygote  : Process 1588 exited due to signal 9 (Killed)
-12-12 00:25:48.540  3612  3626 I skyboundhorizo: Background concurrent copying GC freed 25773(1086KB) AllocSpace objects, 35(19MB) LOS objects, 49% free, 9809KB/19MB, paused 192.435ms total 1.215s
-12-12 00:25:48.840   286   286 I Zygote  : Process 2039 exited due to signal 9 (Killed)
-12-12 00:25:48.847   496  1817 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=22, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10147 AdministratorUids: [] RequestorUid: 10147 RequestorPackageName: com.google.android.youtube] ], android.os.BinderProxy@1738ca7)
-12-12 00:25:48.847   496  1152 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=23, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10147 AdministratorUids: [] RequestorUid: 10147 RequestorPackageName: com.google.android.youtube] ], android.os.BinderProxy@337f554)
-12-12 00:25:48.865  3036  3056 E libc    : Access denied finding property "persist.adb.tls_server.enable"
-12-12 00:25:48.865  3036  3056 E libc    : Access denied finding property "service.adb.tls.port"
-12-12 00:25:49.036   287   287 I Zygote  : Process 1696 exited due to signal 9 (Killed)
-12-12 00:25:49.897  3612  3748 I chatty  : uid=10167(com.pawar.skyboundhorizon) identical 1 line
-12-12 00:25:50.233  3612  3651 I Skybound: forest props: 5/5
-12-12 00:25:50.233  3612  3651 I Skybound: init: ready
-12-12 00:25:50.233  3612  3651 I Skybound: swapchain ok
-12-12 00:25:50.233  3612  3651 I Skybound: surface attached
-12-12 00:25:50.245  3612  3651 I Skybound: first frame
-12-12 00:25:51.618  3612  3626 I skyboundhorizo: NativeAlloc concurrent copying GC freed 350843(10084KB) AllocSpace objects, 47(1292KB) LOS objects, 49% free, 8905KB/17MB, paused 75us total 1.444s
-12-12 00:25:51.709  3036  3490 E libc    : Access denied finding property "persist.adb.tls_server.enable"
-12-12 00:25:51.709  3036  3490 E libc    : Access denied finding property "service.adb.tls.port"
-12-12 00:25:52.332  3612  3651 I Skybound: rendering stable
-12-12 00:25:53.344  3612  3651 I Skybound: fps 57  chunks 0  mats 0%  mode 0
-12-12 00:25:54.423  3036  3184 E libc    : Access denied finding property "persist.adb.tls_server.enable"
-12-12 00:25:54.423  3036  3184 E libc    : Access denied finding property "service.adb.tls.port"
-12-12 00:25:54.991   286   286 I Zygote  : Process 2242 exited due to signal 9 (Killed)
-12-12 00:25:55.744  3036  3682 E libc    : Access denied finding property "persist.adb.tls_server.enable"
-12-12 00:25:55.744  3036  3682 E libc    : Access denied finding property "service.adb.tls.port"
-12-12 00:25:56.088   286   286 I Zygote  : Process 2551 exited due to signal 9 (Killed)
-12-12 00:25:56.760  1515  3524 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
-12-12 00:25:56.768  1515  3525 I FontsPackageChangeOp: Package com.pawar.skyboundhorizon has no metadata
-12-12 00:25:56.810  3612  3651 I Skybound: fps 49  chunks 0  mats 0%  mode 0
-12-12 00:25:56.847  1515  3524 I ChromeSync: [Persistence,AffiliationManager] One of affiliation or grouping data for android://5VrIHtlEolVvu16tsE26KF_JMgO8WnJ1ktmKPHsYHnaYmyuP55REh_mTS0KhxC4gdrsOO9LlQuIL6Uk-NiUBRA==@com.pawar.skyboundhorizon/ was not found. Marking affiliation data as stale...
-12-12 00:25:56.856  1146  3652 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
-12-12 00:25:56.857  1146  3652 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
-12-12 00:25:57.586  3612  3736 I Skybound: bake plumage 10262ms
-12-12 00:25:57.621  3612  3651 I Skybound: title: bird y 185 over ground 51, sun 77129 lux
-12-12 00:25:57.996   496   535 D ArtManagerInternalImpl: /data/misc/iorapd/com.pawar.skyboundhorizon/1/com.pawar.skyboundhorizon.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
-12-12 00:25:57.996   496   535 I ActivityTaskManager: Displayed com.pawar.skyboundhorizon/.MainActivity: +2s219ms
-12-12 00:26:00.052  3612  3651 I Skybound: fps 59  chunks 0  mats 10%  mode 1
-12-12 00:26:00.357   286   286 I Zygote  : Process 3004 exited due to signal 9 (Killed)
-12-12 00:26:00.384  3036  3682 E libc    : Access denied finding property "persist.adb.tls_server.enable"
-12-12 00:26:00.384  3036  3682 E libc    : Access denied finding property "service.adb.tls.port"
-12-12 00:26:01.724   287   287 I Zygote  : Process 2873 exited due to signal 9 (Killed)
-12-12 00:26:02.269   286   286 I Zygote  : Process 2065 exited due to signal 9 (Killed)
-12-12 00:26:02.988  3036  3682 E libc    : Access denied finding property "persist.adb.tls_server.enable"
-12-12 00:26:02.988  3036  3682 E libc    : Access denied finding property "service.adb.tls.port"
-12-12 00:26:03.081  3612  3651 I Skybound: fps 59  chunks 0  mats 10%  mode 1
-12-12 00:26:05.525  3036  3682 E libc    : Access denied finding property "persist.adb.tls_server.enable"
-12-12 00:26:05.525  3036  3682 E libc    : Access denied finding property "service.adb.tls.port"
-12-12 00:26:06.277  3612  3651 I Skybound: fps 58  chunks 0  mats 10%  mode 1
-12-12 00:26:08.987  3612  3626 I skyboundhorizo: Background young concurrent copying GC freed 177207(5293KB) AllocSpace objects, 24(1752KB) LOS objects, 40% free, 10MB/17MB, paused 234us total 689.887ms
-12-12 00:26:09.435  3612  3651 I Skybound: fps 57  chunks 0  mats 10%  mode 1
-12-12 00:26:10.807  3036  3240 E libc    : Access denied finding property "persist.adb.tls_server.enable"
-12-12 00:26:10.807  3036  3240 E libc    : Access denied finding property "service.adb.tls.port"
-12-12 00:26:11.014   286   286 I Zygote  : Process 2207 exited due to signal 9 (Killed)
-12-12 00:26:11.054   286   286 I Zygote  : Process 3341 exited due to signal 9 (Killed)
-12-12 00:26:12.531  3612  3736 I Skybound: bake 2/10 forest 25207ms
-12-12 00:26:12.546  3612  3651 I Skybound: fps 58  chunks 0  mats 20%  mode 1
-12-12 00:26:13.774  3036  3240 E libc    : Access denied finding property "persist.adb.tls_server.enable"
-12-12 00:26:13.774  3036  3240 E libc    : Access denied finding property "service.adb.tls.port"
-12-12 00:26:14.147  3612  3626 I skyboundhorizo: Background concurrent copying GC freed 124942(4049KB) AllocSpace objects, 55(22MB) LOS objects, 29% free, 56MB/80MB, paused 26us total 1.341s
-12-12 00:26:14.623   286   286 I Zygote  : Process 1565 exited due to signal 9 (Killed)
-12-12 00:26:15.174   286   286 I Zygote  : Process 3374 exited due to signal 9 (Killed)
-12-12 00:26:16.158   286   286 I Zygote  : Process 3397 exited due to signal 9 (Killed)
-12-12 00:26:16.290   286   286 I Zygote  : Process 3419 exited due to signal 9 (Killed)
-12-12 00:26:16.720  3612  3651 I Skybound: fps 58  chunks 81  mats 20%  mode 1
-12-12 00:26:17.024   286   286 I Zygote  : Process 1173 exited due to signal 9 (Killed)
-12-12 00:26:18.957   286   286 I Zygote  : Process 4423 exited due to signal 9 (Killed)
-12-12 00:26:19.570   286   286 I Zygote  : Process 3464 exited due to signal 9 (Killed)
-12-12 00:26:19.727  3612  3651 I Skybound: fps 57  chunks 81  mats 20%  mode 1
-12-12 00:26:20.766   286   286 I Zygote  : Process 3492 exited due to signal 9 (Killed)
-12-12 00:26:20.915   286   286 I Zygote  : Process 3131 exited due to signal 9 (Killed)
-12-12 00:26:21.152   286   286 I Zygote  : Process 1493 exited due to signal 9 (Killed)
-12-12 00:26:21.674  3612  3736 I Skybound: bake 3/10 highlands 34350ms
-12-12 00:26:21.897  3612  3626 I skyboundhorizo: Background young concurrent copying GC freed 300658(11MB) AllocSpace objects, 222(53MB) LOS objects, 59% free, 16MB/40MB, paused 14us total 222.026ms
-12-12 00:26:22.968  3612  3651 I Skybound: fps 60  chunks 81  mats 30%  mode 1
-12-12 00:26:23.703   286   286 I Zygote  : Process 3837 exited due to signal 9 (Killed)
-12-12 00:26:26.026  3612  3736 I Skybound: bake 4/10 canyon 38702ms
-12-12 00:26:26.102   286   286 I Zygote  : Process 3709 exited due to signal 9 (Killed)
-12-12 00:26:26.134  3612  3651 I Skybound: fps 59  chunks 81  mats 40%  mode 1
-12-12 00:26:26.287   287   287 I Zygote  : Process 3936 exited due to signal 9 (Killed)
-12-12 00:26:27.254   286   286 I Zygote  : Process 3994 exited due to signal 9 (Killed)
-12-12 00:26:28.539  3612  3626 I skyboundhorizo: Background young concurrent copying GC freed 157683(5530KB) AllocSpace objects, 69(13MB) LOS objects, 47% free, 21MB/40MB, paused 13us total 360.570ms
-12-12 00:26:29.194  3612  3651 I Skybound: fps 56  chunks 81  mats 40%  mode 1
-12-12 00:26:29.194  3612  3736 I Skybound: bake 5/10 islands 41870ms
-12-12 00:26:31.207   287   287 I Zygote  : Process 2760 exited due to signal 9 (Killed)
-12-12 00:26:32.228  3612  3651 I Skybound: fps 58  chunks 81  mats 50%  mode 1
-12-12 00:26:32.792  3036  3490 E libc    : Access denied finding property "persist.adb.tls_server.enable"
-12-12 00:26:32.792  3036  3490 E libc    : Access denied finding property "service.adb.tls.port"
-12-12 00:26:34.665  3036  5068 E libc    : Access denied finding property "persist.adb.tls_server.enable"
-12-12 00:26:34.665  3036  5068 E libc    : Access denied finding property "service.adb.tls.port"
-12-12 00:26:35.397  3612  3651 I Skybound: fps 56  chunks 81  mats 50%  mode 1
-12-12 00:26:35.932  3612  3736 I Skybound: bake 6/10 autumn 48608ms
-12-12 00:26:37.739   496  1864 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
-12-12 00:26:37.739   496   536 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
-12-12 00:26:37.739   496   536 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
-12-12 00:26:37.739   496   536 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
-12-12 00:26:37.739   496   536 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
-12-12 00:26:37.739   496   536 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
-12-12 00:26:38.461  3612  3651 I Skybound: fps 59  chunks 81  mats 60%  mode 1
-12-12 00:26:39.554   496  1842 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=30, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10139 AdministratorUids: [] RequestorUid: 10139 RequestorPackageName: com.google.android.apps.youtube.music] ], android.os.BinderProxy@9efe697)
-12-12 00:26:39.556   496  1152 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=31, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10139 AdministratorUids: [] RequestorUid: 10139 RequestorPackageName: com.google.android.apps.youtube.music] ], android.os.BinderProxy@3316084)
-12-12 00:26:39.635   286   286 I Zygote  : Process 4124 exited due to signal 9 (Killed)
-12-12 00:26:39.686   286   286 I Zygote  : Process 1296 exited due to signal 9 (Killed)
-12-12 00:26:40.575   286   286 I Zygote  : Process 4223 exited due to signal 9 (Killed)
-12-12 00:26:40.823  3612  3736 I Skybound: bake 7/10 volcanic 53499ms
-12-12 00:26:40.901   286   286 I Zygote  : Process 4350 exited due to signal 9 (Killed)
-12-12 00:26:41.461  3612  3651 I Skybound: fps 60  chunks 81  mats 70%  mode 1
-12-12 00:26:42.611  3612  3626 I skyboundhorizo: Background concurrent copying GC freed 290112(9502KB) AllocSpace objects, 150(29MB) LOS objects, 49% free, 10MB/20MB, paused 138.904ms total 604.853ms
-12-12 00:26:44.861  3612  3651 I Skybound: fps 60  chunks 81  mats 70%  mode 1
-12-12 00:26:46.324  3612  3736 I Skybound: bake 8/10 sky 59000ms
-12-12 00:26:47.635  3612  3736 I Skybound: bake bark 60311ms
-12-12 00:26:47.867  3612  3651 I Skybound: fps 59  chunks 81  mats 90%  mode 1
-12-12 00:26:48.025  3612  3736 I Skybound: bake done 60701ms
-12-12 00:26:48.575  3612  3626 I skyboundhorizo: Background young concurrent copying GC freed 113033(3974KB) AllocSpace objects, 48(3852KB) LOS objects, 0% free, 28MB/28MB, paused 14us total 150.229ms
+12-12 02:07:13.598   418   418 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-12 02:07:13.943     0     0 I init    : Sending signal 9 to service 'exec 16 (/bin/rm -rf /data/per_boot)' (pid 1517) process group...
+12-12 02:07:14.141   418   418 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-12 02:07:14.251  1543  1543 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 02:07:14.295  1543  1543 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-12 02:07:14.296  1543  1543 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-12 02:07:14.296  1543  1543 I AndroidRuntime: Using default boot image
+12-12 02:07:14.296  1543  1543 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-12 02:07:14.296  1543  1543 I AndroidRuntime: Leaving lock profiling enabled
+12-12 02:07:14.297  1543  1543 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-12 02:07:14.561     0     0 I init    : Sending signal 9 to service 'exec 17 (/system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l)' (pid 1559) process group...
+12-12 02:07:14.587     0     0 I init    : Sending signal 9 to service 'logd-auditctl' (pid 1560) process group...
+12-12 02:07:14.614   418   418 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-12 02:07:15.157     0     0 I init    : Sending signal 9 to service 'ranchu-setup' (pid 1576) process group...
+12-12 02:07:15.061  1543  1543 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-12 02:07:15.162  1543  1543 D AndroidRuntime: Shutting down VM
+12-12 02:07:16.492   499   499 W ContentCapturePerUserService: remote service died: RemoteContentCaptureService[ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentCaptureService} 16191943 (unbound)]
+12-12 02:07:16.494   499   499 W ContentCapturePerUserService: remote service died: RemoteContentCaptureService[ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentCaptureService} 131208989 (unbound)]
+12-12 02:07:16.741     0     0 I init    : Sending signal 9 to service 'idmap2d' (pid 423) process group...
+12-12 02:07:16.816     0     0 I init    : Service 'idmap2d' (pid 423) received signal 9
+12-12 02:07:19.801   499   499 W ContentSuggestionsPerUserService: remote content suggestions service died
+12-12 02:07:19.984   499   554 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~2mdiVu2ppmsJsvrwIUnbTQ==/com.pawar.skyboundhorizon-440jcz6Wsjva6ZysbYR2gQ==/base.apk pkg=com.pawar.skyboundhorizon isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/~~2mdiVu2ppmsJsvrwIUnbTQ==/com.pawar.skyboundhorizon-440jcz6Wsjva6ZysbYR2gQ==/oat classLoaderContext=PCL[]{}
+12-12 02:07:19.986   426   514 V installd: DexInv: --- BEGIN '/data/app/~~2mdiVu2ppmsJsvrwIUnbTQ==/com.pawar.skyboundhorizon-440jcz6Wsjva6ZysbYR2gQ==/base.apk' ---
+12-12 02:07:22.139   418   418 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-12 02:07:22.707  2227  2227 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --classpath-dir=/data/app/~~2mdiVu2ppmsJsvrwIUnbTQ==/com.pawar.skyboundhorizon-440jcz6Wsjva6ZysbYR2gQ== --class-loader-context=PCL[]{} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=install
+12-12 02:07:25.217     0     0 I init    : Sending signal 9 to service 'apexd' (pid 217) process group...
+12-12 02:07:25.710   499   499 W ContentCapturePerUserService: remote service died: RemoteContentCaptureService[ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentCaptureService} 161065027 (unbound)]
+12-12 02:07:25.814   499   499 W ContentCapturePerUserService: remote service died: RemoteContentCaptureService[ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentCaptureService} 37809923 (unbound)]
+12-12 02:07:25.949   286   286 I Zygote  : Process 1057 exited due to signal 9 (Killed)
+12-12 02:07:26.949   286   286 I Zygote  : Process 1113 exited due to signal 9 (Killed)
+12-12 02:07:27.538   286   286 I Zygote  : Process 1409 exited due to signal 9 (Killed)
+12-12 02:07:27.934  2227  2227 W dex2oat32: Verification of void com.pawar.skyboundhorizon.core.SkyboundRenderer.destroy() took 167.196ms (1196.20 bytecodes/s) (3664B approximate peak alloc)
+12-12 02:07:27.940  2227  2944 W dex2oat32: Verification of void com.pawar.skyboundhorizon.render.Geo.createRenderable$default(com.pawar.skyboundhorizon.render.Geo, com.google.android.filament.Engine, com.google.android.filament.RenderableManager, int, com.pawar.skyboundhorizon.render.UploadedMesh, com.google.android.filament.MaterialInstance, boolean, boolean, boolean, int, int, java.lang.Object) took 161.396ms (303.60 bytecodes/s) (1944B approximate peak alloc)
+12-12 02:07:28.186  2227  2227 W dex2oat32: Verification of void com.pawar.skyboundhorizon.ui.MenuHost.showResults(com.pawar.skyboundhorizon.game.Snapshot) took 151.008ms (4549.42 bytecodes/s) (7960B approximate peak alloc)
+12-12 02:07:28.239  2227  2944 W dex2oat32: Verification of void com.pawar.skyboundhorizon.ui.HudView.onAttachedToWindow() took 220.191ms (49.96 bytecodes/s) (952B approximate peak alloc)
+12-12 02:07:30.218  2971  2992 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-12 02:07:30.218  2971  2992 E libc    : Access denied finding property "service.adb.tls.port"
+12-12 02:07:30.474   286   286 I Zygote  : Process 1351 exited due to signal 9 (Killed)
+12-12 02:07:30.709   286  3301 I Zygote  : Process 2157 exited due to signal 9 (Killed)
+12-12 02:07:30.884   286   286 I Zygote  : Process 1880 exited due to signal 9 (Killed)
+12-12 02:07:30.903   286   286 I Zygote  : Process 1894 exited due to signal 9 (Killed)
+12-12 02:07:30.957   286   286 I Zygote  : Process 2359 exited due to signal 9 (Killed)
+12-12 02:07:31.117  2227  2227 W dex2oat32: Compilation of boolean com.google.android.filament.Engine.nIsValidSkybox(long, long) took 142.601ms
+12-12 02:07:31.119  2227  2944 W dex2oat32: Compilation of float com.google.android.filament.LightManager.nGetOuterConeAngle(long, int) took 204.130ms
+12-12 02:07:31.153   286   286 I Zygote  : Process 2129 exited due to signal 9 (Killed)
+12-12 02:07:31.300  2227  2944 W dex2oat32: Compilation of void com.google.android.filament.MaterialInstance.nSetScissor(long, int, int, int, int) took 178.086ms
+12-12 02:07:31.597   286   286 I Zygote  : Process 2774 exited due to signal 9 (Killed)
+12-12 02:07:31.613   499  1989 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=21, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10138 AdministratorUids: [] RequestorUid: 10138 RequestorPackageName: com.google.android.apps.youtube.music] ], android.os.BinderProxy@998d3ac)
+12-12 02:07:31.613   499  1989 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=20, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10138 AdministratorUids: [] RequestorUid: 10138 RequestorPackageName: com.google.android.apps.youtube.music] ], android.os.BinderProxy@998b875)
+12-12 02:07:31.615   286   286 I Zygote  : Process 2043 exited due to signal 9 (Killed)
+12-12 02:07:31.664  2227  2944 W dex2oat32: Compilation of int com.google.android.filament.TextureSampler.nGetWrapModeS(long) took 154.824ms
+12-12 02:07:31.666  2227  2227 W dex2oat32: Compilation of boolean com.google.android.filament.SwapChain.nIsProtectedContentSupported(long) took 170.121ms
+12-12 02:07:31.849  2227  2944 W dex2oat32: Compilation of void com.google.android.filament.VertexBuffer.nDestroyBuilder(long) took 182.836ms
+12-12 02:07:31.937   499  1142 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=23, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10147 AdministratorUids: [] RequestorUid: 10147 RequestorPackageName: com.google.android.youtube] ], android.os.BinderProxy@60e2081)
+12-12 02:07:31.938   499  1082 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=24, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10147 AdministratorUids: [] RequestorUid: 10147 RequestorPackageName: com.google.android.youtube] ], android.os.BinderProxy@319e468)
+12-12 02:07:31.938   286   286 I Zygote  : Process 2097 exited due to signal 9 (Killed)
+12-12 02:07:32.019  2227  2944 W dex2oat32: Compilation of com.pawar.skyboundhorizon.render.BakedMaps com.pawar.skyboundhorizon.render.TextureBaker.sparkle$default(com.pawar.skyboundhorizon.render.TextureBaker, int, int, java.lang.Object) took 103.809ms
+12-12 02:07:32.600   287   287 I Zygote  : Process 2816 exited due to signal 9 (Killed)
+12-12 02:07:33.061   426   514 V installd: DexInv: --- END '/data/app/~~2mdiVu2ppmsJsvrwIUnbTQ==/com.pawar.skyboundhorizon-440jcz6Wsjva6ZysbYR2gQ==/base.apk' (success) ---
+12-12 02:07:33.129  2971  3134 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-12 02:07:33.130  2971  3134 E libc    : Access denied finding property "service.adb.tls.port"
+12-12 02:07:33.296   499   554 V BackupManagerService: [UserID:0] restoreAtInstall pkg=com.pawar.skyboundhorizon token=1 restoreSet=0
+12-12 02:07:33.686   286   286 I Zygote  : Process 3438 exited due to signal 9 (Killed)
+12-12 02:07:34.308   499  1558 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.pawar.skyboundhorizon/.MainActivity} from uid 2000
+12-12 02:07:34.453   499   539 I ActivityManager: Start proc 3735:com.pawar.skyboundhorizon/u0a167 for pre-top-activity {com.pawar.skyboundhorizon/com.pawar.skyboundhorizon.MainActivity}
+12-12 02:07:34.518   499   554 I ActivityManager:   Force stopping service ServiceRecord{653c5f0 u0 com.google.android.apps.messaging/com.google.android.ims.binding.SystemBindingService}
+12-12 02:07:34.522  3735  3735 W skyboundhorizo: Unexpected CPU variant for X86 using defaults: x86_64
+12-12 02:07:34.905  3735  3735 I Skybound: activity created
+12-12 02:07:34.971  3735  3735 I Skybound: activity resumed
+12-12 02:07:35.267  3735  3780 I Skybound: filament platform ready
+12-12 02:07:35.267  3735  3780 I Skybound: loaded filament-jni
+12-12 02:07:35.498  3735  3780 I Skybound: no filament-utils-jni
+12-12 02:07:35.499  3735  3780 I Skybound: no gltfio-jni
+12-12 02:07:35.685  1845  1845 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.pawar.skyboundhorizon. Reason: package android.intent.action.PACKAGE_ADDED
+12-12 02:07:35.845   699   699 D AvrcpMediaPlayerList: Name of package changed: com.pawar.skyboundhorizon
+12-12 02:07:35.866  1712  1712 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) }
+12-12 02:07:36.294  3735  3780 W Filament: Using 'soft' CircularBuffer (12288 KiB)
+12-12 02:07:36.294  3735  3780 I Filament: FEngine (64 bits) created at 0x7c01ec42c010 (threading is enabled)
+12-12 02:07:36.314  3735  3811 D Filament: Using ASurfaceTexture
+12-12 02:07:36.314  3735  3811 I Filament: FEngine resolved backend: OpenGL
+12-12 02:07:36.411  3735  3811 V Filament: [Google (Google Inc.)], [Android Emulator OpenGL ES Translator (Google SwiftShader)], [OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)], [OpenGL ES GLSL ES 3.00]
+12-12 02:07:36.439  3735  3811 V Filament: Feature level: 1
+12-12 02:07:36.439  3735  3811 V Filament: Active workarounds: 
+12-12 02:07:36.479  3735  3780 I Filament: Backend feature level: 1
+12-12 02:07:36.479  3735  3780 I Filament: FEngine feature level: 1
+12-12 02:07:36.497  3735  3780 I Skybound: engine created
+12-12 02:07:36.501  3735  3780 I Skybound: init: view
+12-12 02:07:36.501  3735  3780 I Skybound: init: sky cpu
+12-12 02:07:37.226  3735  3754 I skyboundhorizo: Background young concurrent copying GC freed 15813(993KB) AllocSpace objects, 8(416KB) LOS objects, 88% free, 3204KB/27MB, paused 30.607ms total 580.800ms
+12-12 02:07:37.662  3735  3780 I Skybound: sky: shaded 128px faces
+12-12 02:07:38.084  3735  3780 I Skybound: sky: uploaded 8 levels
+12-12 02:07:38.143  3735  3780 I Skybound: sky: skybox
+12-12 02:07:38.143  3735  3780 I Skybound: sky: indirect light
+12-12 02:07:38.144  3735  3780 I Skybound: sky: sun
+12-12 02:07:38.144  3735  3780 I Skybound: init: sky ibl
+12-12 02:07:38.280  2971  3134 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-12 02:07:38.280  2971  3134 E libc    : Access denied finding property "service.adb.tls.port"
+12-12 02:07:38.940  3735  3780 I Skybound: forest atlas loaded
+12-12 02:07:38.941  3735  3780 I Skybound: init: materials
+12-12 02:07:39.341  3735  3754 I skyboundhorizo: Background concurrent copying GC freed 4127(306KB) AllocSpace objects, 33(19MB) LOS objects, 49% free, 8843KB/17MB, paused 19us total 395.013ms
+12-12 02:07:39.552  1168  3778 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-12 02:07:39.554  1168  3087 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-12 02:07:39.593  1386  3582 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-12 02:07:39.606  1386  3582 I ChromeSync: [Persistence,AffiliationManager] One of affiliation or grouping data for android://EvEJi4n3lyVAT4muwOacj81XMQyPHRSQqvs-G17TeyUqWmyHGs5YYyPLCAVMSJO4kDVnwL2tqF3tM8jJNV8rnA==@com.pawar.skyboundhorizon/ was not found. Marking affiliation data as stale...
+12-12 02:07:39.625  1386  3572 I FontsPackageChangeOp: Package com.pawar.skyboundhorizon has no metadata
+12-12 02:07:39.628   418   418 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-12 02:07:39.661  3735  3763 I skyboundhorizo: Waiting for a blocking GC ProfileSaver
+12-12 02:07:39.696  3735  3783 I chatty  : uid=10167(com.pawar.skyboundhorizon) identical 1 line
+12-12 02:07:40.140  3735  3763 I skyboundhorizo: WaitForGcToComplete blocked ProfileSaver on RunEmptyCheckpoint for 478.622ms
+12-12 02:07:41.705   427  3733 I iorapd  : Perfetto TraceBuffer saved to file: /data/misc/iorapd/com.pawar.skyboundhorizon/1/com.pawar.skyboundhorizon.MainActivity/raw_traces/1797041260695333292.perfetto_trace.pb
+12-12 02:07:41.865   499   537 W AppBindingService: Binding died: com.google.android.apps.messaging/com.google.android.ims.binding.SystemBindingService u0
+12-12 02:07:42.851   286   286 I Zygote  : Process 1629 exited due to signal 9 (Killed)
+12-12 02:07:43.084  3735  3780 I Skybound: forest props: 5/5
+12-12 02:07:43.084  3735  3780 I Skybound: init: ready
+12-12 02:07:43.085  3735  3780 I Skybound: swapchain ok
+12-12 02:07:43.085  3735  3780 I Skybound: surface attached
+12-12 02:07:43.136  3735  3780 I Skybound: first frame
+12-12 02:07:43.261   286   286 I Zygote  : Process 2300 exited due to signal 9 (Killed)
+12-12 02:07:43.268  3735  3754 I skyboundhorizo: NativeAlloc concurrent copying GC freed 268700(7901KB) AllocSpace objects, 26(848KB) LOS objects, 49% free, 12MB/24MB, paused 78.915ms total 2.178s
+12-12 02:07:43.535   287   287 I Zygote  : Process 2710 exited due to signal 9 (Killed)
+12-12 02:07:43.821  2971  2992 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-12 02:07:43.821  2971  2992 E libc    : Access denied finding property "service.adb.tls.port"
+12-12 02:07:45.036  2971  3065 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-12 02:07:45.036  2971  3065 E libc    : Access denied finding property "service.adb.tls.port"
+12-12 02:07:45.213  3735  3780 I Skybound: rendering stable
+12-12 02:07:45.350  3735  3863 I Skybound: bake plumage 6410ms
+12-12 02:07:45.389  3735  3780 I Skybound: title: bird y 145 over ground 49, sun 77129 lux
+12-12 02:07:46.504   286   286 I Zygote  : Process 2434 exited due to signal 9 (Killed)
+12-12 02:07:46.742  3735  3780 I Skybound: fps 51  chunks 0  mats 10%  mode 1
+12-12 02:07:47.836   286   286 I Zygote  : Process 2460 exited due to signal 9 (Killed)
+12-12 02:07:47.905   286   286 I Zygote  : Process 2903 exited due to signal 9 (Killed)
+12-12 02:07:48.539   499   537 D ArtManagerInternalImpl: /data/misc/iorapd/com.pawar.skyboundhorizon/1/com.pawar.skyboundhorizon.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-12 02:07:48.542   499   537 I ActivityTaskManager: Displayed com.pawar.skyboundhorizon/.MainActivity: +1s710ms
+12-12 02:07:48.871  2971  2992 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-12 02:07:48.871  2971  2992 E libc    : Access denied finding property "service.adb.tls.port"
+12-12 02:07:49.169   286   286 I Zygote  : Process 1593 exited due to signal 9 (Killed)
+12-12 02:07:49.171   286   286 I Zygote  : Process 3160 exited due to signal 9 (Killed)
+12-12 02:07:49.552  2971  3936 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-12 02:07:49.553  2971  3936 E libc    : Access denied finding property "service.adb.tls.port"
+12-12 02:07:49.991  3735  3780 I Skybound: fps 55  chunks 0  mats 10%  mode 1
+12-12 02:07:51.024  2971  3585 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-12 02:07:51.024  2971  3585 E libc    : Access denied finding property "service.adb.tls.port"
+12-12 02:07:53.125  3735  3863 I Skybound: bake 2/10 forest 14185ms
+12-12 02:07:53.142  3735  3780 I Skybound: fps 58  chunks 0  mats 20%  mode 1
+12-12 02:07:53.571  2971  3936 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-12 02:07:53.571  2971  3936 E libc    : Access denied finding property "service.adb.tls.port"
+12-12 02:07:53.957  3735  3754 I skyboundhorizo: Background young concurrent copying GC freed 238305(7134KB) AllocSpace objects, 59(10180KB) LOS objects, 0% free, 69MB/69MB, paused 53.668ms total 719.232ms
+12-12 02:07:54.443  3735  3754 I skyboundhorizo: Background concurrent copying GC freed 132953(5149KB) AllocSpace objects, 115(50MB) LOS objects, 47% free, 26MB/50MB, paused 6.485ms total 469.656ms
+12-12 02:07:54.774  2971  3585 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-12 02:07:54.786  2971  3585 E libc    : Access denied finding property "service.adb.tls.port"
+12-12 02:07:56.715   286   286 I Zygote  : Process 3300 exited due to signal 9 (Killed)
+12-12 02:07:56.715   286   286 I Zygote  : Process 3271 exited due to signal 9 (Killed)
+12-12 02:07:57.162  3735  3780 I Skybound: fps 57  chunks 81  mats 20%  mode 1
+12-12 02:07:57.250   286   286 I Zygote  : Process 1436 exited due to signal 9 (Killed)
+12-12 02:07:57.589   286   286 I Zygote  : Process 3343 exited due to signal 9 (Killed)
+12-12 02:07:58.008  3735  3863 I Skybound: bake 3/10 highlands 19068ms
+12-12 02:07:58.287   286   286 I Zygote  : Process 3375 exited due to signal 9 (Killed)
+12-12 02:07:59.884     0     0 I binder  : undelivered transaction 227894, process died.
+12-12 02:07:59.699   286   286 I Zygote  : Process 4386 exited due to signal 9 (Killed)
+12-12 02:08:00.162  3735  3780 I Skybound: fps 59  chunks 81  mats 30%  mode 1
+12-12 02:08:00.306   286   286 I Zygote  : Process 3403 exited due to signal 9 (Killed)
+12-12 02:08:00.755   286   286 I Zygote  : Process 1202 exited due to signal 9 (Killed)
+12-12 02:08:00.874   286   286 I Zygote  : Process 3481 exited due to signal 9 (Killed)
+12-12 02:08:01.337  3735  3754 I skyboundhorizo: Background young concurrent copying GC freed 223378(8729KB) AllocSpace objects, 123(12MB) LOS objects, 41% free, 29MB/50MB, paused 1.268ms total 171.268ms
+12-12 02:08:01.886  3735  3863 I Skybound: bake 4/10 canyon 22946ms
+12-12 02:08:02.371  3735  3754 I skyboundhorizo: Background concurrent copying GC freed 85608(3463KB) AllocSpace objects, 119(38MB) LOS objects, 49% free, 12MB/24MB, paused 206us total 351.081ms
+12-12 02:08:02.896   286   286 I Zygote  : Process 3515 exited due to signal 9 (Killed)
+12-12 02:08:03.311  3735  3780 I Skybound: fps 60  chunks 81  mats 40%  mode 1
+12-12 02:08:03.490   286   286 I Zygote  : Process 2949 exited due to signal 9 (Killed)
+12-12 02:08:03.763   286  4831 I Zygote  : Process 3590 exited due to signal 9 (Killed)
+12-12 02:08:04.078  3735  3863 I Skybound: bake 5/10 islands 25138ms
+12-12 02:08:04.556  2971  4864 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-12 02:08:04.556  2971  4864 E libc    : Access denied finding property "service.adb.tls.port"
+12-12 02:08:06.375  3735  3780 I Skybound: fps 59  chunks 81  mats 50%  mode 1
+12-12 02:08:07.307   287   287 I Zygote  : Process 1764 exited due to signal 9 (Killed)
+12-12 02:08:08.250  2971  3134 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-12 02:08:08.250  2971  3134 E libc    : Access denied finding property "service.adb.tls.port"
+12-12 02:08:09.561  3735  3780 I Skybound: fps 59  chunks 81  mats 50%  mode 1
+12-12 02:08:10.803  3735  3863 I Skybound: bake 6/10 autumn 31863ms
+12-12 02:08:11.484   286   286 I Zygote  : Process 4033 exited due to signal 9 (Killed)
+12-12 02:08:11.548   499  2071 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=33, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10138 AdministratorUids: [] RequestorUid: 10138 RequestorPackageName: com.google.android.apps.youtube.music] ], android.os.BinderProxy@963665d)
+12-12 02:08:11.548   499  3896 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=32, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10138 AdministratorUids: [] RequestorUid: 10138 RequestorPackageName: com.google.android.apps.youtube.music] ], android.os.BinderProxy@1711bd2)
+12-12 02:08:11.550   286   286 I Zygote  : Process 4127 exited due to signal 9 (Killed)
+12-12 02:08:12.588  3735  3780 I Skybound: fps 59  chunks 81  mats 60%  mode 1
+12-12 02:08:13.213   286   286 I Zygote  : Process 4343 exited due to signal 9 (Killed)
+12-12 02:08:13.771   287   287 I Zygote  : Process 3685 exited due to signal 9 (Killed)
+12-12 02:08:14.242  3735  3863 I Skybound: bake 7/10 volcanic 35302ms
+12-12 02:08:14.274   287   287 I Zygote  : Process 4546 exited due to signal 9 (Killed)
+12-12 02:08:14.380  3735  3754 I skyboundhorizo: Background young concurrent copying GC freed 188466(6019KB) AllocSpace objects, 71(12MB) LOS objects, 19% free, 19MB/24MB, paused 15.875ms total 527.040ms
+12-12 02:08:14.737   286   286 I Zygote  : Process 4486 exited due to signal 9 (Killed)
+12-12 02:08:15.154   499  2071 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-12 02:08:15.156   499   538 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-12 02:08:15.156   499   538 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-12 02:08:15.156   499   538 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-12 02:08:15.156   499   538 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-12 02:08:15.156   499   538 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.pawar.skyboundhorizon flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+12-12 02:08:15.659  3735  3780 I Skybound: fps 60  chunks 81  mats 70%  mode 1
+12-12 02:08:16.290  3735  3863 I Skybound: bake 8/10 sky 37350ms
+12-12 02:08:16.890  3735  3863 I Skybound: bake bark 37950ms
+12-12 02:08:17.352  3735  3863 I Skybound: bake done 38412ms
+12-12 02:08:18.662  3735  3780 I Skybound: fps 59  chunks 81  mats 100%  mode 1
+12-12 02:08:20.412  2971  2989 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-12 02:08:20.412  2971  2989 E libc    : Access denied finding property "service.adb.tls.port"
+12-12 02:08:21.659  3735  3780 I Skybound: fps 60  chunks 81  mats 100%  mode 1
+12-12 02:08:22.511   286   286 I Zygote  : Process 1303 exited due to signal 9 (Killed)
+12-12 02:08:22.802   286   286 I Zygote  : Process 4622 exited due to signal 9 (Killed)
+12-12 02:08:23.283  2971  5145 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-12 02:08:23.319  2971  5145 E libc    : Access denied finding property "service.adb.tls.port"
+12-12 02:08:23.722  3735  3754 I skyboundhorizo: Background young concurrent copying GC freed 168215(6137KB) AllocSpace objects, 94(16MB) LOS objects, 84% free, 4103KB/26MB, paused 18us total 140.850ms
+12-12 02:08:24.796  3735  3780 I Skybound: fps 60  chunks 81  mats 100%  mode 1
+12-12 02:08:27.813  3735  3780 I Skybound: fps 59  chunks 81  mats 100%  mode 1
+12-12 02:08:28.678   286   286 I Zygote  : Process 4829 exited due to signal 9 (Killed)
+12-12 02:08:29.406   287   287 I Zygote  : Process 4869 exited due to signal 9 (Killed)
+12-12 02:08:30.320   286   286 I Zygote  : Process 4784 exited due to signal 9 (Killed)
+12-12 02:08:30.846  3735  3780 I Skybound: fps 60  chunks 81  mats 100%  mode 1
+12-12 02:08:32.099   499   787 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=36, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10147 AdministratorUids: [] RequestorUid: 10147 RequestorPackageName: com.google.android.youtube] ], android.os.BinderProxy@3179312)
+12-12 02:08:32.099   499   787 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=37, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10147 AdministratorUids: [] RequestorUid: 10147 RequestorPackageName: com.google.android.youtube] ], android.os.BinderProxy@1c54ae3)
+12-12 02:08:32.107   286   286 I Zygote  : Process 4968 exited due to signal 9 (Killed)
+12-12 02:08:32.608   286   286 I Zygote  : Process 5265 exited due to signal 9 (Killed)
+12-12 02:08:33.535   286   286 I Zygote  : Process 1521 exited due to signal 9 (Killed)
+12-12 02:08:33.859  3735  3780 I Skybound: fps 59  chunks 81  mats 100%  mode 1
+12-12 02:08:33.963   286   286 I Zygote  : Process 5121 exited due to signal 9 (Killed)
+12-12 02:08:34.356  6102  6102 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 02:08:34.390  6102  6102 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-12 02:08:34.390  6102  6102 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-12 02:08:34.390  6102  6102 I AndroidRuntime: Using default boot image
+12-12 02:08:34.390  6102  6102 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-12 02:08:34.390  6102  6102 I AndroidRuntime: Leaving lock profiling enabled
+12-12 02:08:34.390  6102  6102 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-12 02:08:35.283  6102  6102 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-12 02:08:35.435  6102  6102 D AndroidRuntime: Shutting down VM
+12-12 02:08:37.116   286   286 I Zygote  : Process 4650 exited due to signal 9 (Killed)
+12-12 02:08:37.118   287   287 I Zygote  : Process 5288 exited due to signal 9 (Killed)
+12-12 02:08:37.121  3735  3754 I skyboundhorizo: Background concurrent copying GC freed 367219(12MB) AllocSpace objects, 176(33MB) LOS objects, 32% free, 50MB/74MB, paused 33.532ms total 1.645s
+12-12 02:08:37.335   286   286 I Zygote  : Process 4670 exited due to signal 9 (Killed)
+12-12 02:08:38.162  3735  3780 I Skybound: fps 59  chunks 81  mats 100%  mode 2
+12-12 02:08:38.601   286   286 I Zygote  : Process 2555 exited due to signal 9 (Killed)
+12-12 02:08:41.181  3735  3780 I Skybound: fps 60  chunks 81  mats 100%  mode 2
+12-12 02:08:44.201  3735  3780 I Skybound: fps 60  chunks 61  mats 100%  mode 2
+12-12 02:08:44.778  3735  3754 I skyboundhorizo: Background young concurrent copying GC freed 229680(10090KB) AllocSpace objects, 208(40MB) LOS objects, 44% free, 29MB/53MB, paused 46us total 327.029ms
+12-12 02:08:47.659  3735  3780 I Skybound: fps 60  chunks 81  mats 100%  mode 2
+12-12 02:08:50.681  3735  3780 I Skybound: fps 58  chunks 81  mats 100%  mode 2
