@@ -54,8 +54,8 @@ class MoteField(
     }
 
     /**
-     * Advances the motes and billboards the live ones with the camera basis: [rx..rz] is the
-     * camera right, [ux..uz] its up and [fx..fz] its forward axis.
+     * Advances the motes and billboards the live ones with the camera basis: rx..rz is the
+     * camera right, ux..uz its up and fx..fz its forward axis.
      */
     fun update(
         dt: Float,
@@ -124,7 +124,7 @@ class MoteField(
         val uploaded = data.upload(engine)
         mesh = uploaded
 
-        for (i in 0 until Motos.capacity) {
+        for (i in 0 until motes.capacity) {
             val e = EntityManager.get().create()
             val t = transforms.create(e)
             transforms.setTransform(t, Geo.mat4Identity())
@@ -146,7 +146,7 @@ class MoteField(
 
     fun destroy() {
         if (ready) {
-            for (i in 0 until Motos.capacity) {
+            for (i in 0 until motes.capacity) {
                 renderables.destroy(entity[i])
                 transforms.destroy(entity[i])
                 scene.removeEntity(entity[i])
