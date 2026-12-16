@@ -15,6 +15,9 @@ import android.os.Looper
  */
 object Sfx {
 
+    private const val CURSOR_COUNT = 5
+    private const val SWIPE_COUNT = 2
+
     private var pool: SoundPool? = null
     private var appContext: Context? = null
     private var selectId = 0
@@ -24,6 +27,10 @@ object Sfx {
     private var errorId = 0
     private var popupOpenId = 0
     private var popupCloseId = 0
+    private var cancelId = 0
+    private val cursorIds = IntArray(CURSOR_COUNT)
+    private val swipeIds = IntArray(SWIPE_COUNT)
+    private var cursorNext = 0
     private var loaded = 0
 
     private var ambient: MediaPlayer? = null
@@ -62,6 +69,9 @@ object Sfx {
         errorId = load(app, "audio/ui_error.ogg")
         popupOpenId = load(app, "audio/ui_popup_open.ogg")
         popupCloseId = load(app, "audio/ui_popup_close.ogg")
+        cancelId = load(app, "audio/ui_cancel.ogg")
+        for (i in 0 until CURSOR_COUNT) cursorIds[i] = load(app, "audio/ui_cursor${i + 1}.ogg")
+        for (i in 0 until SWIPE_COUNT) swipeIds[i] = load(app, "audio/ui_swipe${i + 1}.ogg")
     }
 
     private fun load(context: Context, path: String): Int {
@@ -80,6 +90,22 @@ object Sfx {
     fun open() = play(openId, 1.0f)
     fun popupOpen() = play(popupOpenId, 1.0f)
     fun popupClose() = play(popupCloseId, 1.0f)
+
+    /** An action the game declined, such as an upgrade the wallet cannot pay for. */
+    fun cancel() = play(cancelId, 1.0f)
+
+    /** Focus moving between the menu buttons: a gamepad d-pad or a keyboard tab. */
+    fun cursor() {
+        val id = cursorIds[cursorNext % CURSOR_COUNT]
+        cursorNext++
+        play(id, 1.0f)
+    }
+
+    /** A screen sliding over the menu: the two takes alternate so it never sounds stamped. */
+    fun swipe(forward: Boolean = true) {
+        val id = swipeIds[if (forward) 0 else 1]
+        play(id, if (forward) 1.0f else 0.94f)
+    }
 
     /** Shard pickup: the select chime lifted a few semitones so the streak reads as rising. */
     fun pickup() = play(select2Id, 1.30f)
@@ -171,6 +197,10 @@ object Sfx {
         errorId = 0
         popupOpenId = 0
         popupCloseId = 0
+        cancelId = 0
+        for (i in 0 until CURSOR_COUNT) cursorIds[i] = 0
+        for (i in 0 until SWIPE_COUNT) swipeIds[i] = 0
+        cursorNext = 0
     }
 
     fun ready(): Boolean = loaded > 0

@@ -428,10 +428,8 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
 
     private fun navButton(col: LinearLayout, title: String, detail: String, click: () -> Unit) {
         val b = Ui.button(context, title)
-        b.setOnClickListener {
-            Sfx.open()
-            click()
-        }
+        // the panel it opens plays the swipe when it takes the screen over
+        b.setOnClickListener { click() }
         col.addView(b, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         col.addView(Ui.label(context, detail, 10f, Ui.TEXT_DIM, false, 0.04f))
     }
@@ -496,8 +494,9 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
 
     // ------------------------------------------------------------------ workshop
 
-    fun showWorkshop() {
+    fun showWorkshop(announce: Boolean = true) {
         clear()
+        if (announce) Sfx.swipe()
         screen = SCREEN_WORKSHOP
         addView(Ui.scrim(context, 0xC0000000.toInt()), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
@@ -538,9 +537,9 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
                     save.setUpgrade(id, level + 1)
                     Sfx.select()
                     onLoadoutChanged()
-                    showWorkshop()
+                    showWorkshop(announce = false)
                 } else {
-                    Sfx.back()
+                    Sfx.cancel()
                 }
             }
             col.addView(buy, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
@@ -553,8 +552,9 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
 
     // ------------------------------------------------------------------ customise
 
-    fun showCustomise() {
+    fun showCustomise(announce: Boolean = true) {
         clear()
+        if (announce) Sfx.swipe()
         screen = SCREEN_CUSTOMISE
         addView(Ui.scrim(context, 0xC0000000.toInt()), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
@@ -606,12 +606,12 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
             pick.minimumWidth = Ui.dpI(context, 92f)
             pick.setOnClickListener {
                 if (!open) {
-                    Sfx.back()
+                    Sfx.cancel()
                 } else if (save.plumage != i) {
                     save.plumage = i
                     Sfx.select()
                     onLoadoutChanged()
-                    showCustomise()
+                    showCustomise(announce = false)
                 }
             }
             row.addView(pick, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, Ui.dpI(context, 48f)))
@@ -627,6 +627,7 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
 
     fun showEncyclopedia() {
         clear()
+        Sfx.swipe()
         screen = SCREEN_ENCYCLOPEDIA
         addView(Ui.scrim(context, 0xC0000000.toInt()), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
@@ -662,6 +663,7 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
 
     fun showMap(snap: Snapshot) {
         clear()
+        Sfx.swipe()
         screen = SCREEN_MAP
         addView(Ui.scrim(context, 0xC0000000.toInt()), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 

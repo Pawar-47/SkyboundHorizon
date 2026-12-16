@@ -11,6 +11,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.pawar.skyboundhorizon.audio.Sfx
 
 /**
  * A small, consistent design system for the game: deep navy glass panels, a cyan accent,
@@ -72,6 +73,8 @@ object Ui {
         tv.gravity = Gravity.CENTER
         tv.isClickable = true
         tv.isFocusable = true
+        // a gamepad d-pad or a keyboard tab moving the focus plays the cursor tick
+        tv.setOnFocusChangeListener { _, hasFocus -> if (hasFocus) Sfx.cursor() }
         tv.minimumHeight = dpI(context, 48f)
         tv.setPadding(dpI(context, 22f), dpI(context, 13f), dpI(context, 22f), dpI(context, 13f))
         return tv

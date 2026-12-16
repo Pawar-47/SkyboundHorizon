@@ -107,7 +107,20 @@ jobs:
           }
           copy_glb "Assets/Owl by Poly by Google - eoAo21aoZHJ.glb" app/src/main/assets/birds/owl.glb
           copy_glb "Assets/griffon-vulture.glb" app/src/main/assets/birds/vulture.glb
-          ls -lh app/src/main/assets/hd app/src/main/assets/ambient app/src/main/assets/birds
+          # The rest of the UI pack: cancel, cursor and swipe ticks.
+          mkdir -p app/src/main/assets/audio
+          UI="Assets/JDSherbert - Ultimate UI SFX Pack (FREE)/Stereo/ogg"
+          copy_sfx() {
+            if [ -f "$1" ]; then cp "$1" "$2"; else echo "::warning::$2 is missing; that sound is silent"; fi
+          }
+          copy_sfx "$UI/JDSherbert - Ultimate UI SFX Pack - Cancel - 1.ogg" app/src/main/assets/audio/ui_cancel.ogg
+          for i in 1 2 3 4 5; do
+            copy_sfx "$UI/JDSherbert - Ultimate UI SFX Pack - Cursor - $i.ogg" "app/src/main/assets/audio/ui_cursor$i.ogg"
+          done
+          for i in 1 2; do
+            copy_sfx "$UI/JDSherbert - Ultimate UI SFX Pack - Swipe - $i.ogg" "app/src/main/assets/audio/ui_swipe$i.ogg"
+          done
+          ls -lh app/src/main/assets/hd app/src/main/assets/ambient app/src/main/assets/birds app/src/main/assets/audio
           du -sh app/src/main/assets
 
       - name: Set up Gradle
