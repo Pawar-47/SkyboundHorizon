@@ -29,6 +29,7 @@ import com.pawar.skyboundhorizon.render.GltfBird
 import com.pawar.skyboundhorizon.render.GltfLoader
 import com.pawar.skyboundhorizon.render.MaterialLibrary
 import com.pawar.skyboundhorizon.render.MoteField
+import com.pawar.skyboundhorizon.render.FlockField
 import com.pawar.skyboundhorizon.render.ObjModel
 import com.pawar.skyboundhorizon.render.SkySystem
 import com.pawar.skyboundhorizon.render.WorldStreamer
@@ -80,10 +81,11 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
     private var bird: BirdModel? = null
     private var collectibles: CollectibleField? = null
     private var motes: MoteField? = null
+    private var flockField: FlockField? = null
     private var trailTimer = 0f
     private var dustTimer = 0f
-    private val predators = ArrayList<Predator>(2)
-    private val predatorModels = ArrayList<BirdActor>(2)
+    private val predators = ArrayList<Predator>(PREDATOR_LANES)
+    private val predatorModels = ArrayList<BirdActor>(PREDATOR_LANES)
     private var threat = 0f
     private var hitStop = 0f
 
@@ -148,6 +150,24 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
             engine.renderableManager,
             mats
         )
+        // the Sky Kingdom's ambient flock: the remaining real bird GLBs circling above the clouds
+        val flockNames = listOf("eagle", "crow", "parrot", "gull", "heron", "eagleowl", "bird")
+        val flockModels = ArrayList<ObjModel>(flockNames.size)
+        for (name in flockNames) {
+            GltfLoader.open(context.assets, "birds/$name.glb")?.let { flockModels.add(it) }
+        }
+        if (flockModels.isNotEmpty()) {
+            val feather = mats.createBirdVariant(0.90f, 0.93f, 1.0f) ?: mats.plumage
+            if (feather != null) {
+                flockField = FlockField(
+                    engine, scene,
+                    engine.transformManager,
+                    engine.renderableManager,
+                    feather, flockModels
+                )
+            }
+        }
+        Diag.log("flock birds: ${flockModels.size}/${flockNames.size}")
 
         player.reset(0f, field.height(0f, 0f) + 95f, 0f, 0f)
         cameraRig.snap(player)
@@ -277,6 +297,9 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
             )
         }
 
+        // the Sky Kingdom's flock circles above the cloud deck
+        flockField?.update(dt, player.pos[0], player.pos[1], player.pos[2])
+
         // flight motes: shed by the bird and billboarded to the camera
         motes?.let { mf ->
             val fx = cameraRig.target[0] - cameraRig.position[0]
@@ -376,19 +399,25 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         }
     }
 
+    companion object {
+        /** The storm drakes: two birds and two Bestiary monsters, each in its own lane. */
+        private val PREDATOR_GLB = arrayOf("owl", "vulture", "imp", "puglin")
+        private const val PREDATOR_LANES = 4
+    }
+
     private fun ensurePredators() {
         if (predators.isNotEmpty()) return
         val base = mats.plumage ?: return
         val variant = mats.createBirdVariant(0.44f, 0.42f, 0.55f) ?: base
-        for (i in 0 until 2) {
+        for (i in 0 until PREDATOR_LANES) {
             val glb = loadPredatorGlb(i)
             val model: BirdActor = if (glb != null) {
-                // the real bird GLB, normalised to the drake's wingspan
+                // the real model, normalised to the drake's wingspan
                 GltfBird(
                     engine, scene,
                     engine.transformManager,
                     engine.renderableManager,
-                    variant, glb, 0.80f
+                    variant, glb, if (i < 2) 0.80f else 0.95f
                 )
             } else {
                 BirdModel(
@@ -405,9 +434,9 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         }
     }
 
-    /** The real bird for a drake lane (owl, then vulture), or null when it is not in the APK. */
+    /** The real model for a drake lane (owl, vulture, imp, puglin), or null when it is not in the APK. */
     private fun loadPredatorGlb(lane: Int): ObjModel? {
-        val name = if (lane % 2 == 0) "owl" else "vulture"
+        val name = PREDATOR_GLB[lane % PREDATOR_GLB.size]
         val model = GltfLoader.open(context.assets, "birds/$name.glb")
         Diag.log("drake glb $name: ${if (model != null) "${model.positions.size / 3} verts" else "missing"}")
         return model
@@ -683,6 +712,8 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         bird = null
         collectibles?.destroy()
         collectibles = null
+        flockField?.destroy()
+        flockField = null
         motes?.destroy()
         motes = null
         streamer?.destroy()

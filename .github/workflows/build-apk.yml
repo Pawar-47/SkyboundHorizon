@@ -95,18 +95,29 @@ jobs:
           mkdir -p app/src/main/assets/birds
           copy_glb() {
             if [ -f "$1" ]; then
-              if [ "$(stat -c %s "$1")" -le 6291456 ]; then
+              if [ "$(stat -c %s "$1")" -le 10485760 ]; then
                 cp "$1" "$2"
                 ls -l "$2"
               else
-                echo "::warning::$2 is larger than 6 MB; the sculpted bird stays in use"
+                echo "::warning::$2 is larger than 10 MB; the sculpted bird stays in use"
               fi
             else
-              echo "::warning::$1 is missing; the sculpted bird stays in use"
+              echo "::warning::$1 is missing; that model stays out"
             fi
           }
           copy_glb "Assets/Owl by Poly by Google - eoAo21aoZHJ.glb" app/src/main/assets/birds/owl.glb
           copy_glb "Assets/griffon-vulture.glb" app/src/main/assets/birds/vulture.glb
+          # The rest of the bird GLBs: eagle, crow, parrot, gull, heron, eagle owl and bird.
+          copy_glb "Assets/Eagle by Robert Mirabelle - 1Z5L1v0bfu7.glb" app/src/main/assets/birds/eagle.glb
+          copy_glb "Assets/Crow by Poly by Google - 1MIvWQ5Q3R9.glb" app/src/main/assets/birds/crow.glb
+          copy_glb "Assets/Parrot by Poly by Google - 35EeLqGHH1y.glb" app/src/main/assets/birds/parrot.glb
+          copy_glb "Assets/Flying gull by Poly by Google - eMNhHDZakYp.glb" app/src/main/assets/birds/gull.glb
+          copy_glb "Assets/grey-heron.glb" app/src/main/assets/birds/heron.glb
+          copy_glb "Assets/eurasian-eagle-owl.glb" app/src/main/assets/birds/eagleowl.glb
+          copy_glb "Assets/Bird by Poly by Google - 8Ph79kHbt9s.glb" app/src/main/assets/birds/bird.glb
+          # Bestiary dungeon monsters for the heavier storm drake lanes (10 MB guard each).
+          copy_glb "Assets/Bestiary - Dungeon Monsters Kit[Standard]/Exports/GLB (Godot-Unreal)/Imp.glb" app/src/main/assets/birds/imp.glb
+          copy_glb "Assets/Bestiary - Dungeon Monsters Kit[Standard]/Exports/GLB (Godot-Unreal)/Puglin.glb" app/src/main/assets/birds/puglin.glb
           # The rest of the UI pack: cancel, cursor and swipe ticks.
           mkdir -p app/src/main/assets/audio
           UI="Assets/JDSherbert - Ultimate UI SFX Pack (FREE)/Stereo/ogg"
@@ -131,7 +142,9 @@ jobs:
               echo "::warning::$1 is missing from the kit; that piece stays out"
             fi
           }
-          for piece in Prop_Crate Prop_Wagon Prop_Brick1 Prop_WoodenFence_Single Prop_Vine1 Prop_Chimney2; do
+          for piece in Prop_Crate Prop_Wagon Prop_Brick1 Prop_WoodenFence_Single Prop_Vine1 \
+              Prop_Chimney2 Wall_Plaster_Straight Wall_Plaster_Window_Thin_Round \
+              Wall_Plaster_Door_Round Door_1_Round Roof_RoundTiles_4x4 Floor_WoodDark; do
             copy_village "$piece"
           done
           ls -lh app/src/main/assets/hd app/src/main/assets/ambient app/src/main/assets/birds app/src/main/assets/audio app/src/main/assets/village

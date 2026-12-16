@@ -66,10 +66,21 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
   missing normals filled from the triangles) as flat-shaded geometry, so the storm drakes now draw
   the real owl and vulture GLBs from the Poly by Google sets, with the sculpted two-segment bird
   kept as the fallback when a file is missing.
-- **Medieval Village camps**: six small pieces of the Medieval Village MegaKit (`.gltf` + `.bin`,
-  copied by CI into `app/src/main/assets/village/`) are merged into one mesh per near chunk as a
-  clearing camp — crates, a wagon, stone piles, a fence run, a vine and a chimney — sized from
-  each piece's own height and drawn in their stone, timber and clay colours.
+- **The Sky Kingdom community**: the rest of the bird GLBs (eagle, crow, parrot, gull,
+  heron, eagle owl and bird) fly as a seven-bird ambient flock circling above the cloud deck
+  around the player — one real model per member, awake only above 190 m so a canyon glide stays
+  quiet. Pure orbit simulation in `game/Flock.kt` with JVM tests; the renderer poses one
+  `GltfBird` per member.
+- **Storm drakes take real forms**: the four lanes now draw two Poly by Google birds (owl,
+  vulture) and the two Bestiary dungeon monsters (Imp, Puglin) from the GLB files in
+  `assets/birds/`, each with the sculpted bird as the fallback. The Bestiary lanes rouse
+  later (41 s and 57 s into a flight) and fly a little larger.
+- **Medieval Village camps**: small pieces of the Medieval Village MegaKit (`.gltf` + `.bin`,
+  copied by CI into `app/src/main/assets/village/`) are merged into near chunks as a clearing
+  camp — crates, a wagon, stone piles, a fence run, a vine and a chimney — sized from each
+  piece's own height and drawn in stone, timber and clay colours. One camp in twelve also gets a
+  small cottage of plaster walls (one with a window, one with a door), a wood floor, a roof and
+  a real door leaf.
 
 **Flight and creatures**
 - 360° heading/pitch flight with banked turns, spring-damped speed, dive acceleration,
@@ -77,7 +88,8 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
   spring chase camera with bank coupling, speed FOV kick and impact shake.
 - **Storm drake predators** with telegraphed strikes: they orbit, rear up for 1.5 s while the HUD
   flashes a warning and the screen edges pulse red, then commit to a dash that leads your flight
-  path. Roll during the telegraph to slip it; take 26 % damage otherwise.
+  path. Roll during the telegraph to slip it; take 26 % damage otherwise. Four lanes (owl,
+  vulture, imp and puglin) spawn at 9 s, 25 s, 41 s and 57 s into a flight.
 - **Touch, keyboard and gamepad**: drag the left side of the screen to steer and hold the
   right-hand buttons to boost, dive or roll. On a keyboard or controller, use WASD or the stick
   to steer, Shift / R1 to boost, Ctrl / L1 to dive, Space / A to roll and Esc or P to pause.
@@ -122,18 +134,20 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
 
 ## Not in this build yet
 
-Honest list, in the order it is coming:
-1. **The rest of the `Assets/` packs.** Now in the APK: the KayKit forest kit (trees, bushes,
-   rocks, grass + atlas), the real ground, grass, rock and bark PBR sets, the EveningSky HDRI,
-   the whole JDSherbert UI sound pack plus the forest ambience, two real bird GLBs for the
-   drakes (owl, vulture) and six Medieval Village pieces. Still unused: the other seven bird
-   GLBs (Eagle, Crow, Parrot, Gull, Heron, …), the Bestiary monsters (imp, puglin), the larger
-   village walls, roofs, doors and stairs, and the remaining 2K sets (rock trim, tiles).
+Honest list:
+1. **Everything in `Assets/` is now used in the APK**: the KayKit forest kit (trees, bushes,
+   rocks, grass + atlas), the four real 2K PBR sets (ground, grass, rock, bark), the EveningSky
+   HDRI, the whole JDSherbert UI sound pack, the forest ambience, all nine bird GLBs (two drakes
+   plus the seven-bird Sky Kingdom flock), both Bestiary monsters (imp, puglin — the last two
+   drake lanes) and twelve Medieval Village pieces (camp props plus walls, a door, a roof and a
+   floor for the cottages). The village and Bestiary geometry comes from `.gltf` + `.bin` pairs
+   without their texture sets: they are drawn in per-piece stone, timber and clay colours.
 2. Abilities beyond boost/dive/roll as flight abilities (the Workshop upgrades are in).
 3. **Verification**: the commits after `c2d57ad` (HD grass/rock sets, sky moods and popup
-   sounds, sky spires, real bird GLBs, the rest of the UI pack, flight motes, village camps)
-   have not been compiled or run yet. CI compiles, unit tests and launches the APK on the
-   emulator once they are pushed.
+   sounds, sky spires, real bird GLBs, the rest of the UI pack, flight motes, village camps,
+   the Sky Kingdom flock, the Bestiary drake lanes and the village cottages) have not been
+   compiled or run yet. CI compiles, unit tests and launches the APK on the emulator once
+   they are pushed.
 
 ## Credits
 
@@ -143,13 +157,13 @@ Honest list, in the order it is coming:
 - EveningSky HDRI (Poly Haven, CC0) — decoded into the sky cubemap.
 - JDSherbert Ultimate UI SFX Pack — menu, cursor, swipe, cancel, pickup and strike sounds.
 - Clement Panchout, Forest Of A Thousand Masks — forest ambience (converted to OGG by CI).
-- Poly by Google birds (Owl, Griffon Vulture) — real glTF models for the drakes, copied into
-  `assets/birds/` by CI.
-- Medieval Village MegaKit (Kay Lousberg) — CC0 wooden crates, wagon, stone piles, fencing,
-  vines and a chimney, copied into `assets/village/` by CI.
-- Additional art (the other bird GLBs, Bestiary monsters, the rest of the village kit, Poly by
-  Google models and the remaining 2K sets) remains in `Assets/` on the device, outside the
-  APK, until it is converted and licensed in.
+- Poly by Google birds (Owl, Griffon Vulture, Eagle, Crow, Parrot, Flying gull, Heron,
+  Eurasian eagle owl, Bird) — real glTF models for the drakes and the Sky Kingdom flock,
+  copied into `assets/birds/` by CI.
+- Bestiary Dungeon Monsters Kit (Imp, Puglin) — real glTF models for the two heavier drake
+  lanes, copied into `assets/birds/` by CI.
+- Medieval Village MegaKit (Kay Lousberg) — CC0 crates, wagon, stone piles, fencing, vines,
+  chimney, plaster walls, door, roof and floor, copied into `assets/village/` by CI.
 
 ## Build locally (optional)
 

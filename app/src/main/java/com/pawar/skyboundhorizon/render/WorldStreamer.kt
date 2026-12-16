@@ -44,6 +44,12 @@ class WorldStreamer(
     private var villageFence: ObjModel? = null
     private var villageVine: ObjModel? = null
     private var villageChimney: ObjModel? = null
+    private var villageWall: ObjModel? = null
+    private var villageWindowWall: ObjModel? = null
+    private var villageDoorWall: ObjModel? = null
+    private var villageDoor: ObjModel? = null
+    private var villageRoof: ObjModel? = null
+    private var villageFloor: ObjModel? = null
     private var playerX = 0f
     private var playerZ = 0f
 
@@ -66,6 +72,12 @@ class WorldStreamer(
             villageFence, villageVine, villageChimney
         ).count { it != null }
         com.pawar.skyboundhorizon.Diag.log("village pieces: $village/6")
+        villageWall = loadVillage("Wall_Plaster_Straight")
+        villageWindowWall = loadVillage("Wall_Plaster_Window_Thin_Round")
+        villageDoorWall = loadVillage("Wall_Plaster_Door_Round")
+        villageDoor = loadVillage("Door_1_Round")
+        villageRoof = loadVillage("Roof_RoundTiles_4x4")
+        villageFloor = loadVillage("Floor_WoodDark")
     }
 
     private fun loadProp(name: String): ObjModel? = try {
@@ -524,6 +536,33 @@ class WorldStreamer(
         }
         villageVine?.let {
             piece(mesh, it, cx - 3.2f, ground + 0.75f, cz - 1.4f, 0.55f, 2.4f, 0.36f, 0.56f, 0.32f)
+        }
+        // a rare cottage of real walls, a roof and a floor, one per dozen camps
+        val wall = villageWall
+        val roof = villageRoof
+        val floor = villageFloor
+        if (pick < 0.05f && wall != null && roof != null && floor != null) {
+            val wh = (wall.maxY - wall.minY).coerceAtLeast(0.1f)
+            val half = (wall.radius * (3.0f / wh)).coerceAtLeast(0.8f).coerceAtMost(4.5f)
+            val bx = cx + 9.5f
+            val bz = cz - 5.5f
+            field.sample(bx, bz, sample)
+            if (sample[0] > SEA_LEVEL + 1.5f) {
+                val by = sample[0]
+                piece(mesh, floor, bx, by + 0.05f, bz, 0.18f, 0f, 0.58f, 0.48f, 0.36f)
+                // the walls stand 3 m high; three plaster walls and one window wall
+                piece(mesh, wall, bx - half, by + 0.15f, bz, 3.0f, 1.5707964f, 0.86f, 0.84f, 0.78f)
+                piece(mesh, wall, bx + half, by + 0.15f, bz, 3.0f, -1.5707964f, 0.86f, 0.84f, 0.78f)
+                val side = villageWindowWall ?: wall
+                piece(mesh, side, bx, by + 0.15f, bz - half, 3.0f, 0f, 0.86f, 0.84f, 0.78f)
+                val front = villageDoorWall ?: wall
+                piece(mesh, front, bx, by + 0.15f, bz + half, 3.0f, 3.1415927f, 0.86f, 0.84f, 0.78f)
+                villageDoor?.let {
+                    piece(mesh, it, bx, by + 0.15f, bz + half - 0.05f, 2.2f, 3.1415927f, 0.42f, 0.30f, 0.22f)
+                }
+                // the roof rests on the wall tops, scaled to the footprint
+                piece(mesh, roof, bx, by + 3.15f, bz, 1.9f, 0f, 0.66f, 0.32f, 0.26f)
+            }
         }
         return if (mesh.isEmpty) null else mesh
     }
