@@ -28,6 +28,7 @@ import com.pawar.skyboundhorizon.render.CollectibleField
 import com.pawar.skyboundhorizon.render.GltfBird
 import com.pawar.skyboundhorizon.render.GltfLoader
 import com.pawar.skyboundhorizon.render.MaterialLibrary
+import com.pawar.skyboundhorizon.render.MoteField
 import com.pawar.skyboundhorizon.render.ObjModel
 import com.pawar.skyboundhorizon.render.SkySystem
 import com.pawar.skyboundhorizon.render.WorldStreamer
@@ -37,6 +38,7 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * Owns the Filament scene and the simulation. Everything here runs on the render thread;
@@ -77,6 +79,9 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
     private var streamer: WorldStreamer? = null
     private var bird: BirdModel? = null
     private var collectibles: CollectibleField? = null
+    private var motes: MoteField? = null
+    private var trailTimer = 0f
+    private var dustTimer = 0f
     private val predators = ArrayList<Predator>(2)
     private val predatorModels = ArrayList<BirdActor>(2)
     private var threat = 0f
@@ -136,6 +141,12 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
             engine.transformManager,
             engine.renderableManager,
             field, mats, context.assets
+        )
+        motes = MoteField(
+            engine, scene,
+            engine.transformManager,
+            engine.renderableManager,
+            mats
         )
 
         player.reset(0f, field.height(0f, 0f) + 95f, 0f, 0f)
@@ -266,6 +277,34 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
             )
         }
 
+        // flight motes: shed by the bird and billboarded to the camera
+        motes?.let { mf ->
+            val fx = cameraRig.target[0] - cameraRig.position[0]
+            val fy = cameraRig.target[1] - cameraRig.position[1]
+            val fz = cameraRig.target[2] - cameraRig.position[2]
+            val fl = sqrt(fx * fx + fy * fy + fz * fz).coerceAtLeast(1e-4f)
+            val nfx = fx / fl
+            val nfy = fy / fl
+            val nfz = fz / fl
+            val cx = cameraRig.up[0]
+            val cy = cameraRig.up[1]
+            val cz = cameraRig.up[2]
+            // right = forward x up, then the true up = right x forward
+            var rx = nfy * cz - nfz * cy
+            var ry = nfz * cx - nfx * cz
+            var rz = nfx * cy - nfy * cx
+            val rl = sqrt(rx * rx + ry * ry + rz * rz)
+            if (rl > 1e-5f) {
+                rx /= rl; ry /= rl; rz /= rl
+            } else {
+                rx = 1f; ry = 0f; rz = 0f
+            }
+            val ux = ry * nfz - rz * nfy
+            val uy = rz * nfx - rx * nfz
+            val uz = rx * nfy - ry * nfx
+            mf.update(dt, rx, ry, rz, ux, uy, uz, nfx, nfy, nfz)
+        }
+
         // fps
         fpsAccum += dt
         fpsFrames++
@@ -328,6 +367,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
                 }
             }
             updatePredators(simDt)
+            emitFlightMotes(simDt)
             if (player.crashed) finishFlight()
             if (player.lastDamage > 0f) cameraRig.addShake(0.25f)
         } else {
@@ -414,6 +454,43 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         threat = maxThreat
     }
 
+    /** Sheds gold trail motes off the tail and pale wing dust off the primaries. */
+    private fun emitFlightMotes(dt: Float) {
+        val field = motes ?: return
+        // boosting pours the trail, so a dive reads faster than a glide
+        val rate = if (player.boosting || player.diving) 1.75f else 1f
+        trailTimer += dt
+        if (trailTimer >= 0.045f / rate) {
+            trailTimer = 0f
+            val wobble = sin(elapsed * 9f) * 0.16f
+            val x = player.pos[0] - player.forward[0] * 0.62f + player.right[0] * wobble
+            val y = player.pos[1] - player.forward[1] * 0.62f + 0.03f + wobble * 0.35f
+            val z = player.pos[2] - player.forward[2] * 0.62f + player.right[2] * wobble
+            val back = if (player.diving) 1.4f else 2.1f
+            field.emitTrail(
+                x, y, z,
+                -player.forward[0] * back,
+                -player.forward[1] * back + 0.35f,
+                -player.forward[2] * back
+            )
+        }
+        dustTimer += dt
+        if (dustTimer >= 0.075f / rate) {
+            dustTimer = 0f
+            val side = if ((elapsed * 12f).toInt() and 1 == 0) -1f else 1f
+            val span = 0.48f
+            val x = player.pos[0] + player.right[0] * side * span + player.up[0] * 0.12f
+            val y = player.pos[1] + player.right[1] * side * span + player.up[1] * 0.12f
+            val z = player.pos[2] + player.right[2] * side * span + player.up[2] * 0.12f
+            field.emitDust(
+                x, y, z,
+                player.right[0] * side * 0.75f - player.forward[0] * 1.1f,
+                0.30f,
+                player.right[2] * side * 0.75f - player.forward[2] * 1.1f
+            )
+        }
+    }
+
     private fun autopilot(ground: Float): InputState {
         var pitch = sin(simTime * 0.37f) * 0.14f
         if (player.pos[1] - ground < 55f) pitch = 0.7f
@@ -474,6 +551,8 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         elapsed = 0f
         collectibles?.reset()
         streamTimer = 1f
+        trailTimer = 0f
+        dustTimer = 0f
         ensurePredators()
         for (p in predators) p.despawn()
         for (m in predatorModels) m.visible = false
@@ -604,6 +683,8 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         bird = null
         collectibles?.destroy()
         collectibles = null
+        motes?.destroy()
+        motes = null
         streamer?.destroy()
         streamer = null
         mats.destroy()

@@ -62,6 +62,8 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
     private var crystalMaterial: Material? = null
     private var waterMaterial: Material? = null
     private var birdMaterial: Material? = null
+    private var moteMaterial: Material? = null
+    private val moteInstances = ArrayList<MaterialInstance>(48)
     private var plumageTextures: Array<Texture>? = null
 
     val biomeTerrain = arrayOfNulls<MaterialInstance>(Biome.COUNT)
@@ -98,6 +100,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         crystalMaterial = loadMaterial("crystal")
         waterMaterial = loadMaterial("water")
         birdMaterial = loadMaterial("bird")
+        moteMaterial = loadMaterial("mote")
         loadForestKit()
 
         crystalMaterial?.let {
@@ -558,6 +561,19 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         }
     }
 
+    /** True once the additive mote shader is in the APK (the flight trail is optional). */
+    val motesReady: Boolean get() = moteMaterial != null
+
+    /** A fresh flight-mote instance: additive glow, colour and alpha set by the caller. */
+    fun createMote(): MaterialInstance? {
+        val base = moteMaterial ?: return null
+        val mi = base.createInstance()
+        mi.setParameter("color", 1f, 1f, 1f)
+        mi.setParameter("alpha", 0f)
+        moteInstances.add(mi)
+        return mi
+    }
+
     /** A second bird instance (predators) sharing the baked plumage set, with its own tint. */
     fun createBirdVariant(tintR: Float, tintG: Float, tintB: Float): MaterialInstance? {
         val base = birdMaterial ?: return null
@@ -590,6 +606,8 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         worker = null
         for (mi in instances) engine.destroyMaterialInstance(mi)
         instances.clear()
+        for (mi in moteInstances) engine.destroyMaterialInstance(mi)
+        moteInstances.clear()
         for (t in textures) engine.destroyTexture(t)
         textures.clear()
         terrainMaterial?.let { engine.destroyMaterial(it) }
@@ -597,11 +615,13 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         crystalMaterial?.let { engine.destroyMaterial(it) }
         waterMaterial?.let { engine.destroyMaterial(it) }
         birdMaterial?.let { engine.destroyMaterial(it) }
+        moteMaterial?.let { engine.destroyMaterial(it) }
         terrainMaterial = null
         foliageMaterial = null
         crystalMaterial = null
         waterMaterial = null
         birdMaterial = null
+        moteMaterial = null
         plumageTextures = null
     }
 }

@@ -1,0 +1,26 @@
+// Skybound Horizon - flight motes (trail motes and wing dust).
+// Additive unlit glow with a soft radial falloff, so a trail is a few cheap quads and
+// the HDR colour still reaches the bloom pass.
+material {
+    name : mote,
+    shadingModel : unlit,
+    blending : additive,
+    culling : none,
+    requires : [ uv0 ],
+    parameters : [
+        { type : float3, name : color },
+        { type : float,  name : alpha }
+    ]
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+
+        vec2 uv = getUV0();
+        float d = clamp(length(uv - vec2(0.5)) * 2.0, 0.0, 1.0);
+        float falloff = (1.0 - d) * (1.0 - d);
+
+        material.baseColor = vec4(materialParams.color * materialParams.alpha * falloff, 1.0);
+    }
+}
