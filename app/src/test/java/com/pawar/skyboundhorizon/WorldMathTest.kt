@@ -182,7 +182,15 @@ class WorldMathTest {
             }
         }
         assertTrue("radiance must fit a half float, peaked at $peak", peak <= maxHalf)
-        assertTrue("the sun disc must still be bright, peaked at $peak", peak > 40000f)
+        // A 96x96 grid cannot land on a half-degree sun disc, so aim at it directly. The sky
+        // must still be daylight-bright rather than crushed to black by the clamp.
+        val sun = SkyModel.defaultSunDirection
+        val rgb = SkyModel.radiance(sun[0], sun[1], sun[2])
+        val disc = SkyModel.clamp(maxOf(rgb[0], maxOf(rgb[1], rgb[2])) * SkyModel.LUMINANCE)
+        assertTrue("the sun disc must still be bright, was $disc", disc > 40000f)
+        assertTrue("the sun disc must still fit a half float, was $disc", disc <= maxHalf)
+        // and the ordinary sky between the clouds must be visible, not black
+        assertTrue("the sky must not be crushed to black, peaked at $peak", peak > 500f)
     }
 
     @Test

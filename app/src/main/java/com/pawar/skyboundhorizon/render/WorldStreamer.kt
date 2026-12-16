@@ -61,9 +61,9 @@ class WorldStreamer(
         const val CHUNK = 192.0f
         const val RADIUS = 4
         const val SEA_LEVEL = 0.0f
-        private const val RES_LOD0 = 32
-        private const val RES_LOD1 = 16
-        private const val RES_LOD2 = 8
+        private const val RES_LOD0 = 48
+        private const val RES_LOD1 = 24
+        private const val RES_LOD2 = 10
     }
 
     /**
