@@ -62,6 +62,31 @@ class SkySystem(
     private var reflectionTexture: Texture? = null
     private var sunEntity = 0
     private var keepAlive: ByteBuffer? = null
+    private var moodBiome = -1
+
+    /**
+     * Sky mood per biome: the directional sun is tinted and its intensity nudged as the
+     * dominant region changes, so the Forest is warm, the Highlands cold, the Volcanic
+     * Reach smoky red and the Sky Kingdom pale blue. Called every frame; only the change
+     * of biome touches Filament.
+     */
+    fun setBiomeMood(biome: Int) {
+        if (biome == moodBiome || sunEntity == 0) return
+        moodBiome = biome
+        val tint = when (biome) {
+            0 -> floatArrayOf(1.00f, 0.98f, 0.90f)    // FOREST: warm leaf light
+            1 -> floatArrayOf(0.86f, 0.95f, 1.08f)    // HIGHLANDS: cold white
+            2 -> floatArrayOf(1.10f, 0.94f, 0.82f)    // CANYON: ochre sun
+            3 -> floatArrayOf(1.00f, 1.00f, 0.98f)    // ISLANDS: neutral
+            4 -> floatArrayOf(1.12f, 0.96f, 0.80f)    // AUTUMN: amber
+            5 -> floatArrayOf(1.16f, 0.80f, 0.68f)    // VOLCANIC: smoke red
+            else -> floatArrayOf(0.92f, 0.96f, 1.12f) // SKY: pale blue
+        }
+        val lm = engine.lightManager
+        lm.setColor(sunEntity, sunColor[0] * tint[0], sunColor[1] * tint[1], sunColor[2] * tint[2])
+        lm.setIntensity(sunEntity, sunIntensity * (0.92f + 0.04f * (biome % 3)))
+        Diag.log("sky: mood $biome")
+    }
 
     fun build(elevationDeg: Float = 26f, azimuthDeg: Float = 128f) {
         val el = Math.toRadians(elevationDeg.toDouble()).toFloat()

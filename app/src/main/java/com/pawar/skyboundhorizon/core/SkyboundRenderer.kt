@@ -236,6 +236,9 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
 
         // atmosphere follows the camera
         if (::mats.isInitialized) {
+            if (::sky.isInitialized) {
+                sky.setBiomeMood(field.dominant(player.pos[0], player.pos[2]))
+            }
             val horizon = if (::sky.isInitialized) sky.horizonColor else floatArrayOf(0.60f, 0.72f, 0.88f)
             mats.updateEnvironment(
                 cameraRig.position[0], cameraRig.position[1], cameraRig.position[2],

@@ -22,6 +22,8 @@ object Sfx {
     private var backId = 0
     private var openId = 0
     private var errorId = 0
+    private var popupOpenId = 0
+    private var popupCloseId = 0
     private var loaded = 0
 
     private var ambient: MediaPlayer? = null
@@ -58,6 +60,8 @@ object Sfx {
         backId = load(app, "audio/ui_back.ogg")
         openId = load(app, "audio/ui_open.ogg")
         errorId = load(app, "audio/ui_error.ogg")
+        popupOpenId = load(app, "audio/ui_popup_open.ogg")
+        popupCloseId = load(app, "audio/ui_popup_close.ogg")
     }
 
     private fun load(context: Context, path: String): Int {
@@ -74,6 +78,8 @@ object Sfx {
     fun select() = play(selectId, 1.0f)
     fun back() = play(backId, 1.0f)
     fun open() = play(openId, 1.0f)
+    fun popupOpen() = play(popupOpenId, 1.0f)
+    fun popupClose() = play(popupCloseId, 1.0f)
 
     /** Shard pickup: the select chime lifted a few semitones so the streak reads as rising. */
     fun pickup() = play(select2Id, 1.30f)
@@ -163,6 +169,8 @@ object Sfx {
         backId = 0
         openId = 0
         errorId = 0
+        popupOpenId = 0
+        popupCloseId = 0
     }
 
     fun ready(): Boolean = loaded > 0

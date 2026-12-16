@@ -81,7 +81,10 @@ class MainActivity : Activity() {
             touchInput = state
             pushInput()
         }
-        hud.pauseListener = { gameView.send(UiCommand.PAUSE) }
+        hud.pauseListener = {
+            Sfx.popupOpen()
+            gameView.send(UiCommand.PAUSE)
+        }
         hud.visibility = View.GONE
         root.addView(hud, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
 
@@ -137,7 +140,7 @@ class MainActivity : Activity() {
             gameView.send(UiCommand.RESUME)
         }
         menu.onEndFlight = {
-            Sfx.select()
+            Sfx.popupClose()
             gameView.send(UiCommand.END_FLIGHT)
         }
         menu.onHome = {

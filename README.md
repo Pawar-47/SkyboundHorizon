@@ -90,9 +90,14 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
   with **Workshop** (four shard upgrades, five levels each: Wing Strength, Tailwind, Ember Skin,
   Keen Eye), **Customise** (six plumage variants, one more unlocked every second level),
   **Encyclopedia** (the seven skies and their hazards) and the **Sky map**.
+- **Sky mood per biome**: the directional sun is tinted and its intensity nudged as the
+  dominant region changes — warm leaf light in the Emerald Forest, cold white over the Frozen
+  Highlands, ochre in the Canyon, amber in Amber Valley, smoky red over Volcanic Reach and
+  pale blue in the Sky Kingdom.
 - **Audio**: menu sounds from the JDSherbert UI pack, a rising chime on a shard pickup, a pitched
-  down hit and a ducked ambience on a drake strike, and the looping forest ambience
-  (`ambient/forest.ogg`, converted by CI) that pauses with the app.
+  down hit and a ducked ambience on a drake strike, popup sounds for pause and ending a flight,
+  and the looping forest ambience (`ambient/forest.ogg`, converted by CI) that pauses with the
+  app.
 - Persistent save: best score, shards and the shard wallet, XP/level, flights, distance,
   upgrades, plumage, settings.
 - If the renderer ever fails to start, a small monospace panel appears in the top-left with the
@@ -107,9 +112,9 @@ Honest list, in the order it is coming:
    Still unused: the 9 bird GLBs (Eagle/Owl/Crow/Heron/Vulture/…, which need a glTF loader),
    the Bestiary monsters, the Medieval Village kit, and the rest of the UI sound pack.
 2. Abilities beyond boost/dive/roll as flight abilities (the Workshop upgrades are in).
-3. Sky mood per biome, floating sky-islands in the Sky Kingdom, particle systems, extra polish.
-4. **Verification**: the batch is pushed and the CI run compiles the Kotlin, runs the unit
-   tests and launches the APK on the emulator; its screenshots and logcat land in `ci/`.
+3. Floating sky-island spires in the Sky Kingdom and particle systems (trail motes, wing dust).
+4. **Verification**: the pushed batch is compiled, unit tested and launched on the emulator
+   by CI; the sky mood, popup sounds and real grass/rock sets have not been run yet.
 
 ## Credits
 
