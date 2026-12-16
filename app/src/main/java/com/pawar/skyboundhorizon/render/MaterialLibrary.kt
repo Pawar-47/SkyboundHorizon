@@ -32,8 +32,10 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         private const val KIND_PLUMAGE = 8
         private const val KIND_WATER = 9
         private const val KIND_HD_GROUND = 10
-        // plumage + ground + bark + water + 7 biomes
-        private val TOTAL_JOBS = Biome.COUNT + 4
+        private const val KIND_HD_GRASS = 11
+        private const val KIND_HD_ROCK = 12
+        // plumage + 3 real sets + bark + water + 7 biomes
+        private val TOTAL_JOBS = Biome.COUNT + 6
 
         // Bake sizes: tiled world materials repeat many times, so 256 is plenty and keeps
         // first-launch time down (512 terrain took far too long on a mid-range device).
@@ -48,6 +50,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
 
     private val results = ConcurrentLinkedQueue<BakeResult>()
     private val held = ArrayList<BakeResult>()
+    private val hdResults = arrayOfNulls<BakeResult>(BiomeSets.COUNT)
     private var hdGroundSettled = false
     private val completed = AtomicInteger(0)
     private var worker: Thread? = null
@@ -127,7 +130,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         // The world's sets are independent, so they bake across the phone's cores instead of
         // one after another; the bird's plumage goes first on its own thread so the title
         // screen appears while the slower world sets are still baking.
-        val jobs = Biome.COUNT + 3
+        val jobs = Biome.COUNT + 5
         val next = AtomicInteger(0)
         val parallelism = (Runtime.getRuntime().availableProcessors() - 1).coerceIn(1, 4)
         val threads = ArrayList<Thread>(parallelism)
@@ -143,32 +146,34 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                         val job = next.getAndIncrement()
                         if (job >= jobs) break
                         when {
-                            job == 0 -> {
-                                // The real 2K ground set shipped by CI (1024 px in the APK) is
-                                // decoded first, so every biome uses it when it is present.
-                                val hd = loadHdSet("ground")
-                                results.add(BakeResult(KIND_HD_GROUND, hd, null))
+                            job < BiomeSets.COUNT -> {
+                                // The real 2K sets shipped by CI (1024 px ground, 512 px grass
+                                // and rock) are decoded first, so every biome wears its set.
+                                val name = BiomeSets.name(job)
+                                val hd = loadHdSet(name)
+                                val kind = KIND_HD_GROUND + job
+                                results.add(BakeResult(kind, hd, null))
                                 completed.incrementAndGet()
                                 Diag.log(
-                                    "bake ground ${if (hd != null) "hd ${hd.size}px" else "baked"} " +
+                                    "bake $name ${if (hd != null) "hd ${hd.size}px" else "baked"} " +
                                         "${elapsed(startedAt)}ms"
                                 )
                             }
-                            job == 1 -> {
+                            job == 3 -> {
                                 val hd = loadHdSet("bark")
                                 val maps = hd ?: TextureBaker.bark(BARK_SIZE)
                                 results.add(BakeResult(KIND_BARK, maps, null))
                                 completed.incrementAndGet()
                                 Diag.log("bake bark ${if (hd != null) "hd ${hd.size}px" else "baked"} ${elapsed(startedAt)}ms")
                             }
-                            job < Biome.COUNT + 2 -> {
-                                val biomeIndex = job - 2
+                            job < Biome.COUNT + 4 -> {
+                                val biomeIndex = job - 4
                                 val biome = Biome.all[biomeIndex]
                                 val terrain = TextureBaker.terrain(biome, TERRAIN_SIZE)
                                 val canopy = TextureBaker.canopy(biome, CANOPY_SIZE)
                                 results.add(BakeResult(KIND_BIOME + biomeIndex, terrain, canopy))
                                 completed.incrementAndGet()
-                                Diag.log("bake ${biomeIndex + 2}/$TOTAL_JOBS ${biome.name.lowercase()} ${elapsed(startedAt)}ms")
+                                Diag.log("bake ${biomeIndex + 4}/$TOTAL_JOBS ${biome.name.lowercase()} ${elapsed(startedAt)}ms")
                             }
                             else -> {
                                 results.add(BakeResult(KIND_WATER, TextureBaker.waterNormal(WATER_SIZE), null))
@@ -201,9 +206,25 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
             return true
         }
         val result = results.poll() ?: return false
-        // The world sets wait for the ground set (or its failure), so every biome either
-        // uses the real 2K ground texture or the baked fallback, never a mix of the two.
-        if (!hdGroundSettled && result.kind != KIND_HD_GROUND && result.kind != KIND_PLUMAGE) {
+        val hdIndex = when (result.kind) {
+            KIND_HD_GROUND -> BiomeSets.GROUND
+            KIND_HD_GRASS -> BiomeSets.GRASS
+            KIND_HD_ROCK -> BiomeSets.ROCK
+            else -> -1
+        }
+        if (hdIndex >= 0) {
+            // Hold the three real sets until all arrived, then dress the biomes in a fixed
+            // order (ground, grass, rock) so no biome is built twice.
+            hdResults[hdIndex] = result
+            if (hdResults[0] != null && hdResults[1] != null && hdResults[2] != null) {
+                for (i in 0 until BiomeSets.COUNT) hdResults[i]?.let { applyResult(it) }
+                hdGroundSettled = true
+            }
+            return true
+        }
+        // The world sets wait for the real sets (or their failure), so every biome either
+        // wears the real PBR set or the baked fallback, never a mix of the two.
+        if (!hdGroundSettled && result.kind != KIND_PLUMAGE) {
             held.add(result)
             return true
         }
@@ -213,14 +234,16 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
 
     private fun applyResult(result: BakeResult) {
         when {
-            result.kind == KIND_HD_GROUND -> {
-                hdGroundSettled = true
+            result.kind == KIND_HD_GROUND || result.kind == KIND_HD_GRASS || result.kind == KIND_HD_ROCK -> {
                 val maps = result.terrain ?: return
                 val base = terrainMaterial ?: return
+                val which = result.kind - KIND_HD_GROUND
                 val albedo = upload(maps, 0)
                 val normal = upload(maps, 1)
                 val rough = upload(maps, 2)
+                var applied = 0
                 for (i in 0 until Biome.COUNT) {
+                    if (BiomeSets.of(Biome.all[i]) != which) continue
                     val tint = paletteTint(Biome.all[i])
                     val mi = base.createInstance()
                     mi.setParameter("albedo", albedo, sampler)
@@ -237,8 +260,9 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                     mi.setParameter("fogDensity", 0.0016f)
                     biomeTerrain[i] = mi
                     instances.add(mi)
+                    applied++
                 }
-                Diag.log("hd ground ${maps.size}px on ${Biome.COUNT} skies")
+                Diag.log("hd ${BiomeSets.name(which)} ${maps.size}px on $applied skies")
             }
 
             result.kind < Biome.COUNT -> {
@@ -559,6 +583,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         cancelled = true
         held.clear()
         results.clear()
+        for (i in 0 until hdResults.size) hdResults[i] = null
         for (t in workers) t.interrupt()
         workers = emptyList()
         worker?.interrupt()

@@ -34,12 +34,15 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
   GPU mip generation. The sets bake **in parallel across the phone's cores**, and the bird's
   plumage set is baked first, so the title screen appears immediately and the world's sets
   stream in behind it.
-- **Real 2K PBR sets in the APK**: CI converts `Assets/Ground048_2K-PNG` (1024² ground) and
-  `Assets/Bark001_2K-PNG` (512² bark) into `app/src/main/assets/hd/`, decodes them on a bake
-  worker (so PNG decoding never blocks the render thread), and builds seven per-biome terrain
-  instances from the one real ground set with palette-derived tints; the procedural bake stays
-  as the fallback when those files are missing. The EveningSky HDRI (EXR → `hd/sky.hdr`) is
-  decoded and sampled on the phone, with the procedural sky as fallback.
+- **Real 2K PBR sets in the APK**: CI converts `Assets/Ground048_2K-PNG` (1024² ground),
+  `Assets/Grass005_2K-PNG` (512² grass), `Assets/Rocks007_2K-PNG` (512² rock) and
+  `Assets/Bark001_2K-PNG` (512² bark) into `app/src/main/assets/hd/`, decodes them on bake
+  workers (so PNG decoding never blocks the render thread), and dresses each biome with its
+  set and a palette-derived tint — grass for Forest, Isles and Amber Valley, rock for
+  Highlands, Canyon and Volcanic Reach, ground for the Sky Kingdom. The three real sets are
+  held until all have arrived, so no biome is built twice; the procedural bake stays as the
+  fallback when a set is missing. The EveningSky HDRI (EXR → `hd/sky.hdr`) is decoded and
+  sampled on the phone, with the procedural sky as fallback.
 - View pipeline: a directional **shadow map** (2048², PCF), **SSAO**, **bloom**, ACES tone
   mapping, temporal dithering, FXAA. The view gets its viewport from the surface size: Filament
   draws nothing at all while that viewport is empty.
@@ -99,11 +102,10 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
 
 Honest list, in the order it is coming:
 1. **More of the `Assets/` packs.** The KayKit forest kit is in the APK (trees, bushes, rocks,
-   grass + atlas), the real ground and bark PBR sets are wired in, the EveningSky HDRI feeds the
-   sky, and the JDSherbert UI sounds plus the forest ambience are played. Still unused:
-   `Assets/Grass005_2K-PNG` and `Assets/Rocks007_2K-PNG` (ready to convert like ground and bark),
-   the 9 bird GLBs (Eagle/Owl/Crow/Heron/Vulture/…, which need a glTF loader), the Bestiary
-   monsters, the Medieval Village kit, and the rest of the UI sound pack.
+   grass + atlas), the real ground, grass, rock and bark PBR sets are wired in, the EveningSky
+   HDRI feeds the sky, and the JDSherbert UI sounds plus the forest ambience are played.
+   Still unused: the 9 bird GLBs (Eagle/Owl/Crow/Heron/Vulture/…, which need a glTF loader),
+   the Bestiary monsters, the Medieval Village kit, and the rest of the UI sound pack.
 2. Abilities beyond boost/dive/roll as flight abilities (the Workshop upgrades are in).
 3. Sky mood per biome, floating sky-islands in the Sky Kingdom, particle systems, extra polish.
 4. **Verification**: the batch is pushed and the CI run compiles the Kotlin, runs the unit

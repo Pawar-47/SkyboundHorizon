@@ -80,6 +80,14 @@ jobs:
           tex "$B/Bark001_2K-PNG_Color.png"        app/src/main/assets/hd/bark_albedo.png 512
           tex "$B/Bark001_2K-PNG_NormalGL.png"     app/src/main/assets/hd/bark_normal.png 512
           tex "$B/Bark001_2K-PNG_Roughness.png"    app/src/main/assets/hd/bark_rough.png 512
+          G5="Assets/Grass005_2K-PNG"
+          tex "$G5/Grass005_2K-PNG_Color.png"      app/src/main/assets/hd/grass_albedo.png 512
+          tex "$G5/Grass005_2K-PNG_NormalGL.png"   app/src/main/assets/hd/grass_normal.png 512
+          tex "$G5/Grass005_2K-PNG_Roughness.png"  app/src/main/assets/hd/grass_rough.png 512
+          R7="Assets/Rocks007_2K-PNG"
+          tex "$R7/Rocks007_2K-PNG_Color.png"      app/src/main/assets/hd/rock_albedo.png 512
+          tex "$R7/Rocks007_2K-PNG_NormalGL.png"   app/src/main/assets/hd/rock_normal.png 512
+          tex "$R7/Rocks007_2K-PNG_Roughness.png"  app/src/main/assets/hd/rock_rough.png 512
           # Forest ambience: the 27 MB WAV becomes a small OGG Vorbis loop.
           ffmpeg -y -loglevel error -i "Assets/Clement Panchout_ Forest Of A Thousand Masks.wav" \
             -c:a libvorbis -q:a 3 -ac 2 -ar 44100 app/src/main/assets/ambient/forest.ogg
