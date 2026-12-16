@@ -31,7 +31,9 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         private const val KIND_BARK = 7
         private const val KIND_PLUMAGE = 8
         private const val KIND_WATER = 9
-        private val TOTAL_JOBS = Biome.COUNT + 3
+        private const val KIND_HD_GROUND = 10
+        // plumage + ground + bark + water + 7 biomes
+        private val TOTAL_JOBS = Biome.COUNT + 4
 
         // Bake sizes: tiled world materials repeat many times, so 256 is plenty and keeps
         // first-launch time down (512 terrain took far too long on a mid-range device).
@@ -45,6 +47,8 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
     private class BakeResult(val kind: Int, val terrain: BakedMaps?, val canopy: BakedMaps?)
 
     private val results = ConcurrentLinkedQueue<BakeResult>()
+    private val held = ArrayList<BakeResult>()
+    private var hdGroundSettled = false
     private val completed = AtomicInteger(0)
     private var worker: Thread? = null
     private var workers: List<Thread> = emptyList()
@@ -123,7 +127,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         // The world's sets are independent, so they bake across the phone's cores instead of
         // one after another; the bird's plumage goes first on its own thread so the title
         // screen appears while the slower world sets are still baking.
-        val jobs = Biome.COUNT + 2
+        val jobs = Biome.COUNT + 3
         val next = AtomicInteger(0)
         val parallelism = (Runtime.getRuntime().availableProcessors() - 1).coerceIn(1, 4)
         val threads = ArrayList<Thread>(parallelism)
@@ -139,18 +143,32 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                         val job = next.getAndIncrement()
                         if (job >= jobs) break
                         when {
-                            job < Biome.COUNT -> {
-                                val biome = Biome.all[job]
+                            job == 0 -> {
+                                // The real 2K ground set shipped by CI (1024 px in the APK) is
+                                // decoded first, so every biome uses it when it is present.
+                                val hd = loadHdSet("ground")
+                                results.add(BakeResult(KIND_HD_GROUND, hd, null))
+                                completed.incrementAndGet()
+                                Diag.log(
+                                    "bake ground ${if (hd != null) "hd ${hd.size}px" else "baked"} " +
+                                        "${elapsed(startedAt)}ms"
+                                )
+                            }
+                            job == 1 -> {
+                                val hd = loadHdSet("bark")
+                                val maps = hd ?: TextureBaker.bark(BARK_SIZE)
+                                results.add(BakeResult(KIND_BARK, maps, null))
+                                completed.incrementAndGet()
+                                Diag.log("bake bark ${if (hd != null) "hd ${hd.size}px" else "baked"} ${elapsed(startedAt)}ms")
+                            }
+                            job < Biome.COUNT + 2 -> {
+                                val biomeIndex = job - 2
+                                val biome = Biome.all[biomeIndex]
                                 val terrain = TextureBaker.terrain(biome, TERRAIN_SIZE)
                                 val canopy = TextureBaker.canopy(biome, CANOPY_SIZE)
-                                results.add(BakeResult(KIND_BIOME + job, terrain, canopy))
+                                results.add(BakeResult(KIND_BIOME + biomeIndex, terrain, canopy))
                                 completed.incrementAndGet()
-                                Diag.log("bake ${job + 2}/$TOTAL_JOBS ${biome.name.lowercase()} ${elapsed(startedAt)}ms")
-                            }
-                            job == Biome.COUNT -> {
-                                results.add(BakeResult(KIND_BARK, TextureBaker.bark(BARK_SIZE), null))
-                                completed.incrementAndGet()
-                                Diag.log("bake bark ${elapsed(startedAt)}ms")
+                                Diag.log("bake ${biomeIndex + 2}/$TOTAL_JOBS ${biome.name.lowercase()} ${elapsed(startedAt)}ms")
                             }
                             else -> {
                                 results.add(BakeResult(KIND_WATER, TextureBaker.waterNormal(WATER_SIZE), null))
@@ -178,34 +196,78 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
 
     /** Uploads at most one finished bake set. Returns true when work was done. */
     fun pump(): Boolean {
+        if (held.isNotEmpty()) {
+            applyResult(held.removeAt(0))
+            return true
+        }
         val result = results.poll() ?: return false
+        // The world sets wait for the ground set (or its failure), so every biome either
+        // uses the real 2K ground texture or the baked fallback, never a mix of the two.
+        if (!hdGroundSettled && result.kind != KIND_HD_GROUND && result.kind != KIND_PLUMAGE) {
+            held.add(result)
+            return true
+        }
+        applyResult(result)
+        return true
+    }
+
+    private fun applyResult(result: BakeResult) {
         when {
+            result.kind == KIND_HD_GROUND -> {
+                hdGroundSettled = true
+                val maps = result.terrain ?: return
+                val base = terrainMaterial ?: return
+                val albedo = upload(maps, 0)
+                val normal = upload(maps, 1)
+                val rough = upload(maps, 2)
+                for (i in 0 until Biome.COUNT) {
+                    val tint = paletteTint(Biome.all[i])
+                    val mi = base.createInstance()
+                    mi.setParameter("albedo", albedo, sampler)
+                    mi.setParameter("normalMap", normal, sampler)
+                    mi.setParameter("roughnessMap", rough, sampler)
+                    mi.setParameter("tiling", 1.0f)
+                    mi.setParameter("roughnessScale", 1.0f)
+                    mi.setParameter("metallic", 0.0f)
+                    mi.setParameter("reflectance", 0.5f)
+                    mi.setParameter("normalStrength", 1.0f)
+                    mi.setParameter("tint", tint[0], tint[1], tint[2])
+                    mi.setParameter("fogColor", 0.62f, 0.74f, 0.90f)
+                    mi.setParameter("cameraPos", 0.0f, 0.0f, 0.0f)
+                    mi.setParameter("fogDensity", 0.0016f)
+                    biomeTerrain[i] = mi
+                    instances.add(mi)
+                }
+                Diag.log("hd ground ${maps.size}px on ${Biome.COUNT} skies")
+            }
+
             result.kind < Biome.COUNT -> {
                 val biome = Biome.all[result.kind]
-                val terrain = result.terrain ?: return true
-                val canopy = result.canopy ?: return true
-                val base = terrainMaterial ?: return true
-                val foliageBase = foliageMaterial ?: return true
+                val foliageBase = foliageMaterial ?: return
+                if (biomeTerrain[result.kind] == null) {
+                    val terrain = result.terrain ?: return
+                    val base = terrainMaterial ?: return
+                    val mi = base.createInstance()
+                    val albedo = upload(terrain, 0)
+                    val normal = upload(terrain, 1)
+                    val rough = upload(terrain, 2)
+                    mi.setParameter("albedo", albedo, sampler)
+                    mi.setParameter("normalMap", normal, sampler)
+                    mi.setParameter("roughnessMap", rough, sampler)
+                    mi.setParameter("tiling", 1.0f)
+                    mi.setParameter("roughnessScale", 1.0f)
+                    mi.setParameter("metallic", 0.0f)
+                    mi.setParameter("reflectance", 0.5f)
+                    mi.setParameter("normalStrength", 1.0f)
+                    mi.setParameter("tint", biome.tintR, biome.tintG, biome.tintB)
+                    mi.setParameter("fogColor", 0.62f, 0.74f, 0.90f)
+                    mi.setParameter("cameraPos", 0.0f, 0.0f, 0.0f)
+                    mi.setParameter("fogDensity", 0.0016f)
+                    biomeTerrain[result.kind] = mi
+                    instances.add(mi)
+                }
 
-                val mi = base.createInstance()
-                val albedo = upload(terrain, 0)
-                val normal = upload(terrain, 1)
-                val rough = upload(terrain, 2)
-                mi.setParameter("albedo", albedo, sampler)
-                mi.setParameter("normalMap", normal, sampler)
-                mi.setParameter("roughnessMap", rough, sampler)
-                mi.setParameter("tiling", 1.0f)
-                mi.setParameter("roughnessScale", 1.0f)
-                mi.setParameter("metallic", 0.0f)
-                mi.setParameter("reflectance", 0.5f)
-                mi.setParameter("normalStrength", 1.0f)
-                mi.setParameter("tint", biome.tintR, biome.tintG, biome.tintB)
-                mi.setParameter("fogColor", 0.62f, 0.74f, 0.90f)
-                mi.setParameter("cameraPos", 0.0f, 0.0f, 0.0f)
-                mi.setParameter("fogDensity", 0.0016f)
-                biomeTerrain[result.kind] = mi
-                instances.add(mi)
-
+                val canopy = result.canopy ?: return
                 val ci = foliageBase.createInstance()
                 val cAlbedo = upload(canopy, 0)
                 val cNormal = upload(canopy, 1)
@@ -226,8 +288,8 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
             }
 
             result.kind == KIND_BARK -> {
-                val maps = result.terrain ?: return true
-                val base = terrainMaterial ?: return true
+                val maps = result.terrain ?: return
+                val base = terrainMaterial ?: return
                 val mi = base.createInstance()
                 mi.setParameter("albedo", upload(maps, 0), sampler)
                 mi.setParameter("normalMap", upload(maps, 1), sampler)
@@ -246,8 +308,8 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
             }
 
             result.kind == KIND_PLUMAGE -> {
-                val maps = result.terrain ?: return true
-                val base = birdMaterial ?: return true
+                val maps = result.terrain ?: return
+                val base = birdMaterial ?: return
                 val albedo = upload(maps, 0)
                 val normal = upload(maps, 1)
                 val rough = upload(maps, 2)
@@ -270,8 +332,8 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
             }
 
             result.kind == KIND_WATER -> {
-                val maps = result.terrain ?: return true
-                val base = waterMaterial ?: return true
+                val maps = result.terrain ?: return
+                val base = waterMaterial ?: return
                 val mi = base.createInstance()
                 mi.setParameter("normalMap", upload(maps, 1), sampler)
                 mi.setParameter("shallowColor", 0.10f, 0.38f, 0.44f)
@@ -286,7 +348,73 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                 instances.add(mi)
             }
         }
-        return true
+    }
+
+    /** A tint per biome for the shared real ground set, keeping its luminance. */
+    private fun paletteTint(biome: Biome): FloatArray {
+        val ar = ((biome.paletteA shr 16) and 0xFF) / 255f
+        val ag = ((biome.paletteA shr 8) and 0xFF) / 255f
+        val ab = (biome.paletteA and 0xFF) / 255f
+        val br = ((biome.paletteB shr 16) and 0xFF) / 255f
+        val bg = ((biome.paletteB shr 8) and 0xFF) / 255f
+        val bb = (biome.paletteB and 0xFF) / 255f
+        val r = (ar + br) * 0.5f
+        val g = (ag + bg) * 0.5f
+        val b = (ab + bb) * 0.5f
+        val m = maxOf(r, maxOf(g, b)).coerceAtLeast(1e-3f)
+        return floatArrayOf(
+            (r / m).coerceIn(0.55f, 1f),
+            (g / m).coerceIn(0.55f, 1f),
+            (b / m).coerceIn(0.55f, 1f)
+        )
+    }
+
+    /**
+     * Decodes one HD set shipped by CI (hd/<name>_albedo.png, _normal.png, _rough.png).
+     * Runs on a bake worker, so the PNG decode never blocks the render thread; any missing
+     * or mismatched file returns null and the baked procedural set stays in use.
+     */
+    private fun loadHdSet(name: String): BakedMaps? {
+        val a = readPng("hd/${name}_albedo.png") ?: return null
+        val n = readPng("hd/${name}_normal.png") ?: return null
+        val r = readPng("hd/${name}_rough.png") ?: return null
+        if (a.size != n.size || a.size != r.size) return null
+        return BakedMaps(a.size, a.bytes, n.bytes, r.bytes)
+    }
+
+    private class Rgba(val size: Int, val bytes: ByteArray)
+
+    private fun readPng(path: String): Rgba? {
+        return try {
+            // Decode at the file's own size into one ARGB_8888 bitmap: the CI already ships
+            // the sets downscaled (1024² ground, 512² bark), so no extra scale pass is needed.
+            val options = android.graphics.BitmapFactory.Options().apply {
+                inScaled = false
+                inPreferredConfig = android.graphics.Bitmap.Config.ARGB_8888
+            }
+            val bitmap = android.graphics.BitmapFactory.decodeStream(assets.open(path), null, options) ?: return null
+            val w = bitmap.width
+            val h = bitmap.height
+            if (w != h || w < 4 || w > 2048) {
+                bitmap.recycle()
+                return null
+            }
+            val pixels = IntArray(w * h)
+            bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
+            bitmap.recycle()
+            val bytes = ByteArray(w * h * 4)
+            for (i in pixels.indices) {
+                val c = pixels[i]
+                bytes[i * 4] = (c and 0xFF).toByte()
+                bytes[i * 4 + 1] = ((c shr 8) and 0xFF).toByte()
+                bytes[i * 4 + 2] = ((c shr 16) and 0xFF).toByte()
+                bytes[i * 4 + 3] = ((c ushr 24) and 0xFF).toByte()
+            }
+            Rgba(w, bytes)
+        } catch (t: Throwable) {
+            Diag.log("hd $path: ${t.javaClass.simpleName}")
+            null
+        }
     }
 
     private fun upload(maps: BakedMaps, kind: Int): Texture {
@@ -429,6 +557,8 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
 
     fun destroy() {
         cancelled = true
+        held.clear()
+        results.clear()
         for (t in workers) t.interrupt()
         workers = emptyList()
         worker?.interrupt()

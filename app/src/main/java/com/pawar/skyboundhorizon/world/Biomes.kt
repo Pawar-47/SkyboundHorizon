@@ -220,3 +220,48 @@ class BiomeField(private val seed: Int = 1337) {
         return 1.0f - abs(n[1])
     }
 }
+
+
+/**
+ * Words for the Encyclopedia and the Sky map: one line on each region and its danger.
+ * Kept out of [Biome] so the enum stays the tight data record the baker reads.
+ */
+object BiomeLore {
+
+    fun text(biome: Biome): String = when (biome) {
+        Biome.FOREST ->
+            "A green sea of broad canopies and warm thermals. The gentlest sky to learn the wing in."
+        Biome.HIGHLANDS ->
+            "Thin, cold air above a snow line of ridged peaks. Speed bleeds away in the climbs."
+        Biome.CANYON ->
+            "Terracotta terraces and dry gorges that throw hard, lifting air at the nosing faces."
+        Biome.ISLANDS ->
+            "Low green isles in a warm sea. Long glides between islands with little height to lose."
+        Biome.AUTUMN ->
+            "Amber valleys under ochre ridges, steady winds and open air for wide turns."
+        Biome.VOLCANIC ->
+            "Dark cones, ash and an ember glow in the cracks. Drakes nest in the tall air here."
+        Biome.SKY ->
+            "Wind carved spires high above the others, the thinnest air and the longest falls."
+    }
+
+    fun hazard(biome: Biome): String = when (biome) {
+        Biome.FOREST -> "Dense canopy: stay clear of the treetops."
+        Biome.HIGHLANDS -> "Ridged peaks: keep 60 m over the snow."
+        Biome.CANYON -> "Terrace walls: sharp turns between bands."
+        Biome.ISLANDS -> "Sea level: the islands sit low."
+        Biome.AUTUMN -> "Open ridges: crosswinds over the crests."
+        Biome.VOLCANIC -> "Drake nests: roll through every strike."
+        Biome.SKY -> "Spires and thin air: climb early."
+    }
+
+    fun compass(biome: Biome): String = when (biome) {
+        Biome.FOREST -> "Centre"
+        Biome.HIGHLANDS -> "Far north"
+        Biome.CANYON -> "North-east"
+        Biome.ISLANDS -> "South-east"
+        Biome.AUTUMN -> "Far south"
+        Biome.VOLCANIC -> "South-west"
+        Biome.SKY -> "North-west"
+    }
+}

@@ -53,6 +53,39 @@ jobs:
           done
           ls -l app/src/main/assets/materials
 
+      - name: Convert HD assets for the APK
+        run: |
+          set -euo pipefail
+          if ! command -v convert >/dev/null || ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq imagemagick ffmpeg
+          fi
+          mkdir -p app/src/main/assets/hd app/src/main/assets/ambient
+          # Sky: the EveningSky HDRI (2K EXR) -> 1024x512 Radiance .hdr, decoded on the phone.
+          # Best effort: if the delegate cannot read EXR the procedural sky stays in use.
+          if convert "Assets/EveningSkyHDRI049A_2K/EveningSkyHDRI049A_2K_HDR.exr" \
+              -resize 1024x512! -depth 16 hdr:app/src/main/assets/hd/sky.hdr; then
+            ls -l app/src/main/assets/hd/sky.hdr
+          else
+            echo "::warning::HDRI conversion failed; the procedural sky stays in use"
+            rm -f app/src/main/assets/hd/sky.hdr
+          fi
+          # Real 2K PBR sets downscaled for the phone (albedo, normal, roughness).
+          tex() { convert "$1" -resize "$3x$3!" -strip -define png:compression-level=9 "$2"; }
+          G="Assets/Ground048_2K-PNG"
+          tex "$G/Ground048_2K-PNG_Color.png"      app/src/main/assets/hd/ground_albedo.png 1024
+          tex "$G/Ground048_2K-PNG_NormalGL.png"   app/src/main/assets/hd/ground_normal.png 1024
+          tex "$G/Ground048_2K-PNG_Roughness.png"  app/src/main/assets/hd/ground_rough.png 1024
+          B="Assets/Bark001_2K-PNG"
+          tex "$B/Bark001_2K-PNG_Color.png"        app/src/main/assets/hd/bark_albedo.png 512
+          tex "$B/Bark001_2K-PNG_NormalGL.png"     app/src/main/assets/hd/bark_normal.png 512
+          tex "$B/Bark001_2K-PNG_Roughness.png"    app/src/main/assets/hd/bark_rough.png 512
+          # Forest ambience: the 27 MB WAV becomes a small OGG Vorbis loop.
+          ffmpeg -y -loglevel error -i "Assets/Clement Panchout_ Forest Of A Thousand Masks.wav" \
+            -c:a libvorbis -q:a 3 -ac 2 -ar 44100 app/src/main/assets/ambient/forest.ogg
+          ls -lh app/src/main/assets/hd app/src/main/assets/ambient
+          du -sh app/src/main/assets
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:

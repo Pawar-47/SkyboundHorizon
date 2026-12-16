@@ -48,6 +48,12 @@ class CollectibleField(
     private val collectedCells = HashSet<Int>()
     private var mesh: UploadedMesh? = null
     private val matrix = FloatArray(16)
+    private var reach = 1f
+
+    /** Keen Eye widens how close a shard has to be to be picked up. */
+    fun configure(reachScale: Float) {
+        reach = reachScale.coerceIn(0.8f, 2.0f)
+    }
 
     var collected = 0
         private set
@@ -145,7 +151,7 @@ class CollectibleField(
             val ddx = s.x - px
             val ddy = s.y + bob - py
             val ddz = s.z - pz
-            if (ddx * ddx + ddy * ddy + ddz * ddz < PICK_RADIUS * PICK_RADIUS) {
+            if (ddx * ddx + ddy * ddy + ddz * ddz < PICK_RADIUS * reach * PICK_RADIUS * reach) {
                 lastPickupX = s.x; lastPickupY = s.y + bob; lastPickupZ = s.z
                 release(s)
                 remove.add(k)

@@ -34,6 +34,12 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
   GPU mip generation. The sets bake **in parallel across the phone's cores**, and the bird's
   plumage set is baked first, so the title screen appears immediately and the world's sets
   stream in behind it.
+- **Real 2K PBR sets in the APK**: CI converts `Assets/Ground048_2K-PNG` (1024² ground) and
+  `Assets/Bark001_2K-PNG` (512² bark) into `app/src/main/assets/hd/`, decodes them on a bake
+  worker (so PNG decoding never blocks the render thread), and builds seven per-biome terrain
+  instances from the one real ground set with palette-derived tints; the procedural bake stays
+  as the fallback when those files are missing. The EveningSky HDRI (EXR → `hd/sky.hdr`) is
+  decoded and sampled on the phone, with the procedural sky as fallback.
 - View pipeline: a directional **shadow map** (2048², PCF), **SSAO**, **bloom**, ACES tone
   mapping, temporal dithering, FXAA. The view gets its viewport from the surface size: Filament
   draws nothing at all while that viewport is empty.
@@ -77,8 +83,15 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
   the safe area, so the compass, threat banner, biome pill and controls never overlap on a
   short or wide screen.
 - Programmatic screens with a shared design system: title over the live 3D world, loading,
-  pause, results, settings (quality preset, pitch mode, sound, sensitivity), sanctuary.
-- Persistent save: best score, shards, XP/level, flights, distance, settings.
+  pause, results, settings (quality preset, pitch mode, sound, sensitivity), the Sanctuary hub
+  with **Workshop** (four shard upgrades, five levels each: Wing Strength, Tailwind, Ember Skin,
+  Keen Eye), **Customise** (six plumage variants, one more unlocked every second level),
+  **Encyclopedia** (the seven skies and their hazards) and the **Sky map**.
+- **Audio**: menu sounds from the JDSherbert UI pack, a rising chime on a shard pickup, a pitched
+  down hit and a ducked ambience on a drake strike, and the looping forest ambience
+  (`ambient/forest.ogg`, converted by CI) that pauses with the app.
+- Persistent save: best score, shards and the shard wallet, XP/level, flights, distance,
+  upgrades, plumage, settings.
 - If the renderer ever fails to start, a small monospace panel appears in the top-left with the
   failing step; a healthy start shows the game only.
 
@@ -86,24 +99,26 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
 
 Honest list, in the order it is coming:
 1. **More of the `Assets/` packs.** The KayKit forest kit is in the APK (trees, bushes, rocks,
-   grass + atlas) and the JDSherbert UI sounds are staged in `app/src/main/assets/audio/` and
-   played for menu press, open and back. Still unused: the 2K PBR sets (Bark001, Grass005,
-   Ground048, Rocks007), the 9 bird GLBs (Eagle/Owl/Crow/Heron/Vulture/…), the Bestiary
-   monsters, the Medieval Village kit, the forest ambience and the EveningSky HDRI. The
-   remaining pieces need a CI conversion pass (2K PNG → 1024, EXR → HDR, WAV → OGG) and a
-   glTF loader for the .glb creatures.
-2. Abilities beyond boost/dive/roll, and the workshop upgrades that spend shards.
-3. Customise (plumage variants), encyclopedia and the full sanctuary map screen.
-4. In-flight sound effects (pickups, strikes, wingbeats) and the forest ambience, played
-   beyond the menu sounds already wired.
-5. Sky mood per biome, floating sky-islands in the Sky Kingdom, particle systems, extra polish.
+   grass + atlas), the real ground and bark PBR sets are wired in, the EveningSky HDRI feeds the
+   sky, and the JDSherbert UI sounds plus the forest ambience are played. Still unused:
+   `Assets/Grass005_2K-PNG` and `Assets/Rocks007_2K-PNG` (ready to convert like ground and bark),
+   the 9 bird GLBs (Eagle/Owl/Crow/Heron/Vulture/…, which need a glTF loader), the Bestiary
+   monsters, the Medieval Village kit, and the rest of the UI sound pack.
+2. Abilities beyond boost/dive/roll as flight abilities (the Workshop upgrades are in).
+3. Sky mood per biome, floating sky-islands in the Sky Kingdom, particle systems, extra polish.
+4. **Verification of this batch**: these changes are committed locally and the build has not
+   been run on CI yet, so compile, unit tests and the emulator still have to confirm them.
 
 ## Credits
 
 - KayKit Forest Nature Pack (Kay Lousberg) — CC0, shipped as OBJ + atlas.
-- JDSherbert Ultimate UI SFX Pack — staged for menu audio.
-- Additional art (bird GLBs, Bestiary, Medieval Village, Poly by Google models and the HDRI)
-  remains in `Assets/` on the device, outside the APK, until it is converted and licensed in.
+- Poly Haven Ground048 and Bark001 (CC0) — real 2K PBR sets, downscaled by CI.
+- EveningSky HDRI (Poly Haven, CC0) — decoded into the sky cubemap.
+- JDSherbert Ultimate UI SFX Pack — menu, pickup and strike sounds.
+- Clement Panchout, Forest Of A Thousand Masks — forest ambience (converted to OGG by CI).
+- Additional art (bird GLBs, Bestiary, Medieval Village, Poly by Google models and the
+  remaining 2K sets) remains in `Assets/` on the device, outside the APK, until it is
+  converted and licensed in.
 
 ## Build locally (optional)
 

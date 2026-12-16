@@ -161,7 +161,28 @@ class MainActivity : Activity() {
             else menu.showTitle(gameView.snapshot())
         }
         menu.onQualityChanged = { gameView.send(UiCommand.APPLY_QUALITY) }
-        menu.onAudioChanged = { Sfx.enabled = save.audio }
+        menu.onAudioChanged = {
+            Sfx.enabled = save.audio
+            Sfx.setAmbientOn(save.audio)
+        }
+        // The Sanctuary hub: the panels play their own open sound as they are tapped.
+        menu.onWorkshop = {
+            subScreen = true
+            menu.showWorkshop()
+        }
+        menu.onCustomise = {
+            subScreen = true
+            menu.showCustomise()
+        }
+        menu.onEncyclopedia = {
+            subScreen = true
+            menu.showEncyclopedia()
+        }
+        menu.onMap = {
+            subScreen = true
+            menu.showMap(gameView.snapshot())
+        }
+        menu.onLoadoutChanged = { gameView.send(UiCommand.APPLY_LOADOUT) }
     }
 
     private fun sync(snapshot: Snapshot) {
@@ -355,6 +376,8 @@ class MainActivity : Activity() {
         super.onResume()
         Diag.log("activity resumed")
         enterImmersive()
+        Sfx.enabled = save.audio
+        Sfx.setAmbientOn(save.audio)
         gameView.onHostResume()
         uiHandler.removeCallbacks(poller)
         uiHandler.post(poller)
@@ -363,6 +386,7 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
+        Sfx.setAmbientOn(false)
         uiHandler.removeCallbacks(poller)
         if (lastMode == Mode.FLYING) gameView.send(UiCommand.PAUSE)
         pad.clear()

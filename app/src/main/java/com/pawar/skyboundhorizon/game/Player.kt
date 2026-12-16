@@ -49,7 +49,17 @@ class Player {
         private set
 
     private var yawRate = 0f
-    private var speedSpring = 0f
+
+    // Workshop effects, set when a flight starts; 1 means no upgrade is bought.
+    private var speedScale = 1f
+    private var damageScale = 1f
+    private var staminaScale = 1f
+
+    fun configure(speed: Float, damage: Float, stamina: Float) {
+        speedScale = speed.coerceIn(0.8f, 1.6f)
+        damageScale = damage.coerceIn(0.4f, 1f)
+        staminaScale = stamina.coerceIn(0.5f, 2f)
+    }
 
     fun reset(x: Float, y: Float, z: Float, headingRad: Float = 0f) {
         pos[0] = x; pos[1] = y; pos[2] = z
@@ -106,18 +116,17 @@ class Player {
         if (boosting) {
             stamina = (stamina - dt * Tuning.STAMINA_DRAIN).coerceAtLeast(0f)
         } else {
-            stamina = (stamina + dt * Tuning.STAMINA_REGEN).coerceAtMost(1f)
+            stamina = (stamina + dt * Tuning.STAMINA_REGEN * staminaScale).coerceAtMost(1f)
         }
 
         // ---- speed
         val diveFactor = (-pitch).coerceIn(-1f, 1f)
-        val targetSpeed = Tuning.BASE_SPEED +
+        val targetSpeed = (Tuning.BASE_SPEED +
             (if (boosting) Tuning.BOOST_SPEED else 0f) +
             (if (diving) Tuning.DIVE_SPEED else 0f) +
-            diveFactor * 16f
-        speedSpring += (targetSpeed - speedSpring - speed) * minOf(1f, dt * 1.4f)
+            diveFactor * 16f) * speedScale
         speed += (targetSpeed - speed) * minOf(1f, dt * 1.4f)
-        speed = speed.coerceIn(8f, 78f)
+        speed = speed.coerceIn(8f, 78f * speedScale)
 
         recomputeBasis()
 
@@ -134,7 +143,7 @@ class Player {
             speed = (speed * 0.55f).coerceAtLeast(9f)
             if (pitch < 0f) pitch = 0.02f
             if (invulnerable <= 0f) {
-                val dmg = Tuning.CRASH_DAMAGE * dt * 2.4f
+                val dmg = Tuning.CRASH_DAMAGE * dt * 2.4f * damageScale
                 health = (health - dmg).coerceAtLeast(0f)
                 lastDamage = dmg
             }
@@ -156,8 +165,9 @@ class Player {
     /** External damage (predator strike). Ignored while invulnerable or after a crash. */
     fun damage(amount: Float) {
         if (crashed || invulnerable > 0f) return
-        health = (health - amount).coerceAtLeast(0f)
-        lastDamage = amount
+        val dmg = amount * damageScale
+        health = (health - dmg).coerceAtLeast(0f)
+        lastDamage = dmg
         if (health <= 0f) crashed = true
     }
 

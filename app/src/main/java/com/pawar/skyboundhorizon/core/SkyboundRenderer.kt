@@ -11,14 +11,17 @@ import com.google.android.filament.SwapChain
 import com.google.android.filament.View
 import com.google.android.filament.Viewport
 import com.pawar.skyboundhorizon.Diag
+import com.pawar.skyboundhorizon.audio.Sfx
 import com.pawar.skyboundhorizon.game.CameraRig
 import com.pawar.skyboundhorizon.game.InputState
 import com.pawar.skyboundhorizon.game.Mode
 import com.pawar.skyboundhorizon.game.Player
+import com.pawar.skyboundhorizon.game.Plumage
 import com.pawar.skyboundhorizon.game.Predator
 import com.pawar.skyboundhorizon.game.SaveData
 import com.pawar.skyboundhorizon.game.Snapshot
 import com.pawar.skyboundhorizon.game.UiCommand
+import com.pawar.skyboundhorizon.game.Upgrades
 import com.pawar.skyboundhorizon.render.BirdModel
 import com.pawar.skyboundhorizon.render.CollectibleField
 import com.pawar.skyboundhorizon.render.MaterialLibrary
@@ -111,7 +114,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         Diag.log("init: view")
 
         try {
-            sky = SkySystem(engine, scene)
+            sky = SkySystem(engine, scene, context.assets)
             Diag.log("init: sky cpu")
             sky.build()
             Diag.log("init: sky ibl")
@@ -313,6 +316,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
                     runShards += got
                     cameraRig.addShake(0.12f)
                     hitStop = maxOf(hitStop, 0.035f)
+                    Sfx.pickup()
                 }
             }
             updatePredators(simDt)
@@ -362,6 +366,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
                 player.damage(0.26f)
                 cameraRig.addShake(0.95f)
                 hitStop = maxOf(hitStop, 0.075f)
+                Sfx.strike()
                 if (player.crashed) finishFlight()
             }
             val dx = p.pos[0] - player.pos[0]
@@ -415,14 +420,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
 
     private fun enterTitle() {
         mode = Mode.TITLE
-        bird = mats.plumage?.let {
-            BirdModel(
-                engine, scene,
-                engine.transformManager,
-                engine.renderableManager,
-                it
-            ).also { model -> model.create() }
-        }
+        bird = buildPlayerBird()
         collectibles = mats.crystal?.let {
             CollectibleField(
                 engine, scene,
@@ -431,6 +429,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
                 it, field
             )
         }
+        applyLoadout()
         Diag.log(
             "title: bird y ${player.pos[1].toInt()} over ground " +
                 "${field.height(player.pos[0], player.pos[2]).toInt()}, sun ${sky.sunIntensity.toInt()} lux"
@@ -455,7 +454,33 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         threat = 0f
         hitStop = 0f
         mode = Mode.FLYING
+        applyLoadout()
         publishSnapshot()
+    }
+
+    /** The player's bird in the plumage picked in Customise; the base set when unavailable. */
+    private fun buildPlayerBird(): BirdModel? {
+        val base = mats.plumage ?: return null
+        val variant = Plumage.of(save.plumage)
+        val material = mats.createBirdVariant(variant.tintR, variant.tintG, variant.tintB) ?: base
+        val model = BirdModel(
+            engine, scene,
+            engine.transformManager,
+            engine.renderableManager,
+            material
+        )
+        model.create()
+        return model
+    }
+
+    /** Workshop upgrades apply from the next frame on: speed, stamina, damage and shard reach. */
+    private fun applyLoadout() {
+        player.configure(
+            Upgrades.speedScale(save.upgrade(Upgrades.TAILWIND)),
+            Upgrades.damageScale(save.upgrade(Upgrades.EMBER)),
+            Upgrades.staminaScale(save.upgrade(Upgrades.WING)),
+        )
+        collectibles?.configure(Upgrades.reachScale(save.upgrade(Upgrades.KEEN)))
     }
 
     private fun finishFlight() {
@@ -501,6 +526,14 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
                     publishSnapshot()
                 }
                 UiCommand.APPLY_QUALITY -> configureView(save.quality)
+                UiCommand.APPLY_LOADOUT -> {
+                    applyLoadout()
+                    // Rebuild the bird so a newly worn plumage shows at once.
+                    if (mode == Mode.TITLE || mode == Mode.FLYING) {
+                        bird?.destroy()
+                        bird = buildPlayerBird()
+                    }
+                }
             }
         }
     }

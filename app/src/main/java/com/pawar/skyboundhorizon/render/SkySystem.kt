@@ -1,5 +1,6 @@
 package com.pawar.skyboundhorizon.render
 
+import android.content.res.AssetManager
 import com.google.android.filament.Engine
 import com.google.android.filament.EntityManager
 import com.google.android.filament.IndirectLight
@@ -25,7 +26,11 @@ import kotlin.math.sqrt
  * world is lit by the actual sky it is flying under. The directional sun light is derived from
  * the same vector as the disc, so shadows always agree with the sun you can see.
  */
-class SkySystem(private val engine: Engine, private val scene: Scene) {
+class SkySystem(
+    private val engine: Engine,
+    private val scene: Scene,
+    private val assets: AssetManager,
+) {
 
     companion object {
         const val FACE_SIZE = 128
@@ -79,9 +84,44 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
 
         Diag.beginStage("sky")
         try {
-            buildAtmosphere()
+            // A real HDRI in the APK becomes the skybox, the IBL, the sun and the fog colour;
+            // the procedural sky stays as the fallback when it is missing or malformed.
+            val hd = loadHdri()
+            if (hd != null) {
+                sunDirection = hd.sunDirection
+                sunColor = hd.sunColor
+                horizonColor = hd.horizon
+                zenithColor = hd.zenith
+                sunIntensity = 96000.0f * (0.65f + 0.35f * sin(HdriSky.elevationDegrees(sunDirection) * 0.017453292f).coerceAtLeast(0.05f))
+                Diag.log("sky: hdri sun el ${HdriSky.elevationDegrees(sunDirection).toInt()} deg, mean ${hd.meanLuminance}")
+            }
+            buildAtmosphere(hd)
         } finally {
             Diag.endStage()
+        }
+    }
+
+    /** Decodes and samples `hd/sky.hdr` from the APK, or null when it is not usable. */
+    private fun loadHdri(): HdriSky.Data? {
+        return try {
+            val bytes = assets.open("hd/sky.hdr").use { it.readBytes() }
+            val startedAt = System.currentTimeMillis()
+            val image = HdriSky.decode(bytes)
+            if (image == null) {
+                Diag.log("sky: hdri header not recognised (${bytes.size} bytes)")
+                return null
+            }
+            val faces = FloatArray(6 * FACE_SIZE * FACE_SIZE * 3)
+            val data = HdriSky.build(image, FACE_SIZE, faces)
+            if (data == null) {
+                Diag.log("sky: hdri is black")
+                return null
+            }
+            Diag.log("sky: hdri ${image.width}x${image.height} in ${System.currentTimeMillis() - startedAt}ms")
+            data
+        } catch (t: Throwable) {
+            Diag.log("sky: hdri missing (${t.javaClass.simpleName})")
+            null
         }
     }
 
@@ -132,7 +172,8 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
         return (sign or (e shl 10) or m).toShort()
     }
 
-    private fun buildAtmosphere() {        val generated = generateFaceData()
+    private fun buildAtmosphere(hd: HdriSky.Data? = null) {
+        val generated = if (hd != null) Triple(hd.faces, hd.horizon, hd.zenith) else generateFaceData()
         val data = generated.first
         horizonColor = generated.second
         zenithColor = generated.third

@@ -12,8 +12,12 @@ import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import com.pawar.skyboundhorizon.audio.Sfx
+import com.pawar.skyboundhorizon.game.Plumage
 import com.pawar.skyboundhorizon.game.SaveData
 import com.pawar.skyboundhorizon.game.Snapshot
+import com.pawar.skyboundhorizon.game.Upgrades
+import com.pawar.skyboundhorizon.world.Biome
+import com.pawar.skyboundhorizon.world.BiomeLore
 
 /**
  * All non-flight screens: title (over the live 3D world), pause, results, settings and the
@@ -30,6 +34,11 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
     var onBack: () -> Unit = {}
     var onQualityChanged: () -> Unit = {}
     var onAudioChanged: () -> Unit = {}
+    var onWorkshop: () -> Unit = {}
+    var onCustomise: () -> Unit = {}
+    var onEncyclopedia: () -> Unit = {}
+    var onMap: () -> Unit = {}
+    var onLoadoutChanged: () -> Unit = {}
 
     private var screen = SCREEN_NONE
     private var progressView: TextView? = null
@@ -43,6 +52,10 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         const val SCREEN_RESULTS = 3
         const val SCREEN_SETTINGS = 4
         const val SCREEN_SANCTUARY = 5
+        const val SCREEN_WORKSHOP = 6
+        const val SCREEN_CUSTOMISE = 7
+        const val SCREEN_ENCYCLOPEDIA = 8
+        const val SCREEN_MAP = 9
         private const val DEEP = 0xFF05070E.toInt()
     }
 
@@ -401,37 +414,289 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         chip.setTextColor(if (active) 0xFF04121F.toInt() else Ui.TEXT)
     }
 
+    // -------------------------------------------------------- panel helpers
+
+    private fun panelColumn(title: String): LinearLayout {
+        val col = LinearLayout(context)
+        col.orientation = LinearLayout.VERTICAL
+        col.setPadding(Ui.dpI(context, 26f), Ui.dpI(context, 20f), Ui.dpI(context, 26f), Ui.dpI(context, 18f))
+        col.background = Ui.panelDrawable(context, 20f)
+        col.addView(Ui.label(context, title, 11f, Ui.ACCENT, true, 0.28f))
+        col.addView(Ui.spacer(context, 12f))
+        return col
+    }
+
+    private fun navButton(col: LinearLayout, title: String, detail: String, click: () -> Unit) {
+        val b = Ui.button(context, title)
+        b.setOnClickListener {
+            Sfx.open()
+            click()
+        }
+        col.addView(b, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        col.addView(Ui.label(context, detail, 10f, Ui.TEXT_DIM, false, 0.04f))
+    }
+
+    private fun addBack(col: LinearLayout, show: () -> Unit) {
+        val back = Ui.button(context, "Back", primary = true)
+        back.setOnClickListener {
+            Sfx.back()
+            show()
+        }
+        col.addView(back, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+    }
+
+    private fun levelPips(level: Int, color: Int): LinearLayout {
+        val row = LinearLayout(context)
+        row.orientation = LinearLayout.HORIZONTAL
+        for (i in 0 until Upgrades.MAX_LEVEL) {
+            val pip = View(context)
+            val bg = GradientDrawable()
+            bg.shape = GradientDrawable.RECTANGLE
+            bg.cornerRadius = Ui.dp(context, 3f)
+            bg.setColor(if (i < level) color else 0x33FFFFFF)
+            pip.background = bg
+            val lp = LinearLayout.LayoutParams(0, Ui.dpI(context, 6f), 1f)
+            lp.rightMargin = Ui.dpI(context, 4f)
+            row.addView(pip, lp)
+        }
+        return row
+    }
+
     // ------------------------------------------------------------------ sanctuary
 
+    /** The Sanctuary is the hub of the out-of-flight game: the Workshop, Customise and the codex. */
     fun showSanctuary() {
         clear()
         screen = SCREEN_SANCTUARY
         addView(Ui.scrim(context, 0xC0000000.toInt()), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
-        val col = LinearLayout(context)
-        col.orientation = LinearLayout.VERTICAL
-        col.setPadding(Ui.dpI(context, 26f), Ui.dpI(context, 20f), Ui.dpI(context, 26f), Ui.dpI(context, 18f))
-        col.background = Ui.panelDrawable(context, 20f)
-
-        col.addView(Ui.label(context, "SANCTUARY", 10f, Ui.ACCENT, true, 0.28f))
-        col.addView(Ui.spacer(context, 10f))
+        val col = panelColumn("SANCTUARY")
         col.addView(Ui.heading(context, "Aerie, level ${save.level}", 26f))
         col.addView(Ui.label(context, "Wings that have crossed the seven skies.", 11f, Ui.TEXT_DIM, false, 0.04f))
-        col.addView(Ui.spacer(context, 16f))
+        col.addView(Ui.spacer(context, 14f))
+        col.addView(Ui.statsRow(context, "Shards to spend", Ui.comma(save.wallet), Ui.GOLD))
         col.addView(Ui.statsRow(context, "Experience", "${save.xpIntoLevel} / ${SaveData.XP_PER_LEVEL}", Ui.ACCENT))
         col.addView(Ui.statsRow(context, "Total shards", Ui.comma(save.totalShards), Ui.GOLD))
         col.addView(Ui.statsRow(context, "Flights flown", Ui.comma(save.flights)))
         col.addView(Ui.statsRow(context, "Distance", String.format("%.1f km", save.distanceTotal / 1000f)))
         col.addView(Ui.statsRow(context, "Best score", Ui.comma(save.bestScore), Ui.GOLD))
+        col.addView(Ui.spacer(context, 14f))
+        navButton(col, "Workshop", "Spend shards on the wing, tail and eye.", onWorkshop)
         col.addView(Ui.spacer(context, 8f))
-        col.addView(Ui.label(context, "Plumage and workshop upgrades unlock in the next update.", 10f, Ui.TEXT_DIM, false, 0.06f))
+        navButton(col, "Customise", "Choose the plumage you fly in.", onCustomise)
+        col.addView(Ui.spacer(context, 8f))
+        navButton(col, "Encyclopedia", "The seven skies and their dangers.", onEncyclopedia)
+        col.addView(Ui.spacer(context, 8f))
+        navButton(col, "Sky map", "Where the regions lie around the horizon.", onMap)
         col.addView(Ui.spacer(context, 16f))
-
-        val back = Ui.button(context, "Back", primary = true)
-        back.setOnClickListener { onBack() }
-        col.addView(back, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        addBack(col) { onBack() }
 
         addBoundedPanel(col, 400f)
+    }
+
+    // ------------------------------------------------------------------ workshop
+
+    fun showWorkshop() {
+        clear()
+        screen = SCREEN_WORKSHOP
+        addView(Ui.scrim(context, 0xC0000000.toInt()), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+
+        val col = panelColumn("WORKSHOP")
+        col.addView(Ui.statsRow(context, "Shards to spend", Ui.comma(save.wallet), Ui.GOLD))
+        col.addView(Ui.spacer(context, 10f))
+
+        for (id in 0 until Upgrades.COUNT) {
+            val level = save.upgrade(id)
+            val maxed = level >= Upgrades.MAX_LEVEL
+            val cost = Upgrades.cost(id, level)
+            val affordable = !maxed && save.wallet >= cost
+
+            col.addView(
+                Ui.label(
+                    context,
+                    Upgrades.name(id).uppercase() + "  ·  LV $level/${Upgrades.MAX_LEVEL}",
+                    11.5f, Ui.TEXT, true, 0.16f
+                )
+            )
+            col.addView(Ui.label(context, Upgrades.description(id), 10f, Ui.TEXT_DIM, false, 0.03f))
+            col.addView(Ui.spacer(context, 6f))
+            col.addView(
+                levelPips(level, Ui.GOLD),
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            )
+            col.addView(Ui.spacer(context, 8f))
+
+            val buy = Ui.button(
+                context,
+                if (maxed) "Fully upgraded" else "Upgrade  ·  ${Ui.comma(cost)} shards",
+                primary = affordable
+            )
+            if (!affordable && !maxed) buy.setTextColor(Ui.TEXT_DIM)
+            buy.setOnClickListener {
+                if (maxed) return@setOnClickListener
+                if (save.spend(cost)) {
+                    save.setUpgrade(id, level + 1)
+                    Sfx.select()
+                    onLoadoutChanged()
+                    showWorkshop()
+                } else {
+                    Sfx.back()
+                }
+            }
+            col.addView(buy, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            col.addView(Ui.spacer(context, 14f))
+        }
+
+        addBack(col) { showSanctuary() }
+        addBoundedPanel(col, 400f)
+    }
+
+    // ------------------------------------------------------------------ customise
+
+    fun showCustomise() {
+        clear()
+        screen = SCREEN_CUSTOMISE
+        addView(Ui.scrim(context, 0xC0000000.toInt()), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+
+        val col = panelColumn("CUSTOMISE")
+        val unlocked = Plumage.unlockedFor(save.level)
+        col.addView(
+            Ui.label(
+                context,
+                "A new plumage every second level ($unlocked of ${Plumage.COUNT} unlocked).",
+                10f, Ui.TEXT_DIM, false, 0.04f
+            )
+        )
+        col.addView(Ui.spacer(context, 10f))
+
+        for (i in 0 until Plumage.COUNT) {
+            val v = Plumage.of(i)
+            val open = Plumage.unlocked(i, save.level)
+            val active = save.plumage == i
+
+            val row = LinearLayout(context)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.gravity = Gravity.CENTER_VERTICAL
+            row.setPadding(0, Ui.dpI(context, 6f), 0, Ui.dpI(context, 6f))
+
+            val swatch = View(context)
+            val bg = GradientDrawable()
+            bg.cornerRadius = Ui.dp(context, 9f)
+            bg.setColor(if (open) v.accent else 0xFF2A3342.toInt())
+            bg.setStroke(Ui.dpI(context, 1f), 0x55FFFFFF)
+            swatch.background = bg
+            row.addView(swatch, LinearLayout.LayoutParams(Ui.dpI(context, 28f), Ui.dpI(context, 28f)))
+
+            val texts = LinearLayout(context)
+            texts.orientation = LinearLayout.VERTICAL
+            texts.setPadding(Ui.dpI(context, 12f), 0, 0, 0)
+            texts.addView(Ui.label(context, v.name.uppercase(), 12f, if (open) Ui.TEXT else Ui.TEXT_DIM, true, 0.14f))
+            texts.addView(
+                Ui.label(
+                    context,
+                    if (open) v.motto else "Unlocks at level ${Plumage.unlockLevel(i)}",
+                    10f, Ui.TEXT_DIM, false, 0.03f
+                )
+            )
+            row.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+
+            val pick = Ui.button(context, if (active) "Worn" else if (open) "Wear" else "Locked", primary = active)
+            pick.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10.5f)
+            pick.setPadding(Ui.dpI(context, 14f), 0, Ui.dpI(context, 14f), 0)
+            pick.minimumWidth = Ui.dpI(context, 92f)
+            pick.setOnClickListener {
+                if (!open) {
+                    Sfx.back()
+                } else if (save.plumage != i) {
+                    save.plumage = i
+                    Sfx.select()
+                    onLoadoutChanged()
+                    showCustomise()
+                }
+            }
+            row.addView(pick, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, Ui.dpI(context, 48f)))
+            col.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        }
+
+        col.addView(Ui.spacer(context, 14f))
+        addBack(col) { showSanctuary() }
+        addBoundedPanel(col, 420f)
+    }
+
+    // ------------------------------------------------------------- encyclopedia
+
+    fun showEncyclopedia() {
+        clear()
+        screen = SCREEN_ENCYCLOPEDIA
+        addView(Ui.scrim(context, 0xC0000000.toInt()), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+
+        val col = panelColumn("ENCYCLOPEDIA")
+        col.addView(Ui.label(context, "The seven skies of the horizon and what hunts in them.", 10f, Ui.TEXT_DIM, false, 0.04f))
+        col.addView(Ui.spacer(context, 10f))
+
+        for (biome in Biome.all) {
+            val row = LinearLayout(context)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.setPadding(0, Ui.dpI(context, 7f), 0, Ui.dpI(context, 7f))
+
+            val swatch = View(context)
+            swatch.setBackgroundColor(biome.accent)
+            row.addView(swatch, LinearLayout.LayoutParams(Ui.dpI(context, 5f), Ui.dpI(context, 44f)))
+
+            val texts = LinearLayout(context)
+            texts.orientation = LinearLayout.VERTICAL
+            texts.setPadding(Ui.dpI(context, 12f), 0, 0, 0)
+            texts.addView(Ui.label(context, biome.displayName.uppercase(), 12f, Ui.TEXT, true, 0.14f))
+            texts.addView(Ui.label(context, BiomeLore.text(biome), 10f, Ui.TEXT_DIM, false, 0.03f))
+            texts.addView(Ui.label(context, BiomeLore.hazard(biome), 9.5f, Ui.ACCENT, false, 0.06f))
+            row.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            col.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        }
+
+        col.addView(Ui.spacer(context, 14f))
+        addBack(col) { showSanctuary() }
+        addBoundedPanel(col, 420f)
+    }
+
+    // ------------------------------------------------------------------ sky map
+
+    fun showMap(snap: Snapshot) {
+        clear()
+        screen = SCREEN_MAP
+        addView(Ui.scrim(context, 0xC0000000.toInt()), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+
+        val col = panelColumn("SKY MAP")
+        if (snap.biome.isNotEmpty()) {
+            col.addView(Ui.label(context, "You are flying: ${snap.biome}", 11f, Ui.ACCENT, true, 0.10f))
+            col.addView(Ui.spacer(context, 10f))
+        }
+
+        for (biome in Biome.all) {
+            val row = LinearLayout(context)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.gravity = Gravity.CENTER_VERTICAL
+            row.setPadding(0, Ui.dpI(context, 7f), 0, Ui.dpI(context, 7f))
+
+            val swatch = View(context)
+            val bg = GradientDrawable()
+            bg.cornerRadius = Ui.dp(context, 5f)
+            bg.setColor(biome.accent)
+            swatch.background = bg
+            row.addView(swatch, LinearLayout.LayoutParams(Ui.dpI(context, 12f), Ui.dpI(context, 12f)))
+
+            row.addView(
+                Ui.label(context, biome.displayName.uppercase(), 11f, Ui.TEXT, true, 0.14f),
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            )
+            row.addView(Ui.label(context, BiomeLore.compass(biome).uppercase(), 10f, Ui.TEXT_DIM, false, 0.12f))
+            col.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        }
+
+        col.addView(Ui.spacer(context, 8f))
+        col.addView(Ui.label(context, "The horizon blends one region into the next over a few hundred metres.", 9.5f, Ui.TEXT_DIM, false, 0.03f))
+        col.addView(Ui.spacer(context, 14f))
+        addBack(col) { showSanctuary() }
+        addBoundedPanel(col, 420f)
     }
 
     fun notVisible(): Boolean = screen == SCREEN_NONE

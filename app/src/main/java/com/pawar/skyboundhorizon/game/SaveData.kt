@@ -48,6 +48,27 @@ class SaveData(context: Context) {
         get() = prefs.getInt("plumage", 0)
         set(value) = prefs.edit().putInt("plumage", value).apply()
 
+    /** Shards already spent in the Workshop; the wallet is [totalShards] minus this. */
+    private var spent: Int
+        get() = prefs.getInt("spent", 0)
+        set(value) = prefs.edit().putInt("spent", value).apply()
+
+    /** Shards available to spend in the Workshop. */
+    val wallet: Int get() = (totalShards - spent).coerceAtLeast(0)
+
+    fun upgrade(id: Int): Int = prefs.getInt("upgrade$id", 0)
+
+    fun setUpgrade(id: Int, level: Int) {
+        prefs.edit().putInt("upgrade$id", level).apply()
+    }
+
+    /** Takes [cost] shards from the wallet. Returns false and changes nothing if it is short. */
+    fun spend(cost: Int): Boolean {
+        if (cost <= 0 || cost > wallet) return false
+        spent += cost
+        return true
+    }
+
     val level: Int get() = 1 + xp / XP_PER_LEVEL
     val xpIntoLevel: Int get() = xp % XP_PER_LEVEL
     val xpToNext: Int get() = XP_PER_LEVEL - xpIntoLevel

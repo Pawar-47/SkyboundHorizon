@@ -42,4 +42,5 @@ object UiCommand {
     const val END_FLIGHT = 4
     const val QUIT_TO_TITLE = 5
     const val APPLY_QUALITY = 6
+    const val APPLY_LOADOUT = 7
 }
