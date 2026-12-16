@@ -66,7 +66,6 @@ class MainActivity : Activity() {
         Sfx.init(this)
         Sfx.enabled = save.audio
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        enterImmersive()
 
         val root = FrameLayout(this)
         // Transparent: the 3D SurfaceView is the background. An opaque root would hide it on
@@ -115,6 +114,9 @@ class MainActivity : Activity() {
         }
 
         setContentView(root)
+        // After setContentView: the window has a decor view only once the content is installed,
+        // and window.insetsController throws when the decor view is still null.
+        enterImmersive()
     }
 
     private fun updateDiagnostics() {
@@ -389,7 +391,7 @@ class MainActivity : Activity() {
     private fun enterImmersive() {
         if (Build.VERSION.SDK_INT >= 30) {
             window.setDecorFitsSystemWindows(false)
-            window.insetsController?.let {
+            window.decorView.windowInsetsController?.let {
                 it.hide(WindowInsets.Type.systemBars())
                 it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             }
