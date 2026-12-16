@@ -1,27 +1,27 @@
 WINDOW MANAGER WINDOWS (dumpsys window windows)
-  Window #0 Window{aba1e6e u0 pip-dismiss-overlay}:
-    mDisplayId=0 rootTaskId=1 mSession=Session{9e2ebbd 715:u0a10157} mClient=android.os.BinderProxy@6136a70
+  Window #0 Window{7761b6a u0 pip-dismiss-overlay}:
+    mDisplayId=0 rootTaskId=1 mSession=Session{7b3027a 692:u0a10157} mClient=android.os.BinderProxy@5fb880c
     mOwnerUid=10157 showForAllUsers=true package=com.android.systemui appop=NONE
-    mAttrs={(0,70)(fillx250) sim={adjust=pan} ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+    mAttrs={(0,390)(fillx250) sim={adjust=pan} ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
       fl=NOT_FOCUSABLE NOT_TOUCHABLE LAYOUT_IN_SCREEN
       pfl=SHOW_FOR_ALL_USERS FIT_INSETS_CONTROLLED}
-    Requested w=320 h=250 mLayoutSeq=89
-    mBaseLayer=251000 mSubLayer=0    mToken=WindowToken{352a1e9 android.os.BinderProxy@6136a70}
+    Requested w=640 h=250 mLayoutSeq=115
+    mBaseLayer=251000 mSubLayer=0    mToken=WindowToken{4d4c555 android.os.BinderProxy@5fb880c}
     mViewVisibility=0x4 mHaveFrame=true mObscured=false
     mSeq=0 mSystemUiVisibility=0x0
     mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
-    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w640dp h296dp 160dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 640, 320) mAppBounds=Rect(0, 0 - 640, 320) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.27}
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.91}
     mLastReportedConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined}}
     mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
-    Frames: containing=[0,0][640,320] parent=[0,0][640,320]
-        display=[0,0][640,320]
-        content=[0,70][640,320] visible=[0,70][640,320]
-        decor=[0,0][640,320]
-    mFrame=[0,70][640,320] last=[0,0][0,0]
+    Frames: containing=[0,0][320,640] parent=[0,0][320,640]
+        display=[0,0][320,640]
+        content=[0,390][320,640] visible=[0,390][320,640]
+        decor=[0,0][320,640]
+    mFrame=[0,390][320,640] last=[0,0][0,0]
      cutout=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}} last=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}}
     Cur insets: content=[0,0][0,0] visible=[0,0][0,0] stable=[0,0][0,0]    Lst insets: content=[0,0][0,0] visible=[0,0][0,0] stable=[0,0][0,0]
      surface=[0,0][0,0]
-    WindowStateAnimator{2794075 pip-dismiss-overlay}:
+    WindowStateAnimator{559c8fc pip-dismiss-overlay}:
       mDrawState=NO_SURFACE       mLastHidden=false
       mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0] mLastClipRect=[0,0][0,0]
       mShownAlpha=0.0 mAlpha=1.0 mLastAlpha=0.0
@@ -30,19 +30,19 @@ WINDOW MANAGER WINDOWS (dumpsys window windows)
     isOnScreen=false
     isVisible=false
     mRequestedInsetsState: InsetsState: {mDisplayFrame=Rect(0, 0 - 0, 0), mSources= {  }
-  Window #1 Window{19305e5 u0 NotificationShade}:
-    mDisplayId=0 rootTaskId=1 mSession=Session{9e2ebbd 715:u0a10157} mClient=android.os.BinderProxy@f7f7d44
+  Window #1 Window{fdde7d0 u0 NotificationShade}:
+    mDisplayId=0 rootTaskId=1 mSession=Session{7b3027a 692:u0a10157} mClient=android.os.BinderProxy@2f72882
     mOwnerUid=10157 showForAllUsers=true package=com.android.systemui appop=NONE
     mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=resize} layoutInDisplayCutoutMode=always ty=2040 fmt=TRANSLUCENT
       fl=NOT_FOCUSABLE TOUCHABLE_WHEN_WAKING WATCH_OUTSIDE_TOUCH SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
       pfl=COLOR_SPACE_AGNOSTIC BEHAVIOR_CONTROLLED FIT_INSETS_CONTROLLED
       bhv=SHOW_TRANSIENT_BARS_BY_SWIPE}
-    Requested w=320 h=640 mLayoutSeq=22
-    mBaseLayer=191000 mSubLayer=0    mToken=WindowToken{b220fae android.os.BinderProxy@fe57e57}
+    Requested w=320 h=640 mLayoutSeq=25
+    mBaseLayer=191000 mSubLayer=0    mToken=WindowToken{8200b93 android.os.BinderProxy@c1bf7cd}
     mViewVisibility=0x4 mHaveFrame=true mObscured=false
     mSeq=0 mSystemUiVisibility=0x0
     mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
-    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w640dp h296dp 160dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 640, 320) mAppBounds=Rect(0, 0 - 640, 320) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.27}
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.91}
     mLastReportedConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined}}
     mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
     Frames: containing=[0,0][320,640] parent=[0,0][320,640]
@@ -53,7 +53,7 @@ WINDOW MANAGER WINDOWS (dumpsys window windows)
      cutout=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}} last=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}}
     Cur insets: content=[0,0][0,0] visible=[0,0][0,0] stable=[0,24][0,0]    Lst insets: content=[0,0][0,0] visible=[0,0][0,0] stable=[0,24][0,0]
      surface=[0,0][0,0]
-    WindowStateAnimator{ec2480a NotificationShade}:
+    WindowStateAnimator{15f8b85 NotificationShade}:
       mDrawState=NO_SURFACE       mLastHidden=false
       mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0] mLastClipRect=[0,0][0,0]
       mShownAlpha=0.0 mAlpha=1.0 mLastAlpha=0.0
@@ -62,75 +62,110 @@ WINDOW MANAGER WINDOWS (dumpsys window windows)
     isOnScreen=false
     isVisible=false
     mRequestedInsetsState: InsetsState: {mDisplayFrame=Rect(0, 0 - 0, 0), mSources= {  }
-  Window #2 Window{ecab47 u0 StatusBar}:
-    mDisplayId=0 rootTaskId=1 mSession=Session{9e2ebbd 715:u0a10157} mClient=android.os.BinderProxy@a731b61
+  Window #2 Window{88d5385 u0 StatusBar}:
+    mDisplayId=0 rootTaskId=1 mSession=Session{7b3027a 692:u0a10157} mClient=android.os.BinderProxy@5b5cdef
     mOwnerUid=10157 showForAllUsers=true package=com.android.systemui appop=NONE
     mAttrs={(0,0)(fillx24) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=STATUS_BAR fmt=TRANSLUCENT
       fl=NOT_FOCUSABLE SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
       pfl=COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED}
-    Requested w=640 h=24 mLayoutSeq=98
-    mBaseLayer=171000 mSubLayer=0    mToken=WindowToken{3606686 android.os.BinderProxy@d1c7ec8}
+    Requested w=320 h=24 mLayoutSeq=119
+    mBaseLayer=171000 mSubLayer=0    mToken=WindowToken{901b0fc android.os.BinderProxy@4f34ace}
     mViewVisibility=0x0 mHaveFrame=true mObscured=false
     mSeq=0 mSystemUiVisibility=0x0
     mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
-    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w640dp h296dp 160dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 640, 320) mAppBounds=Rect(0, 0 - 640, 320) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.27}
-    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w640dp h296dp 160dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 640, 320) mAppBounds=Rect(0, 0 - 640, 320) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.27}
-    mHasSurface=true isReadyForDisplay()=false mWindowRemovalAllowed=false
-    Frames: containing=[0,0][640,320] parent=[0,0][640,320]
-        display=[0,0][640,320]
-        content=[0,0][640,24] visible=[0,0][640,24]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.91}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.91}
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+    Frames: containing=[0,0][320,640] parent=[0,0][320,640]
+        display=[0,0][320,640]
+        content=[0,0][320,24] visible=[0,0][320,24]
         decor=[0,0][0,0]
-    mFrame=[0,0][640,24] last=[0,0][640,24]
+    mFrame=[0,0][320,24] last=[0,0][320,24]
      cutout=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}} last=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}}
     Cur insets: content=[0,0][0,0] visible=[0,0][0,0] stable=[0,0][0,0]    Lst insets: content=[0,0][0,0] visible=[0,0][0,0] stable=[0,0][0,0]
      surface=[0,0][0,0]
     ContainerAnimator:
-      mLeash=Surface(name=Surface(name=ecab47 StatusBar)/@0xacd6d57 - animation-leash)/@0xc67e87b mAnimationType=32
-      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@b35a698
+      mLeash=Surface(name=Surface(name=88d5385 StatusBar)/@0xb227228 - animation-leash)/@0xf1dda mAnimationType=32
+      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@224520b
         ControlAdapter
-         mCapturedLeash=Surface(name=Surface(name=ecab47 StatusBar)/@0xacd6d57 - animation-leash)/@0xc67e87b    WindowStateAnimator{2a6ef1 StatusBar}:
-       mAnimationIsEntrance=true      mSurface=Surface(name=StatusBar)/@0x8c2fbbf
-      Surface: shown=true layer=0 alpha=1.0 rect=(0.0,0.0) 640 x 24 transform=(1.0, 0.0, 1.0, 0.0)
+         mCapturedLeash=Surface(name=Surface(name=88d5385 StatusBar)/@0xb227228 - animation-leash)/@0xf1dda    WindowStateAnimator{9f878e8 StatusBar}:
+       mAnimationIsEntrance=true      mSurface=Surface(name=StatusBar)/@0x53e3d66
+      Surface: shown=true layer=0 alpha=1.0 rect=(0.0,0.0) 320 x 24 transform=(1.0, 0.0, 1.0, 0.0)
       mDrawState=HAS_DRAWN       mLastHidden=false
-      mEnterAnimationPending=false      mSystemDecorRect=[0,0][640,24] mLastClipRect=[0,0][640,24]
-    mLastFreezeDuration=+31s184ms
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][320,24] mLastClipRect=[0,0][320,24]
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null finishedFrameNumber=37
+    isOnScreen=true
+    isVisible=true
+    mRequestedInsetsState: InsetsState: {mDisplayFrame=Rect(0, 0 - 0, 0), mSources= {  }
+  Window #3 Window{556f188 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
+    mDisplayId=0 rootTaskId=1 mSession=Session{80df879 1690:u0a10123} mClient=android.os.BinderProxy@2c4c92b
+    mOwnerUid=10123 showForAllUsers=false package=com.google.android.apps.nexuslauncher appop=NONE
+    mAttrs={(0,0)(fillxfill) gr=LEFT CENTER_HORIZONTAL sim={adjust=resize} layoutInDisplayCutoutMode=always ty=DRAWN_APPLICATION fmt=TRANSPARENT wanim=0x10302f2 alpha=0.0
+      fl=NOT_FOCUSABLE NOT_TOUCHABLE LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR WATCH_OUTSIDE_TOUCH SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=FORCE_DRAW_STATUS_BAR_BACKGROUND FIT_INSETS_CONTROLLED
+      vsysui=LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN
+      fitSides=}
+    Requested w=320 h=640 mLayoutSeq=119
+    mBaseLayer=21000 mSubLayer=0    mToken=ActivityRecord{b55c40 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+    mActivityRecord=ActivityRecord{b55c40 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+    mAppDied=false    drawnStateEvaluated=true    mightAffectAllDrawn=true
+    mViewVisibility=0x0 mHaveFrame=true mObscured=false
+    mSeq=0 mSystemUiVisibility=0x700
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} s.7}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} s.7}
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+    Frames: containing=[0,0][320,640] parent=[0,0][320,640]
+        display=[0,0][320,640]
+        content=[0,24][320,640] visible=[0,24][320,640]
+        decor=[0,0][320,640]
+    mFrame=[0,0][320,640] last=[0,0][320,640]
+     cutout=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}} last=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}}
+    Cur insets: content=[0,24][0,0] visible=[0,24][0,0] stable=[0,24][0,0]    Lst insets: content=[0,24][0,0] visible=[0,24][0,0] stable=[0,24][0,0]
+     surface=[0,0][0,0]
+    WindowStateAnimator{f125b01 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
+      mSurface=Surface(name=com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity)/@0x6513da6
+      Surface: shown=true layer=0 alpha=0.0 rect=(0.0,0.0) 320 x 640 transform=(1.0, 0.0, 1.0, 0.0)
+      mDrawState=HAS_DRAWN       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][320,640] mLastClipRect=[0,0][320,640]
+      mShownAlpha=0.0 mAlpha=0.0 mLastAlpha=0.0
     mForceSeamlesslyRotate=false seamlesslyRotate: pending=null finishedFrameNumber=0
     isOnScreen=true
-    isVisible=false
-    mRequestedInsetsState: InsetsState: {mDisplayFrame=Rect(0, 0 - 0, 0), mSources= {  }
-  Window #3 Window{dbe5321 u0 InputMethod}:
-    mDisplayId=0 rootTaskId=1 mSession=Session{773173b 1432:u0a10132} mClient=android.os.BinderProxy@fb6bd88
-    mOwnerUid=10132 showForAllUsers=false package=com.google.android.inputmethod.latin appop=NONE
+    isVisible=true
+    mRequestedInsetsState: InsetsState: {mDisplayFrame=Rect(0, 0 - 0, 0), mSources= { InsetsSource: {mType=ITYPE_STATUS_BAR, mFrame=[0,0][320,24], mVisible=true} }
+  Window #4 Window{75a679b u0 InputMethod}:
+    mDisplayId=0 rootTaskId=1 mSession=Session{1fe20cc 1277:u0a10137} mClient=android.os.BinderProxy@940cfaa
+    mOwnerUid=10137 showForAllUsers=false package=com.google.android.inputmethod.latin appop=NONE
     mAttrs={(0,0)(fillxfill) gr=BOTTOM CENTER_VERTICAL sim={adjust=pan} ty=INPUT_METHOD fmt=TRANSPARENT wanim=0x1030056
       fl=NOT_FOCUSABLE LAYOUT_IN_SCREEN SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
       pfl=FIT_INSETS_CONTROLLED
       fitTypes=STATUS_BARS NAVIGATION_BARS
       fitSides=LEFT TOP RIGHT
       fitIgnoreVis}
-    Requested w=320 h=24 mLayoutSeq=91
+    Requested w=320 h=640 mLayoutSeq=57
     mIsImWindow=true mIsWallpaper=false mIsFloatingLayer=true mWallpaperVisible=false
-    mBaseLayer=151000 mSubLayer=0    mToken=WindowToken{7c339b8 android.os.Binder@871541b}
+    mBaseLayer=151000 mSubLayer=0    mToken=WindowToken{b472893 android.os.Binder@e049982}
     mViewVisibility=0x8 mHaveFrame=true mObscured=false
     mSeq=0 mSystemUiVisibility=0x0
-    mGivenContentInsets=[0,296][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mGivenContentInsets=[0,616][0,0] mGivenVisibleInsets=[0,0][0,0]
     mTouchableInsets=2 mGivenInsetsPending=false
-    touchable region=SkRegion((0,24,640,320))
-    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w640dp h296dp 160dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 640, 320) mAppBounds=Rect(0, 0 - 640, 320) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.27}
+    touchable region=SkRegion((0,24,320,640))
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.91}
     mLastReportedConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined}}
     mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
-    Frames: containing=[0,24][640,320] parent=[0,24][640,320]
-        display=[0,24][640,320]
-        content=[0,24][640,320] visible=[0,24][640,320]
-        decor=[0,0][640,320]
-    mFrame=[0,24][640,320] last=[0,616][320,640]
+    Frames: containing=[0,24][320,640] parent=[0,24][320,640]
+        display=[0,24][320,640]
+        content=[0,24][320,640] visible=[0,24][320,640]
+        decor=[0,0][320,640]
+    mFrame=[0,24][320,640] last=[0,0][0,0]
      cutout=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}} last=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}}
     Cur insets: content=[0,0][0,0] visible=[0,0][0,0] stable=[0,0][0,0]    Lst insets: content=[0,0][0,0] visible=[0,0][0,0] stable=[0,0][0,0]
      surface=[0,0][0,0]
     ContainerAnimator:
-      mLeash=Surface(name=Surface(name=dbe5321 InputMethod)/@0x92db5a0 - animation-leash)/@0xf44dad6 mAnimationType=32
-      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@2829157
+      mLeash=Surface(name=Surface(name=75a679b InputMethod)/@0xc3ad349 - animation-leash)/@0x5c403e7 mAnimationType=32
+      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@9503b94
         ControlAdapter
-         mCapturedLeash=Surface(name=Surface(name=dbe5321 InputMethod)/@0x92db5a0 - animation-leash)/@0xf44dad6    WindowStateAnimator{a2a9444 InputMethod}:
+         mCapturedLeash=Surface(name=Surface(name=75a679b InputMethod)/@0xc3ad349 - animation-leash)/@0x5c403e7    WindowStateAnimator{1c8a63d InputMethod}:
       mDrawState=NO_SURFACE       mLastHidden=false
       mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0] mLastClipRect=[0,0][0,0]
       mShownAlpha=0.0 mAlpha=1.0 mLastAlpha=0.0
@@ -139,95 +174,24 @@ WINDOW MANAGER WINDOWS (dumpsys window windows)
     isOnScreen=false
     isVisible=false
     mRequestedInsetsState: InsetsState: {mDisplayFrame=Rect(0, 0 - 0, 0), mSources= {  }
-  Window #4 Window{5cbe361 u0 com.pawar.skyboundhorizon/com.pawar.skyboundhorizon.MainActivity}:
-    mDisplayId=0 rootTaskId=9 mSession=Session{70a8906 3722:u0a10167} mClient=android.os.BinderProxy@ebb66c8
-    mOwnerUid=10167 showForAllUsers=false package=com.pawar.skyboundhorizon appop=NONE
-    mAttrs={(0,0)(fillxfill) sim={adjust=pan forwardNavigation} layoutInDisplayCutoutMode=shortEdges ty=BASE_APPLICATION fmt=TRANSLUCENT wanim=0x10302fe
-      fl=KEEP_SCREEN_ON LAYOUT_IN_SCREEN FULLSCREEN LAYOUT_INSET_DECOR SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
-      pfl=FORCE_DRAW_STATUS_BAR_BACKGROUND FIT_INSETS_CONTROLLED
-      vsysui=HIDE_NAVIGATION FULLSCREEN LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN IMMERSIVE_STICKY
-      bhv=SHOW_TRANSIENT_BARS_BY_SWIPE
-      fitSides=}
-    Requested w=640 h=320 mLayoutSeq=98
-    mBaseLayer=21000 mSubLayer=0    mToken=ActivityRecord{186067e u0 com.pawar.skyboundhorizon/.MainActivity t9}
-    mActivityRecord=ActivityRecord{186067e u0 com.pawar.skyboundhorizon/.MainActivity t9}
-    mAppDied=false    drawnStateEvaluated=true    mightAffectAllDrawn=true
-    mViewVisibility=0x0 mHaveFrame=true mObscured=false
-    mSeq=0 mSystemUiVisibility=0x1706
-    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
-    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w640dp h296dp 160dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 640, 320) mAppBounds=Rect(0, 0 - 640, 320) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_90} s.4}
-    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w640dp h296dp 160dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 640, 320) mAppBounds=Rect(0, 0 - 640, 320) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_90} s.4}
-    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
-    Frames: containing=[0,0][640,320] parent=[0,0][640,320]
-        display=[0,0][640,320]
-        content=[0,0][640,320] visible=[0,0][640,320]
-        decor=[0,0][640,320]
-    mFrame=[0,0][640,320] last=[0,0][640,320]
-     cutout=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}} last=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}}
-    Cur insets: content=[0,0][0,0] visible=[0,0][0,0] stable=[0,24][0,0]    Lst insets: content=[0,0][0,0] visible=[0,0][0,0] stable=[0,24][0,0]
-     surface=[0,0][0,0]
-    WindowStateAnimator{de6092d com.pawar.skyboundhorizon/com.pawar.skyboundhorizon.MainActivity}:
-      mSurface=Surface(name=com.pawar.skyboundhorizon/com.pawar.skyboundhorizon.MainActivity)/@0x78bce62
-      Surface: shown=true layer=0 alpha=1.0 rect=(0.0,0.0) 640 x 320 transform=(1.0, 0.0, 1.0, 0.0)
-      mDrawState=HAS_DRAWN       mLastHidden=false
-      mEnterAnimationPending=false      mSystemDecorRect=[0,0][640,320] mLastClipRect=[0,0][640,320]
-    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null finishedFrameNumber=0
-    isOnScreen=true
-    isVisible=true
-    mRequestedInsetsState: InsetsState: {mDisplayFrame=Rect(0, 0 - 0, 0), mSources= { InsetsSource: {mType=ITYPE_STATUS_BAR, mFrame=[0,0][640,24], mVisible=false} }
-  Window #5 Window{94467c3 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
-    mDisplayId=0 rootTaskId=1 mSession=Session{48d8003 1999:u0a10123} mClient=android.os.BinderProxy@59f9772
-    mOwnerUid=10123 showForAllUsers=false package=com.google.android.apps.nexuslauncher appop=NONE
-    mAttrs={(0,0)(fillxfill) gr=LEFT CENTER_HORIZONTAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=DRAWN_APPLICATION fmt=TRANSPARENT wanim=0x10302f2 alpha=0.0
-      fl=NOT_FOCUSABLE NOT_TOUCHABLE LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR WATCH_OUTSIDE_TOUCH SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
-      pfl=FORCE_DRAW_STATUS_BAR_BACKGROUND FIT_INSETS_CONTROLLED
-      vsysui=LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN
-      fitSides=}
-    Requested w=320 h=640 mLayoutSeq=76
-    mBaseLayer=21000 mSubLayer=0    mToken=ActivityRecord{acc3128 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
-    mActivityRecord=ActivityRecord{acc3128 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
-    mAppDied=false    drawnStateEvaluated=true    mightAffectAllDrawn=true
-    mViewVisibility=0x8 mHaveFrame=true mObscured=false
-    mSeq=0 mSystemUiVisibility=0x700
-    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
-    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w640dp h296dp 160dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 640, 320) mAppBounds=Rect(0, 0 - 640, 320) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_90} s.4}
-    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} s.2}
-    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
-    Frames: containing=[0,0][320,640] parent=[0,0][320,640]
-        display=[0,0][320,640]
-        content=[0,24][320,640] visible=[0,24][320,640]
-        decor=[0,0][320,640]
-    mFrame=[0,0][320,640] last=[0,0][320,640]
-     cutout=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}} last=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}}
-    Cur insets: content=[0,24][0,0] visible=[0,24][0,0] stable=[0,24][0,0]    Lst insets: content=[0,24][0,0] visible=[0,24][0,0] stable=[0,24][0,0]
-     surface=[0,0][0,0]
-    WindowStateAnimator{134ebf3 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
-      mDrawState=NO_SURFACE       mLastHidden=true
-      mEnterAnimationPending=false      mSystemDecorRect=[0,0][320,640] mLastClipRect=[0,0][320,640]
-      mShownAlpha=0.0 mAlpha=0.0 mLastAlpha=0.0
-    mOrientationChanging=false configOrientationChanging=true mAppFreezing=false mReportOrientationChanged=true
-    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null finishedFrameNumber=0
-    isOnScreen=false
-    isVisible=false
-    mRequestedInsetsState: InsetsState: {mDisplayFrame=Rect(0, 0 - 0, 0), mSources= {  }
-  Window #6 Window{6db5dc4 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
-    mDisplayId=0 rootTaskId=1 mSession=Session{b90cad2 944:u0a10153} mClient=android.os.BinderProxy@aba90d7
+  Window #5 Window{91e8165 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
+    mDisplayId=0 rootTaskId=1 mSession=Session{ac04d2e 912:u0a10153} mClient=android.os.BinderProxy@e456a5c
     mOwnerUid=10153 showForAllUsers=false package=com.google.android.apps.nexuslauncher appop=NONE
-    mAttrs={(0,0)(fillxfill) sim={adjust=pan} layoutInDisplayCutoutMode=always ty=BASE_APPLICATION fmt=TRANSPARENT wanim=0x10302f2
+    mAttrs={(0,0)(fillxfill) sim={adjust=pan forwardNavigation} layoutInDisplayCutoutMode=always ty=BASE_APPLICATION fmt=TRANSPARENT wanim=0x10302f2
       fl=LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR SHOW_WALLPAPER SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
       pfl=FORCE_DRAW_STATUS_BAR_BACKGROUND FIT_INSETS_CONTROLLED
       vsysui=LAYOUT_STABLE LAYOUT_HIDE_NAVIGATION LAYOUT_FULLSCREEN
       fitSides=}
-    Requested w=320 h=640 mLayoutSeq=76
-    mBaseLayer=21000 mSubLayer=0    mToken=ActivityRecord{acc3128 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
-    mActivityRecord=ActivityRecord{acc3128 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+    Requested w=320 h=640 mLayoutSeq=119
+    mBaseLayer=21000 mSubLayer=0    mToken=ActivityRecord{b55c40 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+    mActivityRecord=ActivityRecord{b55c40 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
     mAppDied=false    drawnStateEvaluated=true    mightAffectAllDrawn=true
-    mViewVisibility=0x8 mHaveFrame=true mObscured=false
+    mViewVisibility=0x0 mHaveFrame=true mObscured=false
     mSeq=0 mSystemUiVisibility=0x700
     mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
-    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w640dp h296dp 160dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 640, 320) mAppBounds=Rect(0, 0 - 640, 320) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_90} s.4}
-    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} s.2}
-    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} s.7}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} s.7}
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
     Frames: containing=[0,0][320,640] parent=[0,0][320,640]
         display=[0,0][320,640]
         content=[0,24][320,640] visible=[0,24][320,640]
@@ -236,71 +200,72 @@ WINDOW MANAGER WINDOWS (dumpsys window windows)
      cutout=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}} last=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}}
     Cur insets: content=[0,24][0,0] visible=[0,24][0,0] stable=[0,24][0,0]    Lst insets: content=[0,24][0,0] visible=[0,24][0,0] stable=[0,24][0,0]
      surface=[0,0][0,0]
-    WindowStateAnimator{45eb0b0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
-      mDrawState=NO_SURFACE       mLastHidden=true
+    WindowStateAnimator{5438e32 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
+      mSurface=Surface(name=com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity)/@0xfc2f783
+      Surface: shown=true layer=0 alpha=1.0 rect=(0.0,0.0) 320 x 640 transform=(1.0, 0.0, 1.0, 0.0)
+      mDrawState=HAS_DRAWN       mLastHidden=false
       mEnterAnimationPending=false      mSystemDecorRect=[0,0][320,640] mLastClipRect=[0,0][320,640]
-    mOrientationChanging=false configOrientationChanging=true mAppFreezing=false mReportOrientationChanged=true
     mForceSeamlesslyRotate=false seamlesslyRotate: pending=null finishedFrameNumber=0
     mWallpaperX=0.0 mWallpaperY=0.5
     mWallpaperXStep=0.33333334 mWallpaperYStep=1.0
-    isOnScreen=false
-    isVisible=false
-    mRequestedInsetsState: InsetsState: {mDisplayFrame=Rect(0, 0 - 0, 0), mSources= { InsetsSource: {mType=ITYPE_IME, mFrame=[0,0][0,0], mVisible=false} }
-  Window #7 Window{333102b u0 com.android.systemui.ImageWallpaper}:
-    mDisplayId=0 rootTaskId=1 mSession=Session{9e2ebbd 715:u0a10157} mClient=android.os.BinderProxy@887807a
+    isOnScreen=true
+    isVisible=true
+    mRequestedInsetsState: InsetsState: {mDisplayFrame=Rect(0, 0 - 0, 0), mSources= { InsetsSource: {mType=ITYPE_STATUS_BAR, mFrame=[0,0][320,24], mVisible=true}, InsetsSource: {mType=ITYPE_IME, mFrame=[0,0][0,0], mVisible=false} }
+  Window #6 Window{225529f u0 com.android.systemui.ImageWallpaper}:
+    mDisplayId=0 rootTaskId=1 mSession=Session{7b3027a 692:u0a10157} mClient=android.os.BinderProxy@ef0343e
     mOwnerUid=10157 showForAllUsers=false package=com.android.systemui appop=NONE
-    mAttrs={(0,0)(640x527) gr=TOP START CENTER layoutInDisplayCutoutMode=always ty=WALLPAPER fmt=RGBX_8888 wanim=0x103030e
+    mAttrs={(0,0)(776x640) gr=TOP START CENTER layoutInDisplayCutoutMode=always ty=WALLPAPER fmt=RGBX_8888 wanim=0x103030e
       fl=NOT_FOCUSABLE NOT_TOUCHABLE LAYOUT_IN_SCREEN LAYOUT_NO_LIMITS SCALED LAYOUT_INSET_DECOR}
-    Requested w=1243 h=1024 mLayoutSeq=85
-    mIsImWindow=false mIsWallpaper=true mIsFloatingLayer=true mWallpaperVisible=false
-    mBaseLayer=11000 mSubLayer=0    mToken=WallpaperWindowToken{d67bca1 token=android.os.Binder@ee5dd08}
+    Requested w=1243 h=1024 mLayoutSeq=119
+    mIsImWindow=false mIsWallpaper=true mIsFloatingLayer=true mWallpaperVisible=true
+    mBaseLayer=11000 mSubLayer=0    mToken=WallpaperWindowToken{a09891e token=android.os.Binder@dc74959}
     mViewVisibility=0x0 mHaveFrame=true mObscured=false
     mSeq=0 mSystemUiVisibility=0x0
     mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
-    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w640dp h296dp 160dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 640, 320) mAppBounds=Rect(0, 0 - 640, 320) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.27}
-    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w640dp h296dp 160dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 640, 320) mAppBounds=Rect(0, 0 - 640, 320) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.27}
-    mHasSurface=true isReadyForDisplay()=false mWindowRemovalAllowed=false
-    Frames: containing=[0,0][640,320] parent=[0,0][640,320]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.91}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.91}
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+    Frames: containing=[0,0][320,640] parent=[0,0][320,640]
         display=[-10000,-10000][10000,10000]
-        content=[0,0][640,320] visible=[0,0][640,320]
-        decor=[0,0][640,320]
-    mFrame=[0,0][640,527] last=[0,0][776,640]
+        content=[0,24][320,640] visible=[0,24][320,640]
+        decor=[0,0][320,640]
+    mFrame=[0,0][776,640] last=[0,0][776,640]
      cutout=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}} last=DisplayCutout{insets=Rect(0, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]}}
-    Cur insets: content=[0,0][0,207] visible=[0,0][0,207] stable=[0,24][0,207]    Lst insets: content=[0,0][0,207] visible=[0,0][0,207] stable=[0,24][0,207]
+    Cur insets: content=[0,24][456,0] visible=[0,24][456,0] stable=[0,24][456,0]    Lst insets: content=[0,24][456,0] visible=[0,24][456,0] stable=[0,24][456,0]
      surface=[0,0][0,0]
-    WindowStateAnimator{da8544f com.android.systemui.ImageWallpaper}:
-      mSurface=Surface(name=com.android.systemui.ImageWallpaper)/@0x4243dd5
-      Surface: shown=false layer=0 alpha=0.0 rect=(-32.0,-130.4) 1243 x 1024 transform=(0.5663717, 0.0, 0.5661133, 0.0)
-      mDrawState=READY_TO_SHOW       mLastHidden=true
-      mEnterAnimationPending=true      mSystemDecorRect=[0,0][0,0] mLastClipRect=[0,0][0,0]
-    mLastFreezeDuration=+31s556ms
+    WindowStateAnimator{fbf7d00 com.android.systemui.ImageWallpaper}:
+       mAnimationIsEntrance=true      mSurface=Surface(name=com.android.systemui.ImageWallpaper)/@0x8b045e9
+      Surface: shown=true layer=0 alpha=0.0 rect=(-16.0,-32.0) 1243 x 1024 transform=(0.6867257, 0.0, 0.6875, 0.0)
+      mDrawState=HAS_DRAWN       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0] mLastClipRect=[0,0][0,0]
+    mLastFreezeDuration=+19s641ms
     mForceSeamlesslyRotate=false seamlesslyRotate: pending=null finishedFrameNumber=0
-    mHScale=0.51488334 mVScale=0.51464844
+    mHScale=0.62429607 mVScale=0.625
     mWallpaperX=0.0 mWallpaperY=0.5
     mWallpaperXStep=0.33333334 mWallpaperYStep=1.0
     mWallpaperZoomOut=0.0
     isOnScreen=true
-    isVisible=false
+    isVisible=true
     mRequestedInsetsState: InsetsState: {mDisplayFrame=Rect(0, 0 - 0, 0), mSources= {  }
 
-  mGlobalConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w640dp h296dp 160dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 640, 320) mAppBounds=Rect(0, 0 - 640, 320) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.27}
+  mGlobalConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.91}
   mHasPermanentDpad=false
   mTopFocusedDisplayId=0
-  mInputMethodTarget in display# 0 Window{5cbe361 u0 com.pawar.skyboundhorizon/com.pawar.skyboundhorizon.MainActivity}
-  mInputMethodInputTarget in display# 0 Window{5cbe361 u0 com.pawar.skyboundhorizon/com.pawar.skyboundhorizon.MainActivity}
-  inputMethodControlTarget in display# 0 Window{5cbe361 u0 com.pawar.skyboundhorizon/com.pawar.skyboundhorizon.MainActivity}
+  mInputMethodTarget in display# 0 Window{91e8165 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  mInputMethodInputTarget in display# 0 Window{91e8165 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  inputMethodControlTarget in display# 0 Window{91e8165 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
   mInTouchMode=true
-  mLastDisplayFreezeDuration=0 due to Window{333102b u0 com.android.systemui.ImageWallpaper}
-  mLastWakeLockHoldingWindow=Window{5cbe361 u0 com.pawar.skyboundhorizon/com.pawar.skyboundhorizon.MainActivity} mLastWakeLockObscuringWindow=null
+  mLastDisplayFreezeDuration=0 due to new-config
+  mLastWakeLockHoldingWindow=null mLastWakeLockObscuringWindow=null
   mHighResTaskSnapshotScale=0.8
   SnapshotCache
-  mInputMethodWindow=Window{dbe5321 u0 InputMethod}
+  mInputMethodWindow=Window{75a679b u0 InputMethod}
   mTraversalScheduled=false
-  mHoldScreenWindow=Window{5cbe361 u0 com.pawar.skyboundhorizon/com.pawar.skyboundhorizon.MainActivity}
-  mObscuringWindow=null
+  mHoldScreenWindow=null
+  mObscuringWindow=Window{225529f u0 com.android.systemui.ImageWallpaper}
   mSystemBooted=true mDisplayEnabled=true
-  mTransactionSequence=136
-  mDisplayFrozen=false windows=0 client=false apps=0  mRotation=1  mLastOrientation=6
+  mTransactionSequence=156
+  mDisplayFrozen=false windows=0 client=false apps=0  mRotation=0  mLastOrientation=5
  waitingForConfig=false
   Animation settings: disabled=false window=0.0 transition=0.0 animator=0.0
   PolicyControl.sImmersiveStatusFilter=null
