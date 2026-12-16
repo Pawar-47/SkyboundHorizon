@@ -17,6 +17,9 @@ class CameraRig {
     var fov = Tuning.CAM_FOV
         private set
 
+    /** 1 normally, 0 when the player turns camera shake off in settings. */
+    var shakeScale = 1f
+
     private var shake = 0f
     private var time = 0f
 
@@ -35,7 +38,8 @@ class CameraRig {
     }
 
     fun addShake(amount: Float) {
-        shake = (shake + amount).coerceAtMost(1.4f)
+        if (shakeScale <= 0f) return
+        shake = (shake + amount * shakeScale).coerceAtMost(1.4f)
     }
 
     fun update(dt: Float, player: Player, groundY: Float, cinematic: Boolean) {

@@ -49,6 +49,7 @@ class MainActivity : Activity() {
     private var lastHealth = 1f
     private var lastShards = 0
     private var lowHealthSpoken = false
+    private var drakeSpoken = false
 
     private val poller = object : Runnable {
         override fun run() {
@@ -199,6 +200,14 @@ class MainActivity : Activity() {
             if (snapshot.shards > lastShards) {
                 hud.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             }
+            // The drake telegraph is drawn on the canvas HUD, so a screen reader is told once
+            // when a strike becomes incoming, and again on the next drake after a pause.
+            val threatened = snapshot.threat >= 0.08f
+            if (threatened && !drakeSpoken) {
+                drakeSpoken = true
+                hud.announceForAccessibility("Storm drake incoming, roll to evade")
+            }
+            if (!threatened) drakeSpoken = false
             // Screen readers cannot see the canvas HUD, so a drop in health is spoken once.
             if (hurt && snapshot.health < 0.3f && !lowHealthSpoken) {
                 lowHealthSpoken = true

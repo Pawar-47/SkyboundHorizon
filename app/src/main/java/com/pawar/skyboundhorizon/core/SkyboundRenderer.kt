@@ -366,6 +366,8 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
     private var renderedFrames = 0
 
     private fun stepSimulation(dt: Float) {
+        // impact shake honours the settings toggle, for motion-sensitive players
+        cameraRig.shakeScale = if (save.shake) 1f else 0f
         // A short freeze on an impact gives it weight. The camera and the HUD keep moving,
         // only the flight and its timers hold still, and the longest freeze wins when a
         // pickup and a strike land together.

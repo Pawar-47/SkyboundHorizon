@@ -114,7 +114,7 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
   the safe area, so the compass, threat banner, biome pill and controls never overlap on a
   short or wide screen.
 - Programmatic screens with a shared design system: title over the live 3D world, loading,
-  pause, results, settings (quality preset, pitch mode, sound, sensitivity), the Sanctuary hub
+  pause, results, settings (quality preset, pitch mode, sound, camera shake, sensitivity), the Sanctuary hub
   with **Workshop** (four shard upgrades, five levels each: Wing Strength, Tailwind, Ember Skin,
   Keen Eye), **Customise** (six plumage variants, one more unlocked every second level),
   **Encyclopedia** (the seven skies and their hazards) and the **Sky map**.
@@ -143,11 +143,11 @@ Honest list:
    floor for the cottages). The village and Bestiary geometry comes from `.gltf` + `.bin` pairs
    without their texture sets: they are drawn in per-piece stone, timber and clay colours.
 2. Abilities beyond boost/dive/roll as flight abilities (the Workshop upgrades are in).
-3. **Verification**: the commits after `c2d57ad` (HD grass/rock sets, sky moods and popup
-   sounds, sky spires, real bird GLBs, the rest of the UI pack, flight motes, village camps,
-   the Sky Kingdom flock, the Bestiary drake lanes and the village cottages) have not been
-   compiled or run yet. CI compiles, unit tests and launches the APK on the emulator once
-   they are pushed.
+3. **Verification**: the recent batches (HD grass/rock sets, sky moods and popup sounds, sky
+   spires, real bird GLBs, the rest of the UI pack, flight motes, village camps, the Sky Kingdom
+   flock, the Bestiary drake lanes, the village cottages, the mote-field compile fixes and the
+   camera-shake setting) are verified by the CI run on the latest push: it compiles, runs the
+   unit tests and launches the APK on the emulator.
 
 ## Credits
 

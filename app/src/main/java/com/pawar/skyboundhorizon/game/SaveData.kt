@@ -44,6 +44,11 @@ class SaveData(context: Context) {
         get() = prefs.getBoolean("audio", true)
         set(value) = prefs.edit().putBoolean("audio", value).apply()
 
+    /** Impact camera shake; off for motion-sensitive players. The HUD warning stays visible. */
+    var shake: Boolean
+        get() = prefs.getBoolean("shake", true)
+        set(value) = prefs.edit().putBoolean("shake", value).apply()
+
     var plumage: Int
         get() = prefs.getInt("plumage", 0)
         set(value) = prefs.edit().putInt("plumage", value).apply()

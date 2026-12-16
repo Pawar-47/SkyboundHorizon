@@ -72,22 +72,27 @@ class Motes(val capacity: Int = DEFAULT_CAPACITY) {
 
     /** Advances every mote; a dead mote keeps its last slot until it is reused. */
     fun update(dt: Float) {
-        val step = dt.coerceIn(0f, 0.1f)
-        if (step <= 0f) return
-        for (i in 0 until capacity) {
-            if (life[i] <= 0f) continue
-            life[i] -= step
-            if (life[i] <= 0f) {
-                life[i] = 0f
-                continue
+        // sub-step so a long frame advances the full delta instead of dropping the part
+        // past the physics step; nothing larger than half a second is ever honoured
+        var remaining = dt.coerceIn(0f, 0.5f)
+        while (remaining > 0f) {
+            val step = if (remaining > 0.1f) 0.1f else remaining
+            remaining -= step
+            for (i in 0 until capacity) {
+                if (life[i] <= 0f) continue
+                life[i] -= step
+                if (life[i] <= 0f) {
+                    life[i] = 0f
+                    continue
+                }
+                x[i] += vx[i] * step
+                y[i] += vy[i] * step
+                z[i] += vz[i] * step
+                val keep = (1f - DRAG * step).coerceIn(0f, 1f)
+                vx[i] *= keep
+                vy[i] *= keep
+                vz[i] *= keep
             }
-            x[i] += vx[i] * step
-            y[i] += vy[i] * step
-            z[i] += vz[i] * step
-            val keep = (1f - DRAG * step).coerceIn(0f, 1f)
-            vx[i] *= keep
-            vy[i] *= keep
-            vz[i] *= keep
         }
         recomputeAlive()
     }

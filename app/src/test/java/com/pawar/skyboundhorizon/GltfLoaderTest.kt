@@ -148,9 +148,10 @@ class GltfLoaderTest {
     fun translateThenRotateComposesInOrder() {
         val t = floatArrayOf(1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f, 0f, 5f, 0f, 0f, 1f)
         val s = floatArrayOf(2f, 0f, 0f, 0f, 0f, 2f, 0f, 0f, 0f, 0f, 2f, 0f, 0f, 0f, 0f, 1f)
-        // translation * scale: the point is scaled first, then moved
+        // translation * scale, the glTF node order: the point is scaled first, then moved,
+        // so the composed translation stays 5 and the scale stays 2
         val m = GltfLoader.mul(t, s)
-        assertEquals(10f, m[12], 1e-5f)
+        assertEquals(5f, m[12], 1e-5f)
         assertEquals(2f, m[0], 1e-5f)
     }
 

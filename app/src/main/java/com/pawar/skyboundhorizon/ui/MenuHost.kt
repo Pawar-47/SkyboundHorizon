@@ -373,6 +373,17 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         col.addView(sound, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         col.addView(Ui.spacer(context, 14f))
 
+        col.addView(Ui.label(context, "MOTION", 10.5f, Ui.TEXT_DIM, false, 0.18f))
+        col.addView(Ui.spacer(context, 8f))
+        val shakeBtn = Ui.button(context, if (save.shake) "Camera shake on" else "Camera shake off")
+        shakeBtn.setOnClickListener {
+            save.shake = !save.shake
+            Sfx.select()
+            shakeBtn.text = if (save.shake) "CAMERA SHAKE ON" else "CAMERA SHAKE OFF"
+        }
+        col.addView(shakeBtn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        col.addView(Ui.spacer(context, 14f))
+
         col.addView(Ui.label(context, "STICK SENSITIVITY", 10.5f, Ui.TEXT_DIM, false, 0.18f))
         col.addView(Ui.spacer(context, 8f))
         val sensitivityRow = LinearLayout(context)
