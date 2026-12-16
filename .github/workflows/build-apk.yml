@@ -60,18 +60,30 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y -qq imagemagick ffmpeg
           fi
-          mkdir -p app/src/main/assets/hd app/src/main/assets/ambient
+          mkdir -p app/src/main/assets/hd app/src/main/assets/ambient \
+            app/src/main/assets/birds app/src/main/assets/audio app/src/main/assets/village
+          # Every conversion is best effort: the big source packs are only in the checkout when
+          # the build runs with Assets/ present, so a missing source warns and the game keeps
+          # its procedural fallback instead of failing the build.
           # Sky: the EveningSky HDRI (2K EXR) -> 1024x512 Radiance .hdr, decoded on the phone.
-          # Best effort: if the delegate cannot read EXR the procedural sky stays in use.
-          if convert "Assets/EveningSkyHDRI049A_2K/EveningSkyHDRI049A_2K_HDR.exr" \
-              -resize 1024x512! -depth 16 hdr:app/src/main/assets/hd/sky.hdr; then
-            ls -l app/src/main/assets/hd/sky.hdr
-          else
-            echo "::warning::HDRI conversion failed; the procedural sky stays in use"
-            rm -f app/src/main/assets/hd/sky.hdr
-          fi
+          convert_hdri() {
+            if [ -f "$1" ] && convert "$1" -resize 1024x512! -depth 16 hdr:"$2"; then
+              ls -l "$2"
+            else
+              echo "::warning::$2 not converted; the procedural sky stays in use"
+              rm -f "$2"
+            fi
+          }
+          convert_hdri "Assets/EveningSkyHDRI049A_2K/EveningSkyHDRI049A_2K_HDR.exr" app/src/main/assets/hd/sky.hdr
           # Real 2K PBR sets downscaled for the phone (albedo, normal, roughness).
-          tex() { convert "$1" -resize "$3x$3!" -strip -define png:compression-level=9 "$2"; }
+          tex() {
+            if [ -f "$1" ] && convert "$1" -resize "$3x$3!" -strip -define png:compression-level=9 "$2"; then
+              ls -l "$2"
+            else
+              echo "::warning::$2 not converted; the procedural bake is used"
+              rm -f "$2"
+            fi
+          }
           G="Assets/Ground048_2K-PNG"
           tex "$G/Ground048_2K-PNG_Color.png"      app/src/main/assets/hd/ground_albedo.png 1024
           tex "$G/Ground048_2K-PNG_NormalGL.png"   app/src/main/assets/hd/ground_normal.png 1024
@@ -89,10 +101,16 @@ jobs:
           tex "$R7/Rocks007_2K-PNG_NormalGL.png"   app/src/main/assets/hd/rock_normal.png 512
           tex "$R7/Rocks007_2K-PNG_Roughness.png"  app/src/main/assets/hd/rock_rough.png 512
           # Forest ambience: the 27 MB WAV becomes a small OGG Vorbis loop.
-          ffmpeg -y -loglevel error -i "Assets/Clement Panchout_ Forest Of A Thousand Masks.wav" \
-            -c:a libvorbis -q:a 3 -ac 2 -ar 44100 app/src/main/assets/ambient/forest.ogg
-          # Real bird GLBs for the storm drakes (owl and vulture), read by GltfLoader on the phone.
-          mkdir -p app/src/main/assets/birds
+          if [ -f "Assets/Clement Panchout_ Forest Of A Thousand Masks.wav" ]; then
+            if ffmpeg -y -loglevel error -i "Assets/Clement Panchout_ Forest Of A Thousand Masks.wav" \
+                -c:a libvorbis -q:a 3 -ac 2 -ar 44100 app/src/main/assets/ambient/forest.ogg; then
+              ls -l app/src/main/assets/ambient/forest.ogg
+            else
+              echo "::warning::forest.ogg not encoded; the forest stays silent"
+            fi
+          else
+            echo "::warning::the forest ambience WAV is not in Assets/; the forest stays silent"
+          fi
           copy_glb() {
             if [ -f "$1" ]; then
               if [ "$(stat -c %s "$1")" -le 10485760 ]; then

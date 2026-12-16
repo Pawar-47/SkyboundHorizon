@@ -5,8 +5,77 @@ local.properties
 .idea/
 .DS_Store
 
-# Third-party asset packs staged in the project folder (too large to version)
-Assets/
+# Third-party asset packs staged in the project folder. The full packs are too large
+# to version, so only the source files the CI-built APK ships are tracked: the nine bird
+# GLBs, the two Bestiary monsters, the twelve Medieval Village pieces, the remaining
+# JDSherbert UI sounds, the EveningSky HDRI, the forest ambience WAV and the 2K albedo,
+# normal and roughness maps of the ground, grass, rock and bark sets. CI downscales and
+# converts them into app/src/main/assets/. The rest of every pack stays on the device.
+Assets/*
+# Bird GLBs (top level of Assets/)
+!Assets/*.glb
+# Bestiary monsters (the last two storm-drake lanes)
+!Assets/Bestiary - Dungeon Monsters Kit?Standard?/
+Assets/Bestiary - Dungeon Monsters Kit?Standard?/*
+!Assets/Bestiary - Dungeon Monsters Kit?Standard?/Exports/
+Assets/Bestiary - Dungeon Monsters Kit?Standard?/Exports/*
+!Assets/Bestiary - Dungeon Monsters Kit?Standard?/Exports/GLB ?Godot-Unreal?/
+Assets/Bestiary - Dungeon Monsters Kit?Standard?/Exports/GLB ?Godot-Unreal?/*
+!Assets/Bestiary - Dungeon Monsters Kit?Standard?/Exports/GLB ?Godot-Unreal?/*.glb
+# Medieval Village pieces (camps and cottages in the near chunks)
+!Assets/Medieval Village MegaKit?Standard?/
+Assets/Medieval Village MegaKit?Standard?/*
+!Assets/Medieval Village MegaKit?Standard?/glTF/
+Assets/Medieval Village MegaKit?Standard?/glTF/*
+!Assets/Medieval Village MegaKit?Standard?/glTF/Prop_Crate.*
+!Assets/Medieval Village MegaKit?Standard?/glTF/Prop_Wagon.*
+!Assets/Medieval Village MegaKit?Standard?/glTF/Prop_Brick1.*
+!Assets/Medieval Village MegaKit?Standard?/glTF/Prop_WoodenFence_Single.*
+!Assets/Medieval Village MegaKit?Standard?/glTF/Prop_Vine1.*
+!Assets/Medieval Village MegaKit?Standard?/glTF/Prop_Chimney2.*
+!Assets/Medieval Village MegaKit?Standard?/glTF/Wall_Plaster_Straight.*
+!Assets/Medieval Village MegaKit?Standard?/glTF/Wall_Plaster_Window_Thin_Round.*
+!Assets/Medieval Village MegaKit?Standard?/glTF/Wall_Plaster_Door_Round.*
+!Assets/Medieval Village MegaKit?Standard?/glTF/Door_1_Round.*
+!Assets/Medieval Village MegaKit?Standard?/glTF/Roof_RoundTiles_4x4.*
+!Assets/Medieval Village MegaKit?Standard?/glTF/Floor_WoodDark.*
+# The rest of the JDSherbert UI sounds (cancel, cursor, swipe)
+!Assets/JDSherbert - Ultimate UI SFX Pack ?FREE?/
+Assets/JDSherbert - Ultimate UI SFX Pack ?FREE?/*
+!Assets/JDSherbert - Ultimate UI SFX Pack ?FREE?/Stereo/
+Assets/JDSherbert - Ultimate UI SFX Pack ?FREE?/Stereo/*
+!Assets/JDSherbert - Ultimate UI SFX Pack ?FREE?/Stereo/ogg/
+Assets/JDSherbert - Ultimate UI SFX Pack ?FREE?/Stereo/ogg/*
+!Assets/JDSherbert - Ultimate UI SFX Pack ?FREE?/Stereo/ogg/* - Cancel - *.ogg
+!Assets/JDSherbert - Ultimate UI SFX Pack ?FREE?/Stereo/ogg/* - Cursor - *.ogg
+!Assets/JDSherbert - Ultimate UI SFX Pack ?FREE?/Stereo/ogg/* - Swipe - *.ogg
+# EveningSky HDRI (converted to hd/sky.hdr by CI)
+!Assets/EveningSkyHDRI049A_2K/
+Assets/EveningSkyHDRI049A_2K/*
+!Assets/EveningSkyHDRI049A_2K/EveningSkyHDRI049A_2K_HDR.exr
+# Forest ambience WAV (converted to ambient/forest.ogg by CI)
+!Assets/Clement Panchout_ Forest Of A Thousand Masks.wav
+# Real 2K PBR sets (downscaled to 1024/512 by CI)
+!Assets/Ground048_2K-PNG/
+Assets/Ground048_2K-PNG/*
+!Assets/Ground048_2K-PNG/Ground048_2K-PNG_Color.png
+!Assets/Ground048_2K-PNG/Ground048_2K-PNG_NormalGL.png
+!Assets/Ground048_2K-PNG/Ground048_2K-PNG_Roughness.png
+!Assets/Grass005_2K-PNG/
+Assets/Grass005_2K-PNG/*
+!Assets/Grass005_2K-PNG/Grass005_2K-PNG_Color.png
+!Assets/Grass005_2K-PNG/Grass005_2K-PNG_NormalGL.png
+!Assets/Grass005_2K-PNG/Grass005_2K-PNG_Roughness.png
+!Assets/Rocks007_2K-PNG/
+Assets/Rocks007_2K-PNG/*
+!Assets/Rocks007_2K-PNG/Rocks007_2K-PNG_Color.png
+!Assets/Rocks007_2K-PNG/Rocks007_2K-PNG_NormalGL.png
+!Assets/Rocks007_2K-PNG/Rocks007_2K-PNG_Roughness.png
+!Assets/Bark001_2K-PNG/
+Assets/Bark001_2K-PNG/*
+!Assets/Bark001_2K-PNG/Bark001_2K-PNG_Color.png
+!Assets/Bark001_2K-PNG/Bark001_2K-PNG_NormalGL.png
+!Assets/Bark001_2K-PNG/Bark001_2K-PNG_Roughness.png
 
 # Filament toolchain downloaded by CI, and the .filamat files it produces
 tools/
