@@ -91,7 +91,23 @@ jobs:
           # Forest ambience: the 27 MB WAV becomes a small OGG Vorbis loop.
           ffmpeg -y -loglevel error -i "Assets/Clement Panchout_ Forest Of A Thousand Masks.wav" \
             -c:a libvorbis -q:a 3 -ac 2 -ar 44100 app/src/main/assets/ambient/forest.ogg
-          ls -lh app/src/main/assets/hd app/src/main/assets/ambient
+          # Real bird GLBs for the storm drakes (owl and vulture), read by GltfLoader on the phone.
+          mkdir -p app/src/main/assets/birds
+          copy_glb() {
+            if [ -f "$1" ]; then
+              if [ "$(stat -c %s "$1")" -le 6291456 ]; then
+                cp "$1" "$2"
+                ls -l "$2"
+              else
+                echo "::warning::$2 is larger than 6 MB; the sculpted bird stays in use"
+              fi
+            else
+              echo "::warning::$1 is missing; the sculpted bird stays in use"
+            fi
+          }
+          copy_glb "Assets/Owl by Poly by Google - eoAo21aoZHJ.glb" app/src/main/assets/birds/owl.glb
+          copy_glb "Assets/griffon-vulture.glb" app/src/main/assets/birds/vulture.glb
+          ls -lh app/src/main/assets/hd app/src/main/assets/ambient app/src/main/assets/birds
           du -sh app/src/main/assets
 
       - name: Set up Gradle

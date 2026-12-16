@@ -26,7 +26,7 @@ class BirdModel(
     private val renderables: RenderableManager,
     private val material: MaterialInstance,
     private val scale: Float = 1.0f,
-) {
+) : BirdActor {
 
     /**
      * Filament's TransformManager addresses components by *instance*, not by entity, so both are
@@ -57,7 +57,7 @@ class BirdModel(
     private val primaryDark = floatArrayOf(0.12f, 0.10f, 0.09f)
     private val primaryTip = floatArrayOf(0.70f, 0.62f, 0.52f)
 
-    var visible = true
+    override var visible = true
         set(value) {
             if (field == value && rootEntity != 0) return
             field = value
@@ -533,13 +533,13 @@ class BirdModel(
     /**
      * Places the bird using a right/up/forward basis, and animates the two segment flap.
      */
-    fun pose(
+    override fun pose(
         px: Float, py: Float, pz: Float,
         rx: Float, ry: Float, rz: Float,
         ux: Float, uy: Float, uz: Float,
         fx: Float, fy: Float, fz: Float,
         flapPhase: Float,
-        bank: Float = 0f,
+        bank: Float,
     ) {
         if (rootEntity == 0) return
         val s = scale
@@ -581,7 +581,7 @@ class BirdModel(
         m[8] *= s; m[9] *= s; m[10] *= s
     }
 
-    fun destroy() {
+    override fun destroy() {
         for (p in arrayOf(outerLeft, outerRight, innerLeft, innerRight, body)) {
             if (p == null) continue
             renderables.destroy(p.entity)

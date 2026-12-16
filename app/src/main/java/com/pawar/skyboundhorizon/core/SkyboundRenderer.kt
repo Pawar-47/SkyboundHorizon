@@ -22,9 +22,13 @@ import com.pawar.skyboundhorizon.game.SaveData
 import com.pawar.skyboundhorizon.game.Snapshot
 import com.pawar.skyboundhorizon.game.UiCommand
 import com.pawar.skyboundhorizon.game.Upgrades
+import com.pawar.skyboundhorizon.render.BirdActor
 import com.pawar.skyboundhorizon.render.BirdModel
 import com.pawar.skyboundhorizon.render.CollectibleField
+import com.pawar.skyboundhorizon.render.GltfBird
+import com.pawar.skyboundhorizon.render.GltfLoader
 import com.pawar.skyboundhorizon.render.MaterialLibrary
+import com.pawar.skyboundhorizon.render.ObjModel
 import com.pawar.skyboundhorizon.render.SkySystem
 import com.pawar.skyboundhorizon.render.WorldStreamer
 import com.pawar.skyboundhorizon.world.Biome
@@ -74,7 +78,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
     private var bird: BirdModel? = null
     private var collectibles: CollectibleField? = null
     private val predators = ArrayList<Predator>(2)
-    private val predatorModels = ArrayList<BirdModel>(2)
+    private val predatorModels = ArrayList<BirdActor>(2)
     private var threat = 0f
     private var hitStop = 0f
 
@@ -257,7 +261,8 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
                 player.right[0], player.right[1], player.right[2],
                 player.up[0], player.up[1], player.up[2],
                 player.forward[0], player.forward[1], player.forward[2],
-                flap
+                flap,
+                0f
             )
         }
 
@@ -336,18 +341,36 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         val base = mats.plumage ?: return
         val variant = mats.createBirdVariant(0.44f, 0.42f, 0.55f) ?: base
         for (i in 0 until 2) {
-            val model = BirdModel(
-                engine, scene,
-                engine.transformManager,
-                engine.renderableManager,
-                variant,
-                1.35f + i * 0.12f
-            )
-            model.create()
+            val glb = loadPredatorGlb(i)
+            val model: BirdActor = if (glb != null) {
+                // the real bird GLB, normalised to the drake's wingspan
+                GltfBird(
+                    engine, scene,
+                    engine.transformManager,
+                    engine.renderableManager,
+                    variant, glb, 0.80f
+                )
+            } else {
+                BirdModel(
+                    engine, scene,
+                    engine.transformManager,
+                    engine.renderableManager,
+                    variant,
+                    1.35f + i * 0.12f
+                ).also { it.create() }
+            }
             model.visible = false
             predators.add(Predator(i))
             predatorModels.add(model)
         }
+    }
+
+    /** The real bird for a drake lane (owl, then vulture), or null when it is not in the APK. */
+    private fun loadPredatorGlb(lane: Int): ObjModel? {
+        val name = if (lane % 2 == 0) "owl" else "vulture"
+        val model = GltfLoader.open(context.assets, "birds/$name.glb")
+        Diag.log("drake glb $name: ${if (model != null) "${model.positions.size / 3} verts" else "missing"}")
+        return model
     }
 
     private fun updatePredators(dt: Float) {
