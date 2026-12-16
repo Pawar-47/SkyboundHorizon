@@ -4,7 +4,7 @@
 material {
     name : mote,
     shadingModel : unlit,
-    blending : additive,
+    blending : add,
     culling : none,
     requires : [ uv0 ],
     parameters : [
