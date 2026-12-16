@@ -47,6 +47,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
     private val results = ConcurrentLinkedQueue<BakeResult>()
     private val completed = AtomicInteger(0)
     private var worker: Thread? = null
+    private var workers: List<Thread> = emptyList()
     @Volatile private var cancelled = false
 
     private var terrainMaterial: Material? = null
@@ -119,41 +120,58 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
     fun startBaking() {
         if (worker != null) return
         val startedAt = System.currentTimeMillis()
-        worker = Thread({
-            try {
-                // The bird comes first: the title screen only needs this one set, so the game
-                // starts flying while the (slower) world texture sets are still baking.
-                if (cancelled) return@Thread
-                results.add(BakeResult(KIND_PLUMAGE, TextureBaker.plumage(PLUMAGE_SIZE), null))
-                completed.incrementAndGet()
-                Diag.log("bake plumage ${elapsed(startedAt)}ms")
-
-                for (i in 0 until Biome.COUNT) {
-                    if (cancelled) return@Thread
-                    val biome = Biome.values()[i]
-                    val terrain = TextureBaker.terrain(biome, TERRAIN_SIZE)
-                    val canopy = TextureBaker.canopy(biome, CANOPY_SIZE)
-                    results.add(BakeResult(KIND_BIOME + i, terrain, canopy))
-                    completed.incrementAndGet()
-                    Diag.log("bake ${i + 2}/$TOTAL_JOBS ${biome.name.lowercase()} ${elapsed(startedAt)}ms")
+        // The world's sets are independent, so they bake across the phone's cores instead of
+        // one after another; the bird's plumage goes first on its own thread so the title
+        // screen appears while the slower world sets are still baking.
+        val jobs = Biome.COUNT + 2
+        val next = AtomicInteger(0)
+        val parallelism = (Runtime.getRuntime().availableProcessors() - 1).coerceIn(1, 4)
+        val threads = ArrayList<Thread>(parallelism)
+        for (index in 0 until parallelism) {
+            val t = Thread({
+                try {
+                    if (index == 0 && !cancelled) {
+                        results.add(BakeResult(KIND_PLUMAGE, TextureBaker.plumage(PLUMAGE_SIZE), null))
+                        completed.incrementAndGet()
+                        Diag.log("bake plumage ${elapsed(startedAt)}ms")
+                    }
+                    while (!cancelled) {
+                        val job = next.getAndIncrement()
+                        if (job >= jobs) break
+                        when {
+                            job < Biome.COUNT -> {
+                                val biome = Biome.values()[job]
+                                val terrain = TextureBaker.terrain(biome, TERRAIN_SIZE)
+                                val canopy = TextureBaker.canopy(biome, CANOPY_SIZE)
+                                results.add(BakeResult(KIND_BIOME + job, terrain, canopy))
+                                completed.incrementAndGet()
+                                Diag.log("bake ${job + 2}/$TOTAL_JOBS ${biome.name.lowercase()} ${elapsed(startedAt)}ms")
+                            }
+                            job == Biome.COUNT -> {
+                                results.add(BakeResult(KIND_BARK, TextureBaker.bark(BARK_SIZE), null))
+                                completed.incrementAndGet()
+                                Diag.log("bake bark ${elapsed(startedAt)}ms")
+                            }
+                            else -> {
+                                results.add(BakeResult(KIND_WATER, TextureBaker.waterNormal(WATER_SIZE), null))
+                                completed.incrementAndGet()
+                                Diag.log("bake done ${elapsed(startedAt)}ms")
+                            }
+                        }
+                    }
+                } catch (t: Throwable) {
+                    // A silent failure here would leave the loading screen up forever.
+                    Log.e(TAG, "Texture baking failed", t)
+                    Diag.fail("bake", t)
                 }
-                if (cancelled) return@Thread
-                results.add(BakeResult(KIND_BARK, TextureBaker.bark(BARK_SIZE), null))
-                completed.incrementAndGet()
-                Diag.log("bake bark ${elapsed(startedAt)}ms")
-                if (cancelled) return@Thread
-                results.add(BakeResult(KIND_WATER, TextureBaker.waterNormal(WATER_SIZE), null))
-                completed.incrementAndGet()
-                Diag.log("bake done ${elapsed(startedAt)}ms")
-            } catch (t: Throwable) {
-                // A silent failure here would leave the loading screen up forever.
-                Log.e(TAG, "Texture baking failed", t)
-                Diag.fail("bake", t)
+            }, "skybound-baker-$index").apply {
+                priority = Thread.NORM_PRIORITY - 1
+                start()
             }
-        }, "skybound-baker").apply {
-            priority = Thread.NORM_PRIORITY - 1
-            start()
+            threads.add(t)
         }
+        workers = threads
+        worker = threads[0]
     }
 
     private fun elapsed(since: Long): Long = System.currentTimeMillis() - since
@@ -411,6 +429,8 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
 
     fun destroy() {
         cancelled = true
+        for (t in workers) t.interrupt()
+        workers = emptyList()
         worker?.interrupt()
         worker = null
         for (mi in instances) engine.destroyMaterialInstance(mi)

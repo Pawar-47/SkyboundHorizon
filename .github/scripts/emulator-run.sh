@@ -30,6 +30,11 @@ adb shell input tap 142 190 || true
 sleep 12
 adb exec-out screencap -p > screen4.png || true
 
+# tap the pause button in the HUD (top right) to prove the pause menu opens over the flight
+adb shell input tap 616 48 || true
+sleep 2
+adb exec-out screencap -p > screen5.png || true
+
 adb logcat -d > logcat.txt || true
 adb shell dumpsys window windows > window.txt || true
 adb shell dumpsys activity activities > activity.txt || true

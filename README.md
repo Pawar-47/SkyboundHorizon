@@ -29,10 +29,11 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
 - **PBR materials** compiled from `app/src/main/materials/*.mat` by Filament's `matc` in CI
   (`terrain`, `foliage`, `bird`, `crystal`, `water`). Albedo/normal/roughness, vertex biome tint,
   distance fog, alpha-masked foliage, double-sided plumage.
-- Baked **procedural PBR texture sets at 256²/128²** on a worker thread while the game loads:
-  grass, rock, sand, snow, bark, leaf canopy, plumage, water normals — albedo + derived normal +
-  roughness, with GPU mip generation. The bird's plumage set is baked first, so the title screen
-  appears immediately and the world's sets stream in behind it.
+- Baked **procedural PBR texture sets at 256²/128²** while the game loads: grass, rock, sand,
+  snow, bark, leaf canopy, plumage, water normals — albedo + derived normal + roughness, with
+  GPU mip generation. The sets bake **in parallel across the phone's cores**, and the bird's
+  plumage set is baked first, so the title screen appears immediately and the world's sets
+  stream in behind it.
 - View pipeline: a directional **shadow map** (2048², PCF), **SSAO**, **bloom**, ACES tone
   mapping, temporal dithering, FXAA. The view gets its viewport from the surface size: Filament
   draws nothing at all while that viewport is empty.
@@ -56,14 +57,27 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
 - **Storm drake predators** with telegraphed strikes: they orbit, rear up for 1.5 s while the HUD
   flashes a warning and the screen edges pulse red, then commit to a dash that leads your flight
   path. Roll during the telegraph to slip it; take 26 % damage otherwise.
+- **Touch, keyboard and gamepad**: drag the left side of the screen to steer and hold the
+  right-hand buttons to boost, dive or roll. On a keyboard or controller, use WASD or the stick
+  to steer, Shift / R1 to boost, Ctrl / L1 to dive, Space / A to roll and Esc or P to pause.
+  Analogue triggers, a D-pad hat and a ±18 % stick deadzone are handled, and every held
+  control is released when a flight is paused, the window loses focus or a system dialog opens.
+- **Impact feedback**: a short 75 ms freeze on a predator strike and a 35 ms freeze with a
+  small camera kick on a shard pickup; the camera and the HUD keep moving through the freeze.
+  A damaged or shard pickup also gives a light haptic tick through the system haptic setting.
 - Sky shards spawn deterministically per world cell, bob and spin, and are picked up by proximity.
 
 **UI**
 - Custom Canvas HUD: health/stamina, compass ribbon with cardinal marks, score, shard count,
   level/XP, biome pill, altitude/speed readout, virtual stick, boost/dive/roll buttons with
   cooldown arcs, pause.
+- **Safe areas and scaling**: the HUD and every menu are laid out inside the display cutout and
+  the system gesture areas, the 3D view keeps drawing edge to edge behind them, and the pause
+  button and every menu button are at least a 48 dp touch target. The HUD is positioned from
+  the safe area, so the compass, threat banner, biome pill and controls never overlap on a
+  short or wide screen.
 - Programmatic screens with a shared design system: title over the live 3D world, loading,
-  pause, results, settings (quality preset, pitch mode, sensitivity), sanctuary.
+  pause, results, settings (quality preset, pitch mode, sound, sensitivity), sanctuary.
 - Persistent save: best score, shards, XP/level, flights, distance, settings.
 - If the renderer ever fails to start, a small monospace panel appears in the top-left with the
   failing step; a healthy start shows the game only.
@@ -72,14 +86,16 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
 
 Honest list, in the order it is coming:
 1. **More of the `Assets/` packs.** The KayKit forest kit is in the APK (trees, bushes, rocks,
-   grass + atlas) and the JDSherbert UI sounds are staged in `app/src/main/assets/audio/`.
-   Still unused: the 2K PBR sets (Bark001, Grass005, Ground048, Rocks007), the 9 bird GLBs
-   (Eagle/Owl/Crow/Heron/Vulture/…), the Bestiary monsters, the Medieval Village kit, the forest
-   ambience and the EveningSky HDRI. The remaining pieces need a CI conversion pass
-   (2K PNG → 1024, EXR → HDR, WAV → OGG) and a glTF loader for the .glb creatures.
+   grass + atlas) and the JDSherbert UI sounds are staged in `app/src/main/assets/audio/` and
+   played for menu press, open and back. Still unused: the 2K PBR sets (Bark001, Grass005,
+   Ground048, Rocks007), the 9 bird GLBs (Eagle/Owl/Crow/Heron/Vulture/…), the Bestiary
+   monsters, the Medieval Village kit, the forest ambience and the EveningSky HDRI. The
+   remaining pieces need a CI conversion pass (2K PNG → 1024, EXR → HDR, WAV → OGG) and a
+   glTF loader for the .glb creatures.
 2. Abilities beyond boost/dive/roll, and the workshop upgrades that spend shards.
 3. Customise (plumage variants), encyclopedia and the full sanctuary map screen.
-4. Audio playback wiring (the sound files are in the APK, nothing plays them yet).
+4. In-flight sound effects (pickups, strikes, wingbeats) and the forest ambience, played
+   beyond the menu sounds already wired.
 5. Sky mood per biome, floating sky-islands in the Sky Kingdom, particle systems, extra polish.
 
 ## Credits

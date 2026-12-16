@@ -73,6 +73,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
     private val predators = ArrayList<Predator>(2)
     private val predatorModels = ArrayList<BirdModel>(2)
     private var threat = 0f
+    private var hitStop = 0f
 
     private var started = false
     private var mode = Mode.LOADING
@@ -292,21 +293,33 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
     private var renderedFrames = 0
 
     private fun stepSimulation(dt: Float) {
+        // A short freeze on an impact gives it weight. The camera and the HUD keep moving,
+        // only the flight and its timers hold still, and the longest freeze wins when a
+        // pickup and a strike land together.
+        var simDt = dt
+        if (hitStop > 0f) {
+            hitStop -= dt
+            simDt = 0f
+        }
         val ground = field.height(player.pos[0], player.pos[2])
         val effective = if (mode == Mode.TITLE || mode == Mode.LOADING) autopilot(ground) else tunedInput()
-        player.update(dt, effective, ground)
+        player.update(simDt, effective, ground)
 
         if (mode == Mode.FLYING) {
-            elapsed += dt
+            elapsed += simDt
             collectibles?.let {
-                val got = it.update(dt, player.pos[0], player.pos[1], player.pos[2])
-                if (got > 0) runShards += got
+                val got = it.update(simDt, player.pos[0], player.pos[1], player.pos[2])
+                if (got > 0) {
+                    runShards += got
+                    cameraRig.addShake(0.12f)
+                    hitStop = maxOf(hitStop, 0.035f)
+                }
             }
-            updatePredators(dt)
+            updatePredators(simDt)
             if (player.crashed) finishFlight()
             if (player.lastDamage > 0f) cameraRig.addShake(0.25f)
         } else {
-            collectibles?.update(dt, player.pos[0], player.pos[1], player.pos[2])
+            collectibles?.update(simDt, player.pos[0], player.pos[1], player.pos[2])
             threat = 0f
         }
     }
@@ -348,6 +361,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
             if (p.update(dt, player, ground)) {
                 player.damage(0.26f)
                 cameraRig.addShake(0.95f)
+                hitStop = maxOf(hitStop, 0.075f)
                 if (player.crashed) finishFlight()
             }
             val dx = p.pos[0] - player.pos[0]
@@ -439,6 +453,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         for (p in predators) p.despawn()
         for (m in predatorModels) m.visible = false
         threat = 0f
+        hitStop = 0f
         mode = Mode.FLYING
         publishSnapshot()
     }
@@ -482,6 +497,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
                     for (p in predators) p.despawn()
                     for (m in predatorModels) m.visible = false
                     collectibles?.reset()
+                    hitStop = 0f
                     publishSnapshot()
                 }
                 UiCommand.APPLY_QUALITY -> configureView(save.quality)

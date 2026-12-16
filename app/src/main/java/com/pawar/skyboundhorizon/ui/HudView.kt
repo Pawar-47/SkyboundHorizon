@@ -46,6 +46,16 @@ class HudView(context: Context) : View(context) {
     private val panelRect = RectF()
     private val scoreRect = RectF()
     private val pauseRect = RectF()
+    private val pillRect = RectF()
+    private val compassRect = RectF()
+    private var compassCx = 0f
+    private var stickHomeX = 0f
+    private var stickHomeY = 0f
+    private var readoutY = 0f
+    private var safeL = 0f
+    private var safeT = 0f
+    private var safeR = 0f
+    private var safeB = 0f
     private var stickBaseX = 0f
     private var stickBaseY = 0f
     private var stickRadius = 0f
@@ -78,6 +88,8 @@ class HudView(context: Context) : View(context) {
     init {
         setWillNotDraw(false)
         isClickable = true
+        contentDescription = "Flight HUD. Drag the left side to steer, hold the right side to boost, " +
+            "dive or roll, and tap the top right to pause."
     }
 
     override fun onAttachedToWindow() {
@@ -95,23 +107,77 @@ class HudView(context: Context) : View(context) {
         w = width.toFloat()
         h = height.toFloat()
         dp = Ui.dp(context, 1f)
-        panelRect.set(16f * dp, 16f * dp, 250f * dp, 104f * dp)
-        pauseRect.set(w - 58f * dp, 16f * dp, w - 16f * dp, 58f * dp)
-        scoreRect.set(w - 268f * dp, 16f * dp, w - 70f * dp, 72f * dp)
-        stickBaseX = 104f * dp
-        stickBaseY = h - 104f * dp
-        stickRadius = 52f * dp
-        knobX = stickBaseX
-        knobY = stickBaseY
-        boostX = w - 92f * dp
-        boostY = h - 96f * dp
-        boostR = 46f * dp
-        rollX = w - 190f * dp
-        rollY = h - 62f * dp
-        rollR = 28f * dp
-        diveX = w - 92f * dp
-        diveY = h - 196f * dp
-        diveR = 28f * dp
+        arrange()
+    }
+
+    /** Insets from the display cutout and the system gesture areas, in pixels. */
+    fun setSafeArea(left: Int, top: Int, right: Int, bottom: Int) {
+        val l = left.toFloat()
+        val t = top.toFloat()
+        val r = right.toFloat()
+        val b = bottom.toFloat()
+        if (l == safeL && t == safeT && r == safeR && b == safeB) return
+        safeL = l; safeT = t; safeR = r; safeB = b
+        if (w > 0f) arrange()
+    }
+
+    /**
+     * Lays every element out from the safe area, so nothing sits under a notch, a gesture bar
+     * or a rounded corner, and keeps the pause button at a full 48 dp touch target.
+     */
+    private fun arrange() {
+        if (w <= 0f || h <= 0f) return
+        val m = 16f * dp
+        val left = m + safeL
+        val top = m + safeT
+        val right = w - m - safeR
+        val bottom = h - m - safeB
+        val height = bottom - top
+
+        // the touch controls first: the panels are laid out around them
+        stickRadius = minOf(52f * dp, height * 0.19f).coerceAtLeast(34f * dp)
+        stickHomeX = left + stickRadius + 34f * dp
+        stickHomeY = bottom - stickRadius - 34f * dp
+        boostR = minOf(46f * dp, height * 0.18f).coerceAtLeast(34f * dp)
+        boostX = right - boostR - 28f * dp
+        boostY = bottom - boostR - 32f * dp
+        rollR = minOf(28f * dp, boostR * 0.68f).coerceAtLeast(24f * dp)
+        rollX = boostX - boostR - rollR - 16f * dp
+        rollY = bottom - rollR - 14f * dp
+        diveR = rollR
+        diveX = boostX
+        diveY = boostY - boostR - diveR - 22f * dp
+
+        val vitalsW = minOf(234f * dp, (right - left) * 0.42f)
+        panelRect.set(left, top, left + vitalsW, top + 88f * dp)
+
+        // pause is a 48 dp target, the score panel sits to its left and matches its height
+        pauseRect.set(right - 48f * dp, top + 8f * dp, right, top + 56f * dp)
+        val scoreW = minOf(198f * dp, (right - left) * 0.36f)
+        val scoreRight = pauseRect.left - 10f * dp
+        scoreRect.set(scoreRight - scoreW, top, scoreRight, top + 64f * dp)
+
+        // the biome pill sits under the vitals, the compass fills the band beside it
+        val pillTop = panelRect.bottom + 8f * dp
+        val pillW = minOf(190f * dp, (right - left) * 0.34f)
+        pillRect.set(left, pillTop, left + pillW, pillTop + 30f * dp)
+        val bandLeft = pillRect.right + 12f * dp
+        val compassW = minOf(220f * dp, right - bandLeft)
+        if (compassW >= 120f * dp) {
+            compassCx = bandLeft + compassW * 0.5f
+            compassRect.set(compassCx - compassW * 0.5f, pillTop, compassCx + compassW * 0.5f, pillTop + 34f * dp)
+        } else {
+            compassCx = w * 0.5f
+            compassRect.setEmpty()
+        }
+        readoutY = bottom - 2f * dp
+
+        if (stickPointer < 0) {
+            stickBaseX = stickHomeX
+            stickBaseY = stickHomeY
+            knobX = stickHomeX
+            knobY = stickHomeY
+        }
     }
 
     // ------------------------------------------------------------------ input
@@ -172,10 +238,10 @@ class HudView(context: Context) : View(context) {
             stickPointer = -1
             stickVecX = 0f
             stickVecY = 0f
-            stickBaseX = 104f * dp
-            stickBaseY = h - 104f * dp
-            knobX = stickBaseX
-            knobY = stickBaseY
+            stickBaseX = stickHomeX
+            stickBaseY = stickHomeY
+            knobX = stickHomeX
+            knobY = stickHomeY
         }
         if (id == boostPointer) boostPointer = -1
         if (id == rollPointer) rollPointer = -1
@@ -241,14 +307,14 @@ class HudView(context: Context) : View(context) {
 
         val message = if (t > 0.72f) "STRIKE INBOUND  ·  ROLL TO EVADE" else "DRAKE ON YOUR TAIL"
         // below the compass ribbon, never over the vitals panel or the score
-        val y = 172f * dp
+        val top = compassRect.bottom + 8f * dp
         val half = minOf(150f * dp, w * 0.5f - 20f * dp)
-        val rect = RectF(w * 0.5f - half, y - 24f * dp, w * 0.5f + half, y + 8f * dp)
+        val rect = RectF(w * 0.5f - half, top, w * 0.5f + half, top + 30f * dp)
         fillStyle(Ui.translucent(0xFF3A0A12.toInt(), 0.55f + 0.35f * t))
         canvas.drawRoundRect(rect, 16f * dp, 16f * dp, fill)
         strokeStyle(Ui.translucent(Ui.DANGER, 0.5f + 0.4f * t), 1.4f)
         canvas.drawRoundRect(rect, 16f * dp, 16f * dp, stroke)
-        labelCentred(canvas, message, w * 0.5f, y, 10f * dp, Ui.DANGER, 0.16f)
+        labelCentred(canvas, message, w * 0.5f, top + 20f * dp, 10.5f * dp, Ui.DANGER, 0.16f)
     }
 
     private fun drawVitals(canvas: Canvas, snap: Snapshot) {
@@ -259,30 +325,24 @@ class HudView(context: Context) : View(context) {
 
         val left = panelRect.left + 14f * dp
         val barW = panelRect.width() - 28f * dp
-        label(canvas, "HEALTH", left, panelRect.top + 22f * dp, 8.5f * dp, Ui.TEXT_DIM, 0.18f)
+        label(canvas, "HEALTH", left, panelRect.top + 22f * dp, 9.5f * dp, Ui.TEXT_DIM, 0.18f)
         bar(canvas, left, panelRect.top + 28f * dp, barW, 9f * dp, snap.health, 0xFFFF6B7A.toInt(), 0xFFFF9B6B.toInt())
-        label(canvas, "STAMINA", left, panelRect.top + 58f * dp, 8.5f * dp, Ui.TEXT_DIM, 0.18f)
+        label(canvas, "STAMINA", left, panelRect.top + 58f * dp, 9.5f * dp, Ui.TEXT_DIM, 0.18f)
         bar(canvas, left, panelRect.top + 64f * dp, barW, 9f * dp, snap.stamina, Ui.ACCENT, 0xFF7CFFC9.toInt())
 
         // biome pill, level with the compass ribbon
-        val pillTop = panelRect.bottom + 8f * dp
-        val pill = RectF(panelRect.left, pillTop, panelRect.left + 200f * dp, pillTop + 30f * dp)
         fillStyle(0x99101828.toInt())
-        canvas.drawRoundRect(pill, 15f * dp, 15f * dp, fill)
+        canvas.drawRoundRect(pillRect, 15f * dp, 15f * dp, fill)
         strokeStyle(0x3360D9FF, 1f)
-        canvas.drawRoundRect(pill, 15f * dp, 15f * dp, stroke)
-        label(canvas, snap.biome.uppercase(), pill.left + 12f * dp, pill.top + 19.5f * dp, 9.5f * dp, Ui.ACCENT, 0.14f)
+        canvas.drawRoundRect(pillRect, 15f * dp, 15f * dp, stroke)
+        label(canvas, snap.biome.uppercase(), pillRect.left + 12f * dp, pillRect.top + 19.5f * dp, 10f * dp, Ui.ACCENT, 0.14f)
     }
 
     private fun drawCompass(canvas: Canvas, snap: Snapshot) {
-        val cx = w * 0.5f
-        // The top row belongs to the vitals panel and the score, so the ribbon sits just below
-        // them and takes only the room the biome pill leaves free.
-        val top = 112f * dp
-        val width = minOf(220f * dp, w - 400f * dp)
-        if (width < 120f * dp) return
-        val height = 34f * dp
-        val rect = RectF(cx - width * 0.5f, top, cx + width * 0.5f, top + height)
+        if (compassRect.isEmpty) return
+        val cx = compassCx
+        val rect = compassRect
+        val width = rect.width()
         fillStyle(0x8C0A1220.toInt())
         canvas.drawRoundRect(rect, 12f * dp, 12f * dp, fill)
         strokeStyle(0x2EFFFFFF, 1f)
@@ -344,11 +404,11 @@ class HudView(context: Context) : View(context) {
         strokeStyle(0x2EFFFFFF, 1f)
         canvas.drawRoundRect(scoreRect, 14f * dp, 14f * dp, stroke)
 
-        label(canvas, "SCORE", scoreRect.left + 14f * dp, scoreRect.top + 20f * dp, 8.5f * dp, Ui.TEXT_DIM, 0.18f)
-        label(canvas, Ui.comma(snap.score), scoreRect.left + 14f * dp, scoreRect.top + 48f * dp, 21f * dp, Ui.TEXT, 0.02f)
+        label(canvas, "SCORE", scoreRect.left + 14f * dp, scoreRect.top + 17f * dp, 9.5f * dp, Ui.TEXT_DIM, 0.18f)
+        label(canvas, Ui.comma(snap.score), scoreRect.left + 14f * dp, scoreRect.top + 44f * dp, 20f * dp, Ui.TEXT, 0.02f)
 
-        val shardCx = scoreRect.right - 74f * dp
-        val shardCy = scoreRect.centerY() - 2f * dp
+        val shardCx = scoreRect.right - 70f * dp
+        val shardCy = scoreRect.top + 30f * dp
         drawShard(canvas, shardCx, shardCy, 8f * dp)
         label(canvas, "${snap.shards}", shardCx + 12f * dp, shardCy + 6f * dp, 15f * dp, Ui.GOLD, 0.02f)
 
@@ -356,8 +416,8 @@ class HudView(context: Context) : View(context) {
             canvas,
             "LV ${snap.level}  ·  ${snap.xp} XP",
             scoreRect.left + 14f * dp,
-            scoreRect.bottom - 8f * dp,
-            7.5f * dp,
+            scoreRect.bottom - 6f * dp,
+            9f * dp,
             Ui.TEXT_DIM,
             0.14f
         )
@@ -367,9 +427,9 @@ class HudView(context: Context) : View(context) {
         val cx = pauseRect.centerX()
         val cy = pauseRect.centerY()
         fillStyle(0x8C0A1220.toInt())
-        canvas.drawCircle(cx, cy, 21f * dp, fill)
+        canvas.drawCircle(cx, cy, 22f * dp, fill)
         strokeStyle(0x2EFFFFFF, 1f)
-        canvas.drawCircle(cx, cy, 21f * dp, stroke)
+        canvas.drawCircle(cx, cy, 22f * dp, stroke)
         fillStyle(Ui.TEXT)
         canvas.drawRoundRect(RectF(cx - 6f * dp, cy - 8f * dp, cx - 3f * dp, cy + 8f * dp), 1.5f * dp, 1.5f * dp, fill)
         canvas.drawRoundRect(RectF(cx + 3f * dp, cy - 8f * dp, cx + 6f * dp, cy + 8f * dp), 1.5f * dp, 1.5f * dp, fill)
@@ -424,12 +484,12 @@ class HudView(context: Context) : View(context) {
     }
 
     private fun drawReadout(canvas: Canvas, snap: Snapshot) {
-        val y = h - 22f * dp
+        val y = readoutY
         val cx = w * 0.5f
         val alt = "${snap.altitude.toInt()} m"
         val spd = "${(snap.speed * 3.6f).toInt()} km/h"
         val mid = "ALT $alt   ·   $spd"
-        paintText(canvas, mid, cx, y, 11f * dp, Ui.TEXT, 0.12f, bold, Paint.Align.CENTER)
+        paintText(canvas, mid, cx, y, 12f * dp, Ui.TEXT, 0.12f, bold, Paint.Align.CENTER)
     }
 
     private fun drawShard(canvas: Canvas, cx: Float, cy: Float, r: Float) {

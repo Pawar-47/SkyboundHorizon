@@ -46,7 +46,7 @@ class GameView(context: Context, private val save: SaveData) : SurfaceView(conte
 
     private fun ensureThread() {
         if (thread != null) return
-        val t = HandlerThread("skybound-render")
+        val t = HandlerThread("skybound-render", android.os.Process.THREAD_PRIORITY_DISPLAY)
         t.start()
         thread = t
         val h = Handler(t.looper)

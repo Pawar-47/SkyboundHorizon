@@ -72,13 +72,8 @@ object Ui {
         tv.gravity = Gravity.CENTER
         tv.isClickable = true
         tv.isFocusable = true
+        tv.minimumHeight = dpI(context, 48f)
         tv.setPadding(dpI(context, 22f), dpI(context, 13f), dpI(context, 22f), dpI(context, 13f))
-        tv.setOnTouchListener { _, event ->
-            if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
-                com.pawar.skyboundhorizon.audio.Sfx.select()
-            }
-            false
-        }
         return tv
     }
 

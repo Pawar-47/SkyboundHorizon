@@ -172,7 +172,7 @@ jobs:
         if: always()
         run: |
           mkdir -p ci
-          cp screen0.png screen1.png screen2.png screen3.png screen4.png logcat.txt activity.txt window.txt probe.txt crash.txt tail.txt ci/ 2>/dev/null || true
+          cp screen0.png screen1.png screen2.png screen3.png screen4.png screen5.png logcat.txt activity.txt window.txt probe.txt crash.txt tail.txt ci/ 2>/dev/null || true
           ls -l ci || true
           git config user.name "skybound-ci"
           git config user.email "ci@users.noreply.github.com"
@@ -196,6 +196,7 @@ jobs:
             screen2.png
             screen3.png
             screen4.png
+            screen5.png
             logcat.txt
             activity.txt
             window.txt

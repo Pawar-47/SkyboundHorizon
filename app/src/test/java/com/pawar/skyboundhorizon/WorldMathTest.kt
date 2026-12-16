@@ -1,6 +1,8 @@
 package com.pawar.skyboundhorizon
 
+import com.pawar.skyboundhorizon.game.Controls
 import com.pawar.skyboundhorizon.game.InputState
+import com.pawar.skyboundhorizon.game.PadInput
 import com.pawar.skyboundhorizon.game.Player
 import com.pawar.skyboundhorizon.render.TextureBaker
 import com.pawar.skyboundhorizon.world.Biome
@@ -139,5 +141,60 @@ class WorldMathTest {
         assertEquals(64 * 64 * 4, plumage.albedo.size)
         val water = TextureBaker.waterNormal(64)
         assertEquals(64 * 64 * 4, water.normal.size)
+    }
+
+    @Test
+    fun touchAndPadInputsMergeWithinRange() {
+        val touch = InputState(stickX = 0.7f, stickY = -0.4f, boosting = true)
+        val pad = InputState(stickX = 0.6f, stickY = 0.5f, diving = true, roll = true)
+        val merged = Controls.merge(touch, pad)
+        assertEquals(1f, merged.stickX, 1e-4f)
+        assertEquals(0.1f, merged.stickY, 1e-4f)
+        assertTrue("boost from touch is kept", merged.boosting)
+        assertTrue("dive from the pad is kept", merged.diving)
+        assertTrue("roll from the pad is kept", merged.roll)
+
+        // a resting stick must not steer at all
+        val resting = Controls.merge(touch, InputState(stickX = 0.05f, stickY = -0.05f))
+        assertEquals(touch.stickX, resting.stickX, 1e-4f)
+        assertEquals(touch.stickY, resting.stickY, 1e-4f)
+        assertTrue("deadzone is inside the resting range", Controls.DEADZONE < 0.1f)
+    }
+
+    @Test
+    fun padMapsKeysStickAndTriggersToFlightControls() {
+        val pad = PadInput()
+        pad.set(PadInput.UP, true)
+        pad.set(PadInput.LEFT, true)
+        pad.set(PadInput.ROLL, true)
+        val held = pad.state()
+        assertEquals(-1f, held.stickX, 1e-4f)
+        assertEquals(1f, held.stickY, 1e-4f)
+        assertTrue(held.roll)
+        assertTrue(!held.boosting && !held.diving)
+
+        pad.clear()
+        pad.axisX = 0.64f
+        pad.axisY = -0.5f
+        pad.triggerBoost = 0.8f
+        val stick = pad.state()
+        assertEquals(0.64f, stick.stickX, 1e-4f)
+        assertEquals(-0.5f, stick.stickY, 1e-4f)
+        assertTrue("the right trigger boosts", stick.boosting)
+        assertTrue(!stick.roll && !stick.diving)
+
+        // keys and the stick add up and cancel when they oppose
+        pad.set(PadInput.RIGHT, true)
+        pad.set(PadInput.DOWN, true)
+        val opposed = pad.state()
+        assertEquals(1f, opposed.stickX, 1e-4f)
+        assertEquals(-1f, opposed.stickY, 1e-4f)
+
+        // clearing releases every held control
+        pad.clear()
+        val idle = pad.state()
+        assertEquals(0f, idle.stickX, 0f)
+        assertEquals(0f, idle.stickY, 0f)
+        assertTrue(!idle.boosting && !idle.diving && !idle.roll)
     }
 }

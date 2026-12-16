@@ -11,6 +11,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
+import com.pawar.skyboundhorizon.audio.Sfx
 import com.pawar.skyboundhorizon.game.SaveData
 import com.pawar.skyboundhorizon.game.Snapshot
 
@@ -28,6 +29,7 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
     var onSanctuary: () -> Unit = {}
     var onBack: () -> Unit = {}
     var onQualityChanged: () -> Unit = {}
+    var onAudioChanged: () -> Unit = {}
 
     private var screen = SCREEN_NONE
     private var progressView: TextView? = null
@@ -162,7 +164,7 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         val footer = LinearLayout(context)
         footer.orientation = LinearLayout.HORIZONTAL
         footer.gravity = Gravity.CENTER_VERTICAL
-        footer.setBackgroundColor(0x66050A14)
+        footer.setBackgroundColor(0xA6050A14.toInt())
         footer.setPadding(Ui.dpI(context, 26f), Ui.dpI(context, 10f), Ui.dpI(context, 26f), Ui.dpI(context, 10f))
         footer.addView(Ui.label(context, "LEVEL ${save.level}", 11f, Ui.TEXT, true, 0.14f))
         footer.addView(Ui.spacer(context, 0f))
@@ -291,9 +293,9 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         col.setPadding(Ui.dpI(context, 26f), Ui.dpI(context, 20f), Ui.dpI(context, 26f), Ui.dpI(context, 18f))
         col.background = Ui.panelDrawable(context, 20f)
 
-        col.addView(Ui.label(context, "SETTINGS", 10f, Ui.ACCENT, true, 0.28f))
+        col.addView(Ui.label(context, "SETTINGS", 11f, Ui.ACCENT, true, 0.28f))
         col.addView(Ui.spacer(context, 12f))
-        col.addView(Ui.label(context, "RENDER QUALITY", 9f, Ui.TEXT_DIM, false, 0.18f))
+        col.addView(Ui.label(context, "RENDER QUALITY", 10.5f, Ui.TEXT_DIM, false, 0.18f))
         col.addView(Ui.spacer(context, 8f))
 
         val qualityRow = LinearLayout(context)
@@ -302,9 +304,11 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         val chips = ArrayList<TextView>()
         for (i in names.indices) {
             val chip = Ui.button(context, names[i], primary = save.quality == i)
-            chip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 9f)
+            chip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10.5f)
+            chip.setPadding(0, Ui.dpI(context, 13f), 0, Ui.dpI(context, 13f))
             chip.setOnClickListener {
                 save.quality = i
+                Sfx.select()
                 for (j in chips.indices) styleChip(chips[j], j == i)
                 onQualityChanged()
             }
@@ -316,17 +320,30 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         col.addView(qualityRow)
         col.addView(Ui.spacer(context, 14f))
 
-        col.addView(Ui.label(context, "PITCH CONTROL", 9f, Ui.TEXT_DIM, false, 0.18f))
+        col.addView(Ui.label(context, "PITCH CONTROL", 10.5f, Ui.TEXT_DIM, false, 0.18f))
         col.addView(Ui.spacer(context, 8f))
         val invert = Ui.button(context, if (save.invertPitch) "Inverted (flight stick)" else "Standard (pull up)")
         invert.setOnClickListener {
             save.invertPitch = !save.invertPitch
+            Sfx.select()
             invert.text = if (save.invertPitch) "INVERTED (FLIGHT STICK)" else "STANDARD (PULL UP)"
         }
         col.addView(invert, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         col.addView(Ui.spacer(context, 14f))
 
-        col.addView(Ui.label(context, "STICK SENSITIVITY", 9f, Ui.TEXT_DIM, false, 0.18f))
+        col.addView(Ui.label(context, "AUDIO", 10.5f, Ui.TEXT_DIM, false, 0.18f))
+        col.addView(Ui.spacer(context, 8f))
+        val sound = Ui.button(context, if (save.audio) "Sound on" else "Sound off")
+        sound.setOnClickListener {
+            save.audio = !save.audio
+            Sfx.select()
+            sound.text = if (save.audio) "SOUND ON" else "SOUND OFF"
+            onAudioChanged()
+        }
+        col.addView(sound, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        col.addView(Ui.spacer(context, 14f))
+
+        col.addView(Ui.label(context, "STICK SENSITIVITY", 10.5f, Ui.TEXT_DIM, false, 0.18f))
         col.addView(Ui.spacer(context, 8f))
         val sensitivityRow = LinearLayout(context)
         sensitivityRow.orientation = LinearLayout.HORIZONTAL
@@ -334,9 +351,11 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         val sensChips = ArrayList<TextView>()
         for (v in values) {
             val chip = Ui.button(context, String.format("%.1fx", v), primary = kotlin.math.abs(save.sensitivity - v) < 0.01f)
-            chip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 9f)
+            chip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10.5f)
+            chip.setPadding(0, Ui.dpI(context, 13f), 0, Ui.dpI(context, 13f))
             chip.setOnClickListener {
                 save.sensitivity = v
+                Sfx.select()
                 for (j in sensChips.indices) styleChip(sensChips[j], kotlin.math.abs(values[j] - v) < 0.01f)
             }
             sensChips.add(chip)
@@ -391,7 +410,7 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         col.addView(Ui.statsRow(context, "Distance", String.format("%.1f km", save.distanceTotal / 1000f)))
         col.addView(Ui.statsRow(context, "Best score", Ui.comma(save.bestScore), Ui.GOLD))
         col.addView(Ui.spacer(context, 8f))
-        col.addView(Ui.label(context, "Plumage and workshop upgrades unlock in the next update.", 9f, Ui.TEXT_DIM, false, 0.06f))
+        col.addView(Ui.label(context, "Plumage and workshop upgrades unlock in the next update.", 10f, Ui.TEXT_DIM, false, 0.06f))
         col.addView(Ui.spacer(context, 16f))
 
         val back = Ui.button(context, "Back", primary = true)
