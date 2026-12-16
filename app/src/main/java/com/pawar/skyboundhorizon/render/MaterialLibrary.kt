@@ -140,7 +140,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                         if (job >= jobs) break
                         when {
                             job < Biome.COUNT -> {
-                                val biome = Biome.values()[job]
+                                val biome = Biome.all[job]
                                 val terrain = TextureBaker.terrain(biome, TERRAIN_SIZE)
                                 val canopy = TextureBaker.canopy(biome, CANOPY_SIZE)
                                 results.add(BakeResult(KIND_BIOME + job, terrain, canopy))
@@ -181,7 +181,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         val result = results.poll() ?: return false
         when {
             result.kind < Biome.COUNT -> {
-                val biome = Biome.values()[result.kind]
+                val biome = Biome.all[result.kind]
                 val terrain = result.terrain ?: return true
                 val canopy = result.canopy ?: return true
                 val base = terrainMaterial ?: return true

@@ -158,7 +158,7 @@ class WorldMathTest {
         val resting = Controls.merge(touch, InputState(stickX = 0.05f, stickY = -0.05f))
         assertEquals(touch.stickX, resting.stickX, 1e-4f)
         assertEquals(touch.stickY, resting.stickY, 1e-4f)
-        assertTrue("deadzone is inside the resting range", Controls.DEADZONE < 0.1f)
+        assertTrue("the deadzone swallows a resting stick", Controls.DEADZONE > 0.05f)
     }
 
     @Test

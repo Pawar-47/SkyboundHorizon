@@ -70,7 +70,9 @@ enum class Biome(
     );
 
     companion object {
-        val COUNT = values().size
+        /** Cached once: enum values() allocates a fresh array on every call. */
+        val all: Array<Biome> = values()
+        val COUNT = all.size
     }
 }
 
@@ -143,7 +145,7 @@ class BiomeField(private val seed: Int = 1337) {
             val w = scratch[i]
             if (w > 0.002f) {
                 h += w * rawHeight(i, x, z)
-                val biome = Biome.values()[i]
+                val biome = Biome.all[i]
                 r += w * biome.tintR
                 g += w * biome.tintG
                 b += w * biome.tintB

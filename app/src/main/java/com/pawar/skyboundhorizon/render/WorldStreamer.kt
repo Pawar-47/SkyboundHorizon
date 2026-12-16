@@ -336,7 +336,7 @@ class WorldStreamer(
         val biomeWeights = FloatArray(Biome.COUNT)
         field.weights(ox + CHUNK * 0.5f, oz + CHUNK * 0.5f, biomeWeights)
         var density = 0f
-        for (i in 0 until Biome.COUNT) density += biomeWeights[i] * Biome.values()[i].treeDensity
+        for (i in 0 until Biome.COUNT) density += biomeWeights[i] * Biome.all[i].treeDensity
         if (density < 0.03f) return null
 
         val canopy = MeshData(1024)
@@ -345,45 +345,49 @@ class WorldStreamer(
         val cellSize = CHUNK / cells
         val step = CHUNK / res
 
-        for (cz in 0 until cells) {
-            for (cx in 0 until cells) {
-                val hx = Noise.rand(cx + (ox / cellSize).toInt(), cz + (oz / cellSize).toInt(), 991)
-                val hz = Noise.rand(cx + (ox / cellSize).toInt(), cz + (oz / cellSize).toInt(), 997)
-                val pick = Noise.rand(cx + (ox / cellSize).toInt() * 3, cz + (oz / cellSize).toInt() * 5, 1993)
-                val lx = ox + (cx + 0.15f + 0.7f * hx) * cellSize
-                val lz = oz + (cz + 0.15f + 0.7f * hz) * cellSize
+        // Near chunks draw the KayKit forest props instead of procedural trees; the grass
+        // cards below are still added, so skip the tree sampling entirely when props are used.
+        if (!useProps) {
+            for (cz in 0 until cells) {
+                for (cx in 0 until cells) {
+                    val hx = Noise.rand(cx + (ox / cellSize).toInt(), cz + (oz / cellSize).toInt(), 991)
+                    val hz = Noise.rand(cx + (ox / cellSize).toInt(), cz + (oz / cellSize).toInt(), 997)
+                    val pick = Noise.rand(cx + (ox / cellSize).toInt() * 3, cz + (oz / cellSize).toInt() * 5, 1993)
+                    val lx = ox + (cx + 0.15f + 0.7f * hx) * cellSize
+                    val lz = oz + (cz + 0.15f + 0.7f * hz) * cellSize
 
-                field.sample(lx, lz, sample)
-                val ground = sample[0]
-                if (ground < SEA_LEVEL + 1.2f) continue
-                field.weights(lx, lz, biomeWeights)
-                var localDensity = 0f
-                var tintR = 0f
-                var tintG = 0f
-                var tintB = 0f
-                for (i in 0 until Biome.COUNT) {
-                    val w = biomeWeights[i]
-                    localDensity += w * Biome.values()[i].treeDensity
-                    tintR += w * Biome.values()[i].tintR
-                    tintG += w * Biome.values()[i].tintG
-                    tintB += w * Biome.values()[i].tintB
+                    field.sample(lx, lz, sample)
+                    val ground = sample[0]
+                    if (ground < SEA_LEVEL + 1.2f) continue
+                    field.weights(lx, lz, biomeWeights)
+                    var localDensity = 0f
+                    var tintR = 0f
+                    var tintG = 0f
+                    var tintB = 0f
+                    for (i in 0 until Biome.COUNT) {
+                        val w = biomeWeights[i]
+                        val b = Biome.all[i]
+                        localDensity += w * b.treeDensity
+                        tintR += w * b.tintR
+                        tintG += w * b.tintG
+                        tintB += w * b.tintB
+                    }
+                    if (pick > localDensity) continue
+
+                    field.normal(lx, lz, normal)
+                    if (normal[1] < 0.80f) continue
+
+                    val size = 0.75f + 0.55f * Noise.rand(cx * 7 + 11, cz * 13 + 5, 4409)
+                    val trunkH = if (lod == 0) 5.4f * size else 4.2f * size
+                    val radius = (0.30f + 0.16f * size)
+                    val shade = 0.86f + 0.28f * Noise.rand(cx + 3, cz + 9, 881)
+                    val cr = tintR * shade
+                    val cg = tintG * shade
+                    val cb = tintB * shade
+
+                    addTrunk(trunks, lx, ground, lz, trunkH, radius, cr * 0.85f, cg * 0.8f, cb * 0.78f)
+                    addCanopy(canopy, lx, ground + trunkH, lz, size, cr, cg, cb, if (lod == 0) 3 else 2)
                 }
-                if (useProps) continue
-                if (pick > localDensity) continue
-
-                field.normal(lx, lz, normal)
-                if (normal[1] < 0.80f) continue
-
-                val size = 0.75f + 0.55f * Noise.rand(cx * 7 + 11, cz * 13 + 5, 4409)
-                val trunkH = if (lod == 0) 5.4f * size else 4.2f * size
-                val radius = (0.30f + 0.16f * size)
-                val shade = 0.86f + 0.28f * Noise.rand(cx + 3, cz + 9, 881)
-                val cr = tintR * shade
-                val cg = tintG * shade
-                val cb = tintB * shade
-
-                addTrunk(trunks, lx, ground, lz, trunkH, radius, cr * 0.85f, cg * 0.8f, cb * 0.78f)
-                addCanopy(canopy, lx, ground + trunkH, lz, size, cr, cg, cb, if (lod == 0) 3 else 2)
             }
         }
 
@@ -436,7 +440,7 @@ class WorldStreamer(
                 field.weights(lx, lz, biomeWeights)
 
                 var density = 0f
-                for (i in 0 until Biome.COUNT) density += biomeWeights[i] * Biome.values()[i].treeDensity
+                for (i in 0 until Biome.COUNT) density += biomeWeights[i] * Biome.all[i].treeDensity
                 if (pick > density * 1.25f + 0.10f) continue
 
                 val rot = Noise.rand(seedX, seedZ, 9901) * 6.2831855f

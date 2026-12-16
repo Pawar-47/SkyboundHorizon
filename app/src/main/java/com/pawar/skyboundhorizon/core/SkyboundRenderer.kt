@@ -509,7 +509,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         (player.distance * 0.35f + runShards * 120f + elapsed * 3f).toInt()
 
     private fun publishSnapshot() {
-        val biome = Biome.values()[field.dominant(player.pos[0], player.pos[2])]
+        val biome = Biome.all[field.dominant(player.pos[0], player.pos[2])]
         snapshot = Snapshot(
             mode = mode,
             health = player.health,
