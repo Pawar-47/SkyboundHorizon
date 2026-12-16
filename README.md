@@ -53,6 +53,8 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
   profile, palette, texture set, canopy tint, fog and tree density.
 - Chunk streaming (192 m chunks, radius 4, three LOD rings), merged foliage geometry with
   props/trunks, one ocean plane that follows the camera, one chunk built per frame.
+- **Floating sky-island spires**: the Sky Kingdom's chunks get four tall crossed-card spires
+  floating above the cloud deck, merged into the chunk's own mesh (no extra draw call).
 - **Real art in the near chunks**: the KayKit Forest Nature Pack (CC0) is now shipped in
   `app/src/main/assets/forest/` as OBJ + its shared atlas. A small OBJ reader
   ([ObjLoader.kt](app/src/main/java/com/pawar/skyboundhorizon/render/ObjLoader.kt)) parses trees,
@@ -112,9 +114,9 @@ Honest list, in the order it is coming:
    Still unused: the 9 bird GLBs (Eagle/Owl/Crow/Heron/Vulture/…, which need a glTF loader),
    the Bestiary monsters, the Medieval Village kit, and the rest of the UI sound pack.
 2. Abilities beyond boost/dive/roll as flight abilities (the Workshop upgrades are in).
-3. Floating sky-island spires in the Sky Kingdom and particle systems (trail motes, wing dust).
+3. Flight particle systems (trail motes, wing dust) and the remaining UI sound pack entries.
 4. **Verification**: the pushed batch is compiled, unit tested and launched on the emulator
-   by CI; the sky mood, popup sounds and real grass/rock sets have not been run yet.
+   by CI; the sky mood, popup sounds, sky spires and real grass/rock sets have not been run yet.
 
 ## Credits
 

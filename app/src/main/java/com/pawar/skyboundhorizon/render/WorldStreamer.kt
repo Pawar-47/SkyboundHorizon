@@ -408,6 +408,22 @@ class WorldStreamer(
                 )
             }
         }
+        // Sky-island spires: tall floating rocks above the cloud deck in the Sky Kingdom.
+        field.weights(ox + CHUNK * 0.5f, oz + CHUNK * 0.5f, biomeWeights)
+        if (lod == 0 && biomeWeights[Biome.SKY.ordinal] > 0.5f) {
+            for (k in 0 until 4) {
+                val rx = Noise.rand(k + (ox / 8f).toInt(), 17, 6301)
+                val rz = Noise.rand(k + 11, (oz / 8f).toInt(), 6311)
+                val lx = ox + rx * CHUNK
+                val lz = oz + rz * CHUNK
+                field.sample(lx, lz, sample)
+                val ground = sample[0]
+                val height = 30f + 26f * Noise.rand(k, 3, 6323)
+                val radius = 6f + 4f * rz
+                val baseY = ground + 52f + 20f * Noise.rand(k + 5, 7, 6337)
+                addSpire(trunks, lx, baseY, lz, height, radius)
+            }
+        }
         return Flora(canopy, trunks)
     }
 
@@ -518,6 +534,34 @@ class WorldStreamer(
             val p2 = floatArrayOf(x + w * ca, y + h, z + w * sa)
             val p3 = floatArrayOf(x - w * ca, y + h, z - w * sa)
             Geo.card(mesh, p0, p1, p2, p3, 1f, 1f, r * 1.05f, g * 1.05f, b * 0.95f)
+        }
+    }
+
+    /** Tall floating rock spires above the cloud deck: an inverted crystal cluster built from crossed cards. */
+    private fun addSpire(mesh: MeshData, x: Float, y: Float, z: Float, height: Float, radius: Float) {
+        val lowerR = 0.62f
+        val lowerG = 0.66f
+        val lowerB = 0.74f
+        val upperR = 0.68f
+        val upperG = 0.72f
+        val upperB = 0.82f
+        val midY = y + height * 0.55f
+        val topY = y + height
+        val topR = radius * 0.55f
+        for (c in 0 until 4) {
+            val angle = c * 0.7853982f
+            val ca = cos(angle)
+            val sa = sin(angle)
+            val p0 = floatArrayOf(x - radius * ca, y, z - radius * sa)
+            val p1 = floatArrayOf(x + radius * ca, y, z + radius * sa)
+            val p2 = floatArrayOf(x + radius * ca, midY, z + radius * sa)
+            val p3 = floatArrayOf(x - radius * ca, midY, z - radius * sa)
+            Geo.card(mesh, p0, p1, p2, p3, 1f, 1f, lowerR, lowerG, lowerB)
+            val q0 = floatArrayOf(x - topR * ca, midY, z - topR * sa)
+            val q1 = floatArrayOf(x + topR * ca, midY, z + topR * sa)
+            val q2 = floatArrayOf(x + topR * ca, topY, z + topR * sa)
+            val q3 = floatArrayOf(x - topR * ca, topY, z - topR * sa)
+            Geo.card(mesh, q0, q1, q2, q3, 1f, 0f, upperR, upperG, upperB)
         }
     }
 
