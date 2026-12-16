@@ -9,7 +9,6 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ProgressBar
-import android.widget.ScrollView
 import android.widget.TextView
 import com.pawar.skyboundhorizon.audio.Sfx
 import com.pawar.skyboundhorizon.game.SaveData
@@ -387,10 +386,7 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         back.setOnClickListener { onBack() }
         col.addView(back, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        val scroll = ScrollView(context)
-        scroll.addView(col)
-        val params = LayoutParams(Ui.dpI(context, 400f), LayoutParams.WRAP_CONTENT, Gravity.CENTER)
-        addView(scroll, params)
+        addBoundedPanel(col, 400f)
     }
 
     private fun styleChip(chip: TextView, active: Boolean) {
@@ -434,9 +430,7 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         back.setOnClickListener { onBack() }
         col.addView(back, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        val scroll = ScrollView(context)
-        scroll.addView(col)
-        addView(scroll, LayoutParams(Ui.dpI(context, 400f), LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        addBoundedPanel(col, 400f)
     }
 
     fun notVisible(): Boolean = screen == SCREEN_NONE
