@@ -1,0 +1,29 @@
+// Skybound Horizon - Medieval Village pieces (crates, wagons, stone, fencing).
+// The kit's glTF pieces carry no textures into the APK, so they are drawn in their own
+// per-vertex stone, timber and clay colours, slightly worn at the top.
+material {
+    name : village,
+    shadingModel : lit,
+    blending : opaque,
+    culling : back,
+    requires : [ uv0, color, tangents ],
+    parameters : [
+        { type : float, name : roughness },
+        { type : float, name : metallic },
+        { type : float, name : reflectance }
+    ]
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+
+        vec3 base = getColor().rgb;
+        // a little grain so plaster walls and timber read as surfaces, not flat paint
+        float grain = 0.94 + 0.06 * sin(getUV0().x * 37.0 + getUV0().y * 23.0);
+        material.baseColor = vec4(base * grain, 1.0);
+        material.roughness = materialParams.roughness;
+        material.metallic = materialParams.metallic;
+        material.reflectance = materialParams.reflectance;
+    }
+}

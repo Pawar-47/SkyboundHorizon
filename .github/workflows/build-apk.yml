@@ -120,7 +120,21 @@ jobs:
           for i in 1 2; do
             copy_sfx "$UI/JDSherbert - Ultimate UI SFX Pack - Swipe - $i.ogg" "app/src/main/assets/audio/ui_swipe$i.ogg"
           done
-          ls -lh app/src/main/assets/hd app/src/main/assets/ambient app/src/main/assets/birds app/src/main/assets/audio
+          # Medieval Village pieces for the camps in the woods (glTF + bin, small props only).
+          mkdir -p app/src/main/assets/village
+          V="Assets/Medieval Village MegaKit[Standard]/glTF"
+          copy_village() {
+            if [ -f "$V/$1.gltf" ] && [ -f "$V/$1.bin" ]; then
+              cp "$V/$1.gltf" "app/src/main/assets/village/$1.gltf"
+              cp "$V/$1.bin" "app/src/main/assets/village/$1.bin"
+            else
+              echo "::warning::$1 is missing from the kit; that piece stays out"
+            fi
+          }
+          for piece in Prop_Crate Prop_Wagon Prop_Brick1 Prop_WoodenFence_Single Prop_Vine1 Prop_Chimney2; do
+            copy_village "$piece"
+          done
+          ls -lh app/src/main/assets/hd app/src/main/assets/ambient app/src/main/assets/birds app/src/main/assets/audio app/src/main/assets/village
           du -sh app/src/main/assets
 
       - name: Set up Gradle

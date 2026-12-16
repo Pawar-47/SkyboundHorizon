@@ -37,6 +37,13 @@ class WorldStreamer(
     private var propBush: ObjModel? = null
     private var propRock: ObjModel? = null
     private var propGrass: ObjModel? = null
+    // Medieval Village pieces (glTF + bin from the kit), merged into the near chunks' camps
+    private var villageCrate: ObjModel? = null
+    private var villageWagon: ObjModel? = null
+    private var villageBrick: ObjModel? = null
+    private var villageFence: ObjModel? = null
+    private var villageVine: ObjModel? = null
+    private var villageChimney: ObjModel? = null
     private var playerX = 0f
     private var playerZ = 0f
 
@@ -48,6 +55,17 @@ class WorldStreamer(
         propGrass = loadProp("Grass_1_C_Singlesided_Color1.obj")
         val loaded = listOf(propTree, propTreeAlt, propBush, propRock, propGrass).count { it != null }
         com.pawar.skyboundhorizon.Diag.log("forest props: $loaded/5")
+        villageCrate = loadVillage("Prop_Crate")
+        villageWagon = loadVillage("Prop_Wagon")
+        villageBrick = loadVillage("Prop_Brick1")
+        villageFence = loadVillage("Prop_WoodenFence_Single")
+        villageVine = loadVillage("Prop_Vine1")
+        villageChimney = loadVillage("Prop_Chimney2")
+        val village = listOf(
+            villageCrate, villageWagon, villageBrick,
+            villageFence, villageVine, villageChimney
+        ).count { it != null }
+        com.pawar.skyboundhorizon.Diag.log("village pieces: $village/6")
     }
 
     private fun loadProp(name: String): ObjModel? = try {
@@ -56,6 +74,9 @@ class WorldStreamer(
         com.pawar.skyboundhorizon.Diag.log("prop $name: ${t.javaClass.simpleName}")
         null
     }
+
+    private fun loadVillage(name: String): ObjModel? =
+        GltfLoader.open(assets, "village/$name.gltf")
 
     companion object {
         const val CHUNK = 192.0f
@@ -87,6 +108,9 @@ class WorldStreamer(
         val propsEntity: Int?,
         val propsTransform: Int?,
         val propsMesh: UploadedMesh?,
+        val villageEntity: Int?,
+        val villageTransform: Int?,
+        val villageMesh: UploadedMesh?,
     )
 
     private class Pending(val cx: Int, val cz: Int, val lod: Int, val dist: Float)
@@ -322,11 +346,30 @@ class WorldStreamer(
             }
         }
 
+        var villageEntity: Int? = null
+        var villageTransform: Int? = null
+        var villageMesh: UploadedMesh? = null
+        if (lod == 0 && near && mats.village != null) {
+            val village = buildVillage(ox, oz)
+            if (village != null && village.vertexCount > 0) {
+                val e = EntityManager.get().create()
+                val t = transforms.create(e)
+                transforms.setTransform(t, Geo.mat4Identity())
+                val m = village.upload(engine)
+                Geo.createRenderable(engine, renderables, e, m, mats.village!!, castShadows = true)
+                scene.addEntity(e)
+                villageEntity = e
+                villageTransform = t
+                villageMesh = m
+            }
+        }
+
         chunks[key(cx, cz)] = Chunk(
             cx, cz, lod, biome, entity, transform, uploaded,
             floraEntity, floraTransform, floraMesh,
             trunkEntity, trunkTransform, trunkMesh,
-            propsEntity, propsTransform, propsMesh
+            propsEntity, propsTransform, propsMesh,
+            villageEntity, villageTransform, villageMesh
         )
     }
 
@@ -425,6 +468,76 @@ class WorldStreamer(
             }
         }
         return Flora(canopy, trunks)
+    }
+
+    private val villageWeights = FloatArray(Biome.COUNT)
+
+    /**
+     * A small camp of real Medieval Village pieces (crates, a wagon, stone piles, a fence run,
+     * a vine and a chimney) in a forest, highland or autumn clearing. One camp per few chunks,
+     * so the woods keep a few landmarks instead of a village on every hill.
+     */
+    private fun buildVillage(ox: Float, oz: Float): MeshData? {
+        val wx = ox + CHUNK * 0.5f
+        val wz = oz + CHUNK * 0.5f
+        field.weights(wx, wz, villageWeights)
+        val forest = villageWeights[Biome.FOREST.ordinal]
+        val highlands = villageWeights[Biome.HIGHLANDS.ordinal]
+        val autumn = villageWeights[Biome.AUTUMN.ordinal]
+        if (forest + highlands + autumn < 0.75f) return null
+        // a stable hash of the chunk keeps a camp in the same place as chunks stream back in
+        val pick = Noise.rand(ox.toInt(), oz.toInt(), 7127)
+        if (pick > 0.17f) return null
+
+        val sx = 0.2f + 0.6f * Noise.rand(ox.toInt() + 3, oz.toInt() + 5, 7169)
+        val sz = 0.2f + 0.6f * Noise.rand(ox.toInt() + 7, oz.toInt() + 9, 7193)
+        val cx = ox + sx * CHUNK
+        val cz = oz + sz * CHUNK
+        field.sample(cx, cz, sample)
+        val ground = sample[0]
+        if (ground < SEA_LEVEL + 1.5f) return null
+        field.normal(cx, cz, normal)
+        if (normal[1] < 0.90f) return null
+
+        val mesh = MeshData(2048)
+        villageCrate?.let {
+            piece(mesh, it, cx - 3.2f, ground, cz - 1.4f, 1.1f, 0.4f, 0.72f, 0.54f, 0.38f)
+            piece(mesh, it, cx - 4.1f, ground, cz + 0.9f, 0.9f, 1.1f, 0.66f, 0.50f, 0.36f)
+        }
+        villageWagon?.let {
+            piece(mesh, it, cx + 4.6f, ground, cz - 2.8f, 2.4f, 2.2f, 0.58f, 0.44f, 0.34f)
+        }
+        villageBrick?.let {
+            piece(mesh, it, cx + 1.8f, ground, cz + 4.2f, 0.7f, 0.7f, 0.62f, 0.56f, 0.50f)
+            piece(mesh, it, cx - 0.6f, ground, cz + 4.8f, 1.5f, 0.0f, 0.58f, 0.52f, 0.46f)
+        }
+        villageChimney?.let {
+            piece(mesh, it, cx + 5.2f, ground, cz + 3.4f, 2.6f, 1.6f, 0.56f, 0.50f, 0.46f)
+        }
+        villageFence?.let {
+            for (k in 0 until 4) {
+                piece(
+                    mesh, it, cx - 5.4f + k * 1.5f, ground, cz - 3.4f,
+                    1.05f, 0.6f + k * 0.25f, 0.52f, 0.40f, 0.30f
+                )
+            }
+        }
+        villageVine?.let {
+            piece(mesh, it, cx - 3.2f, ground + 0.75f, cz - 1.4f, 0.55f, 2.4f, 0.36f, 0.56f, 0.32f)
+        }
+        return if (mesh.isEmpty) null else mesh
+    }
+
+    /** Merges one village piece at real size: its own height sets the scale off the ground. */
+    private fun piece(
+        mesh: MeshData, model: ObjModel,
+        x: Float, y: Float, z: Float,
+        targetHeight: Float, rotation: Float,
+        r: Float, g: Float, b: Float,
+    ) {
+        val height = (model.maxY - model.minY).coerceAtLeast(0.01f)
+        val scale = if (targetHeight > 0.05f) targetHeight / height else 1f
+        ObjLoader.append(mesh, model, x, y - model.minY * scale, z, scale, rotation, r, g, b)
     }
 
     /**
@@ -624,6 +737,13 @@ class WorldStreamer(
             EntityManager.get().destroy(it)
         }
         chunk.propsMesh?.destroy(engine)
+        chunk.villageEntity?.let {
+            renderables.destroy(it)
+            transforms.destroy(it)
+            scene.removeEntity(it)
+            EntityManager.get().destroy(it)
+        }
+        chunk.villageMesh?.destroy(engine)
     }
 
     fun destroy() {

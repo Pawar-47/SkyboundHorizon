@@ -63,6 +63,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
     private var waterMaterial: Material? = null
     private var birdMaterial: Material? = null
     private var moteMaterial: Material? = null
+    private var villageMaterial: Material? = null
     private val moteInstances = ArrayList<MaterialInstance>(48)
     private var plumageTextures: Array<Texture>? = null
 
@@ -73,6 +74,8 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
     var plumage: MaterialInstance? = null
         private set
     var crystal: MaterialInstance? = null
+        private set
+    var village: MaterialInstance? = null
         private set
     var water: MaterialInstance? = null
         private set
@@ -101,6 +104,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         waterMaterial = loadMaterial("water")
         birdMaterial = loadMaterial("bird")
         moteMaterial = loadMaterial("mote")
+        villageMaterial = loadMaterial("village")
         loadForestKit()
 
         crystalMaterial?.let {
@@ -110,6 +114,12 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
             mi.setParameter("pulse", 0.0f)
             mi.setParameter("alpha", 0.92f)
             crystal = mi
+            instances.add(mi)
+        }
+        // the village pieces are vertex-coloured: no textures, no fog pushed every frame
+        villageMaterial?.let {
+            val mi = it.createInstance()
+            village = mi
             instances.add(mi)
         }
     }
@@ -543,7 +553,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
      */
     fun updateEnvironment(camX: Float, camY: Float, camZ: Float, fogR: Float, fogG: Float, fogB: Float, time: Float) {
         for (mi in instances) {
-            if (mi === crystal) continue
+            if (mi === crystal || mi === village) continue
             mi.setParameter("cameraPos", camX, camY, camZ)
             mi.setParameter("fogColor", fogR, fogG, fogB)
         }
@@ -556,7 +566,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
 
     fun setFogDensity(density: Float) {
         for (mi in instances) {
-            if (mi === crystal) continue
+            if (mi === crystal || mi === village) continue
             mi.setParameter("fogDensity", density)
         }
     }
@@ -616,9 +626,12 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         waterMaterial?.let { engine.destroyMaterial(it) }
         birdMaterial?.let { engine.destroyMaterial(it) }
         moteMaterial?.let { engine.destroyMaterial(it) }
+        villageMaterial?.let { engine.destroyMaterial(it) }
         terrainMaterial = null
         foliageMaterial = null
         crystalMaterial = null
+        villageMaterial = null
+        village = null
         waterMaterial = null
         birdMaterial = null
         moteMaterial = null
