@@ -106,8 +106,8 @@ Honest list, in the order it is coming:
    monsters, the Medieval Village kit, and the rest of the UI sound pack.
 2. Abilities beyond boost/dive/roll as flight abilities (the Workshop upgrades are in).
 3. Sky mood per biome, floating sky-islands in the Sky Kingdom, particle systems, extra polish.
-4. **Verification of this batch**: these changes are committed locally and the build has not
-   been run on CI yet, so compile, unit tests and the emulator still have to confirm them.
+4. **Verification**: the batch is pushed and the CI run compiles the Kotlin, runs the unit
+   tests and launches the APK on the emulator; its screenshots and logcat land in `ci/`.
 
 ## Credits
 
