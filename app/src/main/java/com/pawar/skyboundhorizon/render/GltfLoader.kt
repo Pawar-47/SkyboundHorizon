@@ -42,11 +42,13 @@ object GltfLoader {
     }
 
     /** Reads a `.gltf` JSON document; [bin] is the buffer the document leaves without a uri. */
-    fun parseText(jsonText: String, bin: ByteArray?): ObjModel? = try {
-        val root = Json(jsonText).parse() as? Map<*, *> ?: return null
-        build(root, bin)
-    } catch (t: Throwable) {
-        null
+    fun parseText(jsonText: String, bin: ByteArray?): ObjModel? {
+        return try {
+            val root = Json(jsonText).parse() as? Map<*, *> ?: return null
+            build(root, bin)
+        } catch (t: Throwable) {
+            null
+        }
     }
 
     /**

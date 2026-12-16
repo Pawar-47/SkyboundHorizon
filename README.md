@@ -27,8 +27,9 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
   surface is lit by the sky it flies under. The directional sun is derived from the same vector as
   the visible disc, so shadows always agree with the sun.
 - **PBR materials** compiled from `app/src/main/materials/*.mat` by Filament's `matc` in CI
-  (`terrain`, `foliage`, `bird`, `crystal`, `water`). Albedo/normal/roughness, vertex biome tint,
-  distance fog, alpha-masked foliage, double-sided plumage.
+  (`terrain`, `foliage`, `bird`, `crystal`, `water`, `mote`, `village`). Albedo/normal/roughness,
+  vertex biome tint, distance fog, alpha-masked foliage, double-sided plumage, an additive glow for
+  the flight motes and a vertex-coloured stone/timber material for the village pieces.
 - Baked **procedural PBR texture sets at 256²/128²** while the game loads: grass, rock, sand,
   snow, bark, leaf canopy, plumage, water normals — albedo + derived normal + roughness, with
   GPU mip generation. The sets bake **in parallel across the phone's cores**, and the bird's
@@ -60,6 +61,15 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
   ([ObjLoader.kt](app/src/main/java/com/pawar/skyboundhorizon/render/ObjLoader.kt)) parses trees,
   bushes, rocks and grass once at start, and the streamer merges them into one mesh per chunk —
   a whole forest is one draw call, lit by the same sky IBL and shadows as the terrain.
+- **A glTF 2.0 reader and real bird models**: [GltfLoader.kt](app/src/main/java/com/pawar/skyboundhorizon/render/GltfLoader.kt)
+  reads `.glb` containers and `.gltf` + `.bin` pairs (accessors, buffer views, node transforms,
+  missing normals filled from the triangles) as flat-shaded geometry, so the storm drakes now draw
+  the real owl and vulture GLBs from the Poly by Google sets, with the sculpted two-segment bird
+  kept as the fallback when a file is missing.
+- **Medieval Village camps**: six small pieces of the Medieval Village MegaKit (`.gltf` + `.bin`,
+  copied by CI into `app/src/main/assets/village/`) are merged into one mesh per near chunk as a
+  clearing camp — crates, a wagon, stone piles, a fence run, a vine and a chimney — sized from
+  each piece's own height and drawn in their stone, timber and clay colours.
 
 **Flight and creatures**
 - 360° heading/pitch flight with banked turns, spring-damped speed, dive acceleration,
@@ -76,6 +86,10 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
 - **Impact feedback**: a short 75 ms freeze on a predator strike and a 35 ms freeze with a
   small camera kick on a shard pickup; the camera and the HUD keep moving through the freeze.
   A damaged or shard pickup also gives a light haptic tick through the system haptic setting.
+- **Flight motes**: a fixed pool of 24 additive billboards shed in flight — gold trail motes off
+  the tail and pale dust off the wing tips, faster when boosting or diving. One shared quad, one
+  transform per mote billboarded to the camera, and each mote fades on its own; dead motes leave
+  the scene, so a calm sky costs nothing.
 - Sky shards spawn deterministically per world cell, bob and spin, and are picked up by proximity.
 
 **UI**
@@ -96,10 +110,11 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
   dominant region changes — warm leaf light in the Emerald Forest, cold white over the Frozen
   Highlands, ochre in the Canyon, amber in Amber Valley, smoky red over Volcanic Reach and
   pale blue in the Sky Kingdom.
-- **Audio**: menu sounds from the JDSherbert UI pack, a rising chime on a shard pickup, a pitched
-  down hit and a ducked ambience on a drake strike, popup sounds for pause and ending a flight,
-  and the looping forest ambience (`ambient/forest.ogg`, converted by CI) that pauses with the
-  app.
+- **Audio**: the whole JDSherbert UI pack is wired — select, back, open, popup open/close,
+  cancel (a declined upgrade or a locked plumage), five cursor ticks as focus moves between the
+  buttons, two swipe takes as a Sanctuary panel takes the screen over, a rising chime on a shard
+  pickup, a pitched down hit and a ducked ambience on a drake strike, and the looping forest
+  ambience (`ambient/forest.ogg`, converted by CI) that pauses with the app.
 - Persistent save: best score, shards and the shard wallet, XP/level, flights, distance,
   upgrades, plumage, settings.
 - If the renderer ever fails to start, a small monospace panel appears in the top-left with the
@@ -108,26 +123,33 @@ Every push to `main` builds a fresh APK; the workflow also runs on demand
 ## Not in this build yet
 
 Honest list, in the order it is coming:
-1. **More of the `Assets/` packs.** The KayKit forest kit is in the APK (trees, bushes, rocks,
-   grass + atlas), the real ground, grass, rock and bark PBR sets are wired in, the EveningSky
-   HDRI feeds the sky, and the JDSherbert UI sounds plus the forest ambience are played.
-   Still unused: the 9 bird GLBs (Eagle/Owl/Crow/Heron/Vulture/…, which need a glTF loader),
-   the Bestiary monsters, the Medieval Village kit, and the rest of the UI sound pack.
+1. **The rest of the `Assets/` packs.** Now in the APK: the KayKit forest kit (trees, bushes,
+   rocks, grass + atlas), the real ground, grass, rock and bark PBR sets, the EveningSky HDRI,
+   the whole JDSherbert UI sound pack plus the forest ambience, two real bird GLBs for the
+   drakes (owl, vulture) and six Medieval Village pieces. Still unused: the other seven bird
+   GLBs (Eagle, Crow, Parrot, Gull, Heron, …), the Bestiary monsters (imp, puglin), the larger
+   village walls, roofs, doors and stairs, and the remaining 2K sets (rock trim, tiles).
 2. Abilities beyond boost/dive/roll as flight abilities (the Workshop upgrades are in).
-3. Flight particle systems (trail motes, wing dust) and the remaining UI sound pack entries.
-4. **Verification**: the pushed batch is compiled, unit tested and launched on the emulator
-   by CI; the sky mood, popup sounds, sky spires and real grass/rock sets have not been run yet.
+3. **Verification**: the commits after `c2d57ad` (HD grass/rock sets, sky moods and popup
+   sounds, sky spires, real bird GLBs, the rest of the UI pack, flight motes, village camps)
+   have not been compiled or run yet. CI compiles, unit tests and launches the APK on the
+   emulator once they are pushed.
 
 ## Credits
 
 - KayKit Forest Nature Pack (Kay Lousberg) — CC0, shipped as OBJ + atlas.
-- Poly Haven Ground048 and Bark001 (CC0) — real 2K PBR sets, downscaled by CI.
+- Poly Haven Ground048, Grass005, Rocks007 and Bark001 (CC0) — real 2K PBR sets, downscaled
+  by CI.
 - EveningSky HDRI (Poly Haven, CC0) — decoded into the sky cubemap.
-- JDSherbert Ultimate UI SFX Pack — menu, pickup and strike sounds.
+- JDSherbert Ultimate UI SFX Pack — menu, cursor, swipe, cancel, pickup and strike sounds.
 - Clement Panchout, Forest Of A Thousand Masks — forest ambience (converted to OGG by CI).
-- Additional art (bird GLBs, Bestiary, Medieval Village, Poly by Google models and the
-  remaining 2K sets) remains in `Assets/` on the device, outside the APK, until it is
-  converted and licensed in.
+- Poly by Google birds (Owl, Griffon Vulture) — real glTF models for the drakes, copied into
+  `assets/birds/` by CI.
+- Medieval Village MegaKit (Kay Lousberg) — CC0 wooden crates, wagon, stone piles, fencing,
+  vines and a chimney, copied into `assets/village/` by CI.
+- Additional art (the other bird GLBs, Bestiary monsters, the rest of the village kit, Poly by
+  Google models and the remaining 2K sets) remains in `Assets/` on the device, outside the
+  APK, until it is converted and licensed in.
 
 ## Build locally (optional)
 
