@@ -40,7 +40,7 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
         private const val SKY_LUMINANCE = SkyModel.LUMINANCE
     }
 
-    var sunDirection = floatArrayOf(0.42f, 0.55f, 0.72f)
+    var sunDirection = SkyModel.defaultSunDirection
         private set
     var sunColor = floatArrayOf(1.0f, 0.96f, 0.90f)
         private set
@@ -61,7 +61,7 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
     fun build(elevationDeg: Float = 26f, azimuthDeg: Float = 128f) {
         val el = Math.toRadians(elevationDeg.toDouble()).toFloat()
         val az = Math.toRadians(azimuthDeg.toDouble()).toFloat()
-        sunDirection = floatArrayOf(
+        sunDirection = SkyModel.normalized(
             cos(el) * sin(az),
             sin(el),
             cos(el) * cos(az),

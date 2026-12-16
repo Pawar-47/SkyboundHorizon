@@ -185,6 +185,21 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
     }
 
     /**
+     * Adds a centred panel that can never be taller or wider than the screen: the content
+     * scrolls inside it instead of running off a short landscape display.
+     */
+    private fun addBoundedPanel(content: View, preferredWidthDp: Float) {
+        val w = resources.configuration.screenWidthDp
+        val h = resources.configuration.screenHeightDp
+        val width = minOf(Ui.dpI(context, preferredWidthDp), Ui.dpI(context, (w - 24).toFloat()).coerceAtLeast(160))
+        val maxHeight = Ui.dpI(context, (h - 16).toFloat()).coerceAtLeast(120)
+        val scroll = ScrollView(context)
+        scroll.isFillViewport = false
+        scroll.addView(content)
+        addView(scroll, LayoutParams(width, maxHeight, Gravity.CENTER))
+    }
+
+    /**
      * A spacer that takes a share of the height the fixed content leaves over, so a short
      * screen squeezes the air between the blocks instead of clipping the last button.
      */
@@ -236,8 +251,10 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         col.addView(home, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
         val params = LayoutParams(Ui.dpI(context, 300f), LayoutParams.WRAP_CONTENT, Gravity.CENTER)
-        addView(col, params)
+        addBoundedPanel(col, 300f)
     }
+
+    // ------------------------------------------------------------------ results
 
     // ------------------------------------------------------------------ results
 
@@ -278,7 +295,7 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         home.setOnClickListener { onHome() }
         col.addView(home, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        addView(col, LayoutParams(Ui.dpI(context, 330f), LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        addBoundedPanel(col, 330f)
     }
 
     // ------------------------------------------------------------------ settings

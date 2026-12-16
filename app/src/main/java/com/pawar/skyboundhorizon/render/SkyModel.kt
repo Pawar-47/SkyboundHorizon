@@ -22,10 +22,25 @@ object SkyModel {
     /** Half floats top out at 65504; stay a little below it. */
     const val MAX_STORED = 60000.0f
 
-    val defaultSunDirection = floatArrayOf(0.42f, 0.55f, 0.72f)
+    /**
+     * Normalised, because the sun disc and halo are powers of the dot product: a direction
+     * even a thousandth short of unit length raises the dot to the 6000th power and the disc
+     * disappears entirely.
+     */
+    val defaultSunDirection = normalized(0.42f, 0.55f, 0.72f)
     val defaultSunColor = floatArrayOf(1.0f, 0.96f, 0.90f)
     val defaultHorizon = floatArrayOf(0.66f, 0.78f, 0.92f)
     val defaultZenith = floatArrayOf(0.12f, 0.28f, 0.68f)
+
+    /** Returns the unit vector for a direction, or straight up when it has no length. */
+    fun normalized(x: Float, y: Float, z: Float): FloatArray {
+        val len = sqrt(x * x + y * y + z * z)
+        return if (len > 1e-6f) {
+            floatArrayOf(x / len, y / len, z / len)
+        } else {
+            floatArrayOf(0f, 1f, 0f)
+        }
+    }
 
     /**
      * The direction of one texel of a cubemap face, normalised.
