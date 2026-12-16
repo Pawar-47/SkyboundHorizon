@@ -80,6 +80,7 @@ class HudView(context: Context) : View(context) {
 
     private val ticker = object : Runnable {
         override fun run() {
+            if (!isShown) return
             invalidate()
             postOnAnimation(this)
         }
@@ -94,12 +95,23 @@ class HudView(context: Context) : View(context) {
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        postOnAnimation(ticker)
+        syncTicker()
     }
 
     override fun onDetachedFromWindow() {
         removeCallbacks(ticker)
         super.onDetachedFromWindow()
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        syncTicker()
+    }
+
+    /** The HUD only repaints while it is on screen: a hidden HUD must not wake the CPU. */
+    private fun syncTicker() {
+        removeCallbacks(ticker)
+        if (isShown) postOnAnimation(ticker)
     }
 
     override fun onSizeChanged(width: Int, height: Int, oldw: Int, oldh: Int) {

@@ -8,15 +8,11 @@ import com.google.android.filament.Scene
 import com.google.android.filament.Skybox
 import com.google.android.filament.Texture
 import com.pawar.skyboundhorizon.Diag
-import com.pawar.skyboundhorizon.world.Noise
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.exp
-import kotlin.math.max
-import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -36,11 +32,12 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
         const val LEVELS = 8 // log2(128) + 1
 
         /**
-         * The sky is evaluated as a relative gradient in 0..1. Photometric units make the
-         * skybox visible: Filament draws it with the camera exposure (which is calibrated for
-         * daylight), so a relative cubemap renders black no matter how bright the light is.
+         * The sky is evaluated as a relative gradient in 0..1 and scaled to photometric units,
+         * because Filament draws the skybox with the camera exposure (calibrated for daylight):
+         * a relative cubemap renders black no matter how bright the light is. [SkyModel] owns
+         * the scale and the half-float clamp the stored texels need.
          */
-        private const val SKY_LUMINANCE = 8000.0f
+        private const val SKY_LUMINANCE = SkyModel.LUMINANCE
     }
 
     var sunDirection = floatArrayOf(0.42f, 0.55f, 0.72f)
@@ -163,9 +160,9 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
             val one = halfBits(1.0f)
             for (t in 0 until texels) {
                 val i = t * 3
-                halves.put(halfBits(levelData[i] * SKY_LUMINANCE))
-                halves.put(halfBits(levelData[i + 1] * SKY_LUMINANCE))
-                halves.put(halfBits(levelData[i + 2] * SKY_LUMINANCE))
+                halves.put(halfBits(SkyModel.clamp(levelData[i] * SKY_LUMINANCE)))
+                halves.put(halfBits(SkyModel.clamp(levelData[i + 1] * SKY_LUMINANCE)))
+                halves.put(halfBits(SkyModel.clamp(levelData[i + 2] * SKY_LUMINANCE)))
                 halves.put(one)
             }
             buffer.position(0)
@@ -268,67 +265,16 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
         return t * t * (3f - 2f * t)
     }
 
-    /**
-     * Evaluates the sky for one direction. Returns radiance in linear RGB.
-     */
+    /** Evaluates the sky for one direction. Returns radiance in linear RGB. */
     private fun radiance(dx: Float, dy: Float, dz: Float, out: FloatArray) {
-        val up = dy
-        val sunDot = dx * sunDirection[0] + dy * sunDirection[1] + dz * sunDirection[2]
-
-        // vertical gradient: deep zenith blue to pale horizon
-        val t = exp(-max(up, 0.0f) * 3.4f)
-        var r = zenithColor[0] + (horizonColor[0] - zenithColor[0]) * t
-        var g = zenithColor[1] + (horizonColor[1] - zenithColor[1]) * t
-        var b = zenithColor[2] + (horizonColor[2] - zenithColor[2]) * t
-
-        // ground haze below the horizon
-        if (up < 0.0f) {
-            val k = smoothstep(0.0f, -0.30f, up)
-            r += (0.16f - r) * k
-            g += (0.15f - g) * k
-            b += (0.14f - b) * k
-        }
-
-        // sun halo
-        val sd = max(sunDot, 0.0f)
-        val halo = sd.pow(6.0f) * 0.22f + sd.pow(48.0f) * 0.55f + sd.pow(900.0f) * 2.4f
-        r += halo * sunColor[0]
-        g += halo * sunColor[1]
-        b += halo * sunColor[2]
-
-        // sun disc (about half a degree across)
-        val disc = sd.pow(6000.0f)
-        r += disc * 90.0f * sunColor[0]
-        g += disc * 90.0f * sunColor[1]
-        b += disc * 90.0f * sunColor[2]
-
-        // two cloud decks, projected on a plane above the camera
-        if (up > 0.01f) {
-            val inv = 1.0f / (up + 0.14f)
-            val cx = dx * inv
-            val cz = dz * inv
-            val low = Noise.fbm(cx * 0.85f + 12.3f, cz * 0.85f - 4.7f, 4242, 5)
-            val high = Noise.fbm(cx * 2.1f - 7.1f, cz * 2.1f + 9.3f, 8181, 4)
-            val cover = smoothstep(0.50f, 0.74f, low) * 0.92f + smoothstep(0.62f, 0.80f, high) * 0.35f
-            val lit = 0.55f + 0.75f * sd.pow(2.0f)
-            val cloudR = 0.92f * lit
-            val cloudG = 0.94f * lit
-            val cloudB = 1.00f * lit
-            val k = cover.coerceIn(0f, 1f)
-            r = r * (1f - k) + cloudR * k
-            g = g * (1f - k) + cloudG * k
-            b = b * (1f - k) + cloudB * k
-        }
-
-        out[0] = r
-        out[1] = g
-        out[2] = b
+        SkyModel.radiance(dx, dy, dz, sunDirection, sunColor, horizonColor, zenithColor, out)
     }
 
     private fun generateFaceData(): Triple<FloatArray, FloatArray, FloatArray> {
         val n = FACE_SIZE
         val out = FloatArray(6 * n * n * 3)
         val rgb = FloatArray(3)
+        val dir = FloatArray(3)
         var o = 0
 
         for (face in 0 until 6) {
@@ -336,20 +282,8 @@ class SkySystem(private val engine: Engine, private val scene: Scene) {
                 val v = 2.0f * (y + 0.5f) / n - 1.0f
                 for (x in 0 until n) {
                     val u = 2.0f * (x + 0.5f) / n - 1.0f
-                    var dx = 0f
-                    var dy = 0f
-                    var dz = 0f
-                    when (face) {
-                        0 -> { dx = 1f; dy = -v; dz = -u }   // +X
-                        1 -> { dx = -1f; dy = -v; dz = u }   // -X
-                        2 -> { dx = u; dy = 1f; dz = v }     // +Y
-                        3 -> { dx = u; dy = -1f; dz = -v }   // -Y
-                        4 -> { dx = u; dy = -v; dz = 1f }    // +Z
-                        else -> { dx = -u; dy = -v; dz = -1f } // -Z
-                    }
-                    val len = sqrt(dx * dx + dy * dy + dz * dz)
-                    dx /= len; dy /= len; dz /= len
-                    radiance(dx, dy, dz, rgb)
+                    SkyModel.direction(face, u, v, dir)
+                    radiance(dir[0], dir[1], dir[2], rgb)
                     out[o++] = rgb[0]
                     out[o++] = rgb[1]
                     out[o++] = rgb[2]

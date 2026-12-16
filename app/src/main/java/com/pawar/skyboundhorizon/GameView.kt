@@ -38,7 +38,10 @@ class GameView(context: Context, private val save: SaveData) : SurfaceView(conte
 
     init {
         holder.addCallback(this)
-        holder.setFormat(PixelFormat.RGBA_8888)
+        // OPAQUE, not RGBA_8888: a surface with an alpha channel is composited as translucent,
+        // so it never punches its hole in the window and the opaque root background covers the
+        // whole 3D view. That is a black world with a perfectly healthy renderer behind it.
+        holder.setFormat(PixelFormat.OPAQUE)
         isFocusable = true
         keepScreenOn = true
         ensureThread()

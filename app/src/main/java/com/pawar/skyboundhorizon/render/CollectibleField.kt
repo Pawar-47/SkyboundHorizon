@@ -45,6 +45,7 @@ class CollectibleField(
     )
 
     private val active = HashMap<Int, Shard>()
+    private val collectedCells = HashSet<Int>()
     private var mesh: UploadedMesh? = null
     private val matrix = FloatArray(16)
 
@@ -57,7 +58,12 @@ class CollectibleField(
     var lastPickupZ = 0f
         private set
 
-    private fun key(cx: Int, cz: Int): Int = (cx + 32768) * 65536 + (cz + 32768)
+    /** Packs a cell coordinate pair; [keyX] and [keyZ] unpack it for every sign of cx. */
+    private fun key(cx: Int, cz: Int): Int = (cx shl 16) or (cz and 0xFFFF)
+
+    private fun keyX(k: Int): Int = k shr 16
+
+    private fun keyZ(k: Int): Int = (k shl 16) shr 16
 
     private fun ensureMesh() {
         if (mesh != null) return
@@ -102,7 +108,7 @@ class CollectibleField(
                 val cx = pcx + dx
                 val cz = pcz + dz
                 val k = key(cx, cz)
-                if (active.containsKey(k)) continue
+                if (active.containsKey(k) || collectedCells.contains(k)) continue
                 if (Noise.rand(cx, cz, 8123) > 0.55f) continue
                 val ox = cx * CELL + (0.2f + 0.6f * Noise.rand(cx, cz, 9109)) * CELL
                 val oz = cz * CELL + (0.2f + 0.6f * Noise.rand(cx, cz, 9137)) * CELL
@@ -115,8 +121,8 @@ class CollectibleField(
 
         val remove = ArrayList<Int>()
         for ((k, s) in active) {
-            val cx = Math.floorDiv(k / 65536, 1) - 32768
-            val cz = (k % 65536) - 32768
+            val cx = keyX(k)
+            val cz = keyZ(k)
             if (kotlin.math.abs(cx - pcx) > RADIUS || kotlin.math.abs(cz - pcz) > RADIUS) {
                 release(s)
                 remove.add(k)
@@ -143,6 +149,7 @@ class CollectibleField(
                 lastPickupX = s.x; lastPickupY = s.y + bob; lastPickupZ = s.z
                 release(s)
                 remove.add(k)
+                collectedCells.add(k)
                 collected++
                 collectedNow++
             }
@@ -178,6 +185,7 @@ class CollectibleField(
     fun reset() {
         for (s in active.values) release(s)
         active.clear()
+        collectedCells.clear()
         collected = 0
     }
 

@@ -4,6 +4,7 @@ import com.pawar.skyboundhorizon.game.Controls
 import com.pawar.skyboundhorizon.game.InputState
 import com.pawar.skyboundhorizon.game.PadInput
 import com.pawar.skyboundhorizon.game.Player
+import com.pawar.skyboundhorizon.render.SkyModel
 import com.pawar.skyboundhorizon.render.TextureBaker
 import com.pawar.skyboundhorizon.world.Biome
 import com.pawar.skyboundhorizon.world.BiomeField
@@ -159,6 +160,29 @@ class WorldMathTest {
         assertEquals(touch.stickX, resting.stickX, 1e-4f)
         assertEquals(touch.stickY, resting.stickY, 1e-4f)
         assertTrue("the deadzone swallows a resting stick", Controls.DEADZONE > 0.05f)
+    }
+
+    @Test
+    fun skyRadianceStaysInsideHalfFloatRange() {
+        // half floats top out at 65504; an Inf texel poisons the mips and the IBL with NaN
+        val maxHalf = 65504f
+        var peak = 0f
+        for (face in 0 until 6) {
+            for (i in 0 until 96) {
+                for (j in 0 until 96) {
+                    val value = SkyModel.storedRadiance(
+                        face,
+                        2f * (i + 0.5f) / 96f - 1f,
+                        2f * (j + 0.5f) / 96f - 1f
+                    )
+                    assertTrue("radiance must be finite", value.isFinite())
+                    assertTrue("radiance must not be negative, was $value", value >= 0f)
+                    if (value > peak) peak = value
+                }
+            }
+        }
+        assertTrue("radiance must fit a half float, peaked at $peak", peak <= maxHalf)
+        assertTrue("the sun disc must still be bright, peaked at $peak", peak > 40000f)
     }
 
     @Test

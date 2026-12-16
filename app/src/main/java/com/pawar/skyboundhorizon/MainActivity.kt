@@ -69,7 +69,9 @@ class MainActivity : Activity() {
         enterImmersive()
 
         val root = FrameLayout(this)
-        root.setBackgroundColor(0xFF05070E.toInt())
+        // Transparent: the 3D SurfaceView is the background. An opaque root would hide it on
+        // any device that does not punch the surface hole (see GameView's OPAQUE format).
+        root.setBackgroundColor(0)
 
         gameView = GameView(this, save)
         root.addView(gameView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
