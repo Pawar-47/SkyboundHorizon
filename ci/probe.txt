@@ -1,11 +1,10 @@
-t=1s pid=gone
-t=2s pid=3774
-t=3s pid=3774
-t=4s pid=3774
-t=5s pid=3774
-t=6s pid=3774
-t=7s pid=3774
-t=8s pid=3774
-t=9s pid=gone
-t=10s pid=error: closed
-t=11s device gone
+t=1s pid=3665
+t=2s pid=3665
+t=3s pid=3665
+t=4s pid=3665
+t=5s pid=3665
+t=6s pid=3665
+t=7s pid=3665
+t=8s pid=3665
+t=9s pid=error: closed
+t=10s device gone
