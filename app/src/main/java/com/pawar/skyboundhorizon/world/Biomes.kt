@@ -61,9 +61,11 @@ enum class Biome(
  */
 class BiomeField(private val seed: Int = 1337) {
 
-    private val anchorsU = floatArrayOf(0.50f, 0.30f, 0.76f)
-    private val anchorsV = floatArrayOf(0.52f, 0.68f, 0.26f)
-    private val anchorWeight = floatArrayOf(1.25f, 1.00f, 1.00f)
+    // Anchors in the region plane. The warp only reaches about u 0.34..0.65, v 0.33..0.66,
+    // so all three sit inside that reach and the meadow, centred on the valley, is the widest.
+    private val anchorsU = floatArrayOf(0.57f, 0.43f, 0.44f)
+    private val anchorsV = floatArrayOf(0.415f, 0.40f, 0.54f)
+    private val anchorWeight = floatArrayOf(1.40f, 1.00f, 1.00f)
     private val scratch = FloatArray(Biome.COUNT)
 
     fun weights(x: Float, z: Float, out: FloatArray) {
@@ -200,7 +202,8 @@ class BiomeField(private val seed: Int = 1337) {
         val steepness = sqrt(n[0] * n[0] + n[2] * n[2]) / n[1].coerceAtLeast(0.05f)
         val rise = ((h - 55f) / 150f).coerceIn(0f, 1f)
         val gust = Noise.fbm(x * 0.0042f, z * 0.0042f, seed + 401, 2)
-        val lift = gate * (steepness * 1.4f).coerceAtMost(1f) * (0.30f + 0.70f * rise) * (0.50f + 0.95f * gust)
+        val lift = gate * (steepness * 6.0f).coerceAtMost(1f) *
+            (0.45f + 0.55f * rise) * (0.60f + 0.75f * gust)
         return lift.coerceIn(0f, 1f)
     }
 }

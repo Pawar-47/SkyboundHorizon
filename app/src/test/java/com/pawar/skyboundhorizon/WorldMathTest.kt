@@ -78,6 +78,29 @@ class WorldMathTest {
     }
 
     @Test
+    fun theWoodAndTheRangeAreRealGround() {
+        // the region anchors must sit where the warp actually reaches, or a region that is
+        // named, described and flown collapses into a rare speck of the map
+        val field = BiomeField()
+        val counts = IntArray(Biome.COUNT)
+        var total = 0
+        var x = -8000f
+        while (x <= 8000f) {
+            var z = -8000f
+            while (z <= 8000f) {
+                counts[field.dominant(x, z)]++
+                total++
+                z += 320f
+            }
+            x += 320f
+        }
+        val wood = counts[Biome.FOREST.ordinal].toFloat() / total
+        val range = counts[Biome.MOUNTAIN.ordinal].toFloat() / total
+        assertTrue("the wood must be real ground, was $wood", wood > 0.08f)
+        assertTrue("the range must be real ground, was $range", range > 0.12f)
+    }
+
+    @Test
     fun theRangeLiftsTheBirdAndTheMeadowDoesNot() {
         // thermals are the only free climb, so they must exist over the range and not the grass
         val field = BiomeField()
