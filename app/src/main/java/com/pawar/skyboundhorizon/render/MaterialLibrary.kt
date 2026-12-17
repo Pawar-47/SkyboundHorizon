@@ -57,6 +57,12 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
     private var workers: List<Thread> = emptyList()
     @Volatile private var cancelled = false
 
+    /** Which real sets were not in the APK; only those regions need a baked fallback. */
+    private val hdFailed = BooleanArray(BiomeSets.COUNT)
+
+    /** Opens once all three real sets have been read, so a fallback never races them. */
+    private val hdRead = java.util.concurrent.CountDownLatch(BiomeSets.COUNT)
+
     private var terrainMaterial: Material? = null
     private var natureMaterial: Material? = null
     private var foliageMaterial: Material? = null
@@ -66,6 +72,8 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
     private var villageMaterial: Material? = null
     private val gateInstances = ArrayList<MaterialInstance>(64)
     private var plumageTextures: Array<Texture>? = null
+    private var flatNormal: Texture? = null
+    private var matteRough: Texture? = null
 
     val biomeTerrain = arrayOfNulls<MaterialInstance>(Biome.COUNT)
     val biomeCanopy = arrayOfNulls<MaterialInstance>(Biome.COUNT)
@@ -91,7 +99,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         TextureSampler.WrapMode.REPEAT
     ).also { it.setAnisotropy(4f) }
 
-    val progress: Float get() = completed.get().toFloat() / TOTAL_JOBS.toFloat()
+    val progress: Float get() = completed.get().coerceAtMost(TOTAL_JOBS).toFloat() / TOTAL_JOBS.toFloat()
     val ready: Boolean get() = completed.get() >= TOTAL_JOBS
 
     /** True once the bird can be drawn; the title screen waits only for this, not for the world. */
@@ -105,6 +113,17 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         waterMaterial = loadMaterial("water")
         birdMaterial = loadMaterial("bird")
         villageMaterial = loadMaterial("village")
+        // The forest kit carries its atlas and nothing else, so a flat normal and a matte
+        // roughness stand in for the maps it has no texture for. A sampler parameter that is
+        // never set is not neutral: the unit stays unbound (undefined under Vulkan) and GLES
+        // samples it black, which turned every tree, bush, rock and blade of grass into a mirror
+        // with a backwards normal instead of bark and leaves.
+        flatNormal = uploadBytes(
+            byteArrayOf(128.toByte(), 128.toByte(), 255.toByte(), 255.toByte()), 1, 1, false
+        )
+        matteRough = uploadBytes(
+            byteArrayOf(230.toByte(), 230.toByte(), 230.toByte(), 255.toByte()), 1, 1, false
+        )
         loadForestKit()
 
         crystalMaterial?.let {
@@ -167,8 +186,10 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                                 val name = BiomeSets.name(job)
                                 val hd = loadHdSet(name)
                                 val kind = KIND_HD_GROUND + job
+                                if (hd == null) hdFailed[job] = true
                                 results.add(BakeResult(kind, hd, null))
                                 completed.incrementAndGet()
+                                hdRead.countDown()
                                 Diag.log(
                                     "bake $name ${if (hd != null) "hd ${hd.size}px" else "baked"} " +
                                         "${elapsed(startedAt)}ms"
@@ -184,11 +205,19 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                             job < Biome.COUNT + 4 -> {
                                 val biomeIndex = job - 4
                                 val biome = Biome.all[biomeIndex]
-                                val terrain = TextureBaker.terrain(biome, TERRAIN_SIZE)
-                                val canopy = TextureBaker.canopy(biome, CANOPY_SIZE)
-                                results.add(BakeResult(KIND_BIOME + biomeIndex, terrain, canopy))
+                                // These sets are the fallback for a missing real set. Baking one
+                                // while the real set is in the APK was 30 seconds of the most
+                                // expensive work in the game for a texture nothing would wear.
+                                awaitHdSets()
+                                if (hdFailed[BiomeSets.of(biome)]) {
+                                    val terrain = TextureBaker.terrain(biome, TERRAIN_SIZE)
+                                    val canopy = TextureBaker.canopy(biome, CANOPY_SIZE)
+                                    results.add(BakeResult(KIND_BIOME + biomeIndex, terrain, canopy))
+                                    Diag.log("bake ${biomeIndex + 4}/$TOTAL_JOBS ${biome.name.lowercase()} ${elapsed(startedAt)}ms")
+                                } else {
+                                    Diag.log("bake ${biomeIndex + 4}/$TOTAL_JOBS ${biome.name.lowercase()} wears the real set")
+                                }
                                 completed.incrementAndGet()
-                                Diag.log("bake ${biomeIndex + 4}/$TOTAL_JOBS ${biome.name.lowercase()} ${elapsed(startedAt)}ms")
                             }
                             else -> {
                                 results.add(BakeResult(KIND_WATER, TextureBaker.waterNormal(WATER_SIZE), null))
@@ -201,6 +230,10 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                     // A silent failure here would leave the loading screen up forever.
                     Log.e(TAG, "Texture baking failed", t)
                     Diag.fail("bake", t)
+                    // Release the workers that are waiting on the real sets, and finish the
+                    // counter, so the failure shows as an error instead of a stall.
+                    while (hdRead.count > 0) hdRead.countDown()
+                    completed.set(TOTAL_JOBS)
                 }
             }, "skybound-baker-$index").apply {
                 priority = Thread.NORM_PRIORITY - 1
@@ -213,6 +246,21 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
     }
 
     private fun elapsed(since: Long): Long = System.currentTimeMillis() - since
+
+    /**
+     * Waits for the three real sets to be read, and keeps waiting across an interrupt from a
+     * teardown so the worker's own interrupt is not reported as a failed bake.
+     */
+    private fun awaitHdSets() {
+        while (true) {
+            try {
+                hdRead.await()
+                return
+            } catch (e: InterruptedException) {
+                if (cancelled) return
+            }
+        }
+    }
 
     /** Uploads at most one finished bake set. Returns true when work was done. */
     fun pump(): Boolean {
@@ -489,8 +537,12 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
     private fun loadForestKit() {
         val base = natureMaterial ?: return
         val albedo = loadPngTexture("forest/forest_texture.png", srgb = true) ?: return
+        val normal = flatNormal ?: return
+        val rough = matteRough ?: return
         val mi = base.createInstance()
         mi.setParameter("albedo", albedo, sampler)
+        mi.setParameter("normalMap", normal, sampler)
+        mi.setParameter("roughnessMap", rough, sampler)
         mi.setParameter("tiling", 1.0f)
         mi.setParameter("roughnessScale", 0.88f)
         mi.setParameter("metallic", 0.0f)
@@ -549,7 +601,8 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         buffer.position(0)
         buffer.limit(bytes.size)
         tex.setImage(engine, 0, Texture.PixelBufferDescriptor(buffer, Texture.Format.RGBA, Texture.Type.UBYTE))
-        tex.generateMipmaps(engine)
+        // a 1x1 stand-in has a single level: there is no mip chain to generate
+        if (levels > 1) tex.generateMipmaps(engine)
         textures.add(tex)
         return tex
     }
@@ -666,5 +719,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         waterMaterial = null
         birdMaterial = null
         plumageTextures = null
+        flatNormal = null
+        matteRough = null
     }
 }

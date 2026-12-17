@@ -17,13 +17,16 @@ import kotlin.math.sqrt
 object SkyModel {
 
     /**
-     * Photometric luminance of the sky in lux (about 8000 cd/m^2), the scale that turns the
-     * normalised cubemap texels into real daylight. Filament's own convention is the same: the
-     * environment cubemap holds relative values near 1 and the IndirectLight intensity (in lux,
-     * 30000 by default) scales it. The sun is 96000 lux, so a sunlit surface is about 12 times
-     * the sky's mean luminance instead of thousands of times.
+     * Photometric luminance of the sky in lux, the scale that turns the normalised cubemap texels
+     * into daylight. Filament's own convention is the same: the environment cubemap holds relative
+     * values near 1 and the IndirectLight intensity (in lux, 30000 by default) scales it, under the
+     * camera's daylight exposure (f/16, 1/125 s, ISO 100 - 2.6e-5, which is Filament's default and
+     * therefore what the 96000 lux sun is scaled for). At 16000 lux the sky's horizon lands at
+     * about 0.3 and the sunlit ground at about 2.3, so the sky reads as a bright blue haze and the
+     * ambient it throws is roughly a quarter of the sunlit ground instead of the twilight blue and
+     * the black shadows a smaller or larger number gives.
      */
-    const val LUMINANCE = 8000.0f
+    const val LUMINANCE = 16000.0f
 
     /** Half floats top out at 65504; stay a little below it. */
     const val MAX_STORED = 60000.0f
@@ -174,6 +177,99 @@ object SkyModel {
         value < 0f -> 0f
         value > MAX_STORED -> MAX_STORED
         else -> value
+    }
+
+    /**
+     * Projects the same relative sky into 3 bands of spherical harmonics, in the signed real-SH
+     * basis of the zenith that Filament's [filament.IndirectLight.Builder.radiance] expects (it
+     * folds in the cosine convolution, the 1/pi Lambertian BRDF and the reconstruction factors
+     * itself, and its shader multiplies the result by iblLuminance like the cubemap).
+     *
+     * This is the scene's diffuse sky light. Given only the cubemap Filament falls back to its
+     * last mip - one flat ambient colour, the same from above and below - so a ridge in shadow
+     * was lit as if it stood in the open and a canopy was lit from underneath. With the
+     * harmonics a face turned up to the sky gets the sky it can see, and one turned down gets
+     * only the haze the ground throws back.
+     *
+     * Each texel is weighted by its solid angle on the cube, 4/n^2 / (1 + u^2 + v^2)^1.5, so the
+     * weights sum to 4*pi and every coefficient is the plain integral over the sphere.
+     */
+    fun project(
+        out: FloatArray,
+        faceSize: Int = 16,
+        sunDirection: FloatArray = defaultSunDirection,
+        sunColor: FloatArray = defaultSunColor,
+        horizonColor: FloatArray = defaultHorizon,
+        zenithColor: FloatArray = defaultZenith,
+        hazeColor: FloatArray = defaultHaze,
+    ): FloatArray {
+        require(out.size >= 27) { "three bands of harmonics need 27 floats" }
+        for (i in 0 until 27) out[i] = 0f
+        val dir = FloatArray(3)
+        val rgb = FloatArray(3)
+        val basis = FloatArray(9)
+        val n = faceSize.coerceAtLeast(1)
+        val texel = 4.0f / (n * n)
+        for (face in 0 until 6) {
+            for (j in 0 until n) {
+                val v = 2.0f * (j + 0.5f) / n - 1.0f
+                for (i in 0 until n) {
+                    val u = 2.0f * (i + 0.5f) / n - 1.0f
+                    direction(face, u, v, dir)
+                    radiance(dir[0], dir[1], dir[2], sunDirection, sunColor, horizonColor, zenithColor, hazeColor, rgb)
+                    val r2 = 1.0f + u * u + v * v
+                    val w = texel / (r2 * sqrt(r2))
+                    val x = dir[0]
+                    val y = dir[1]
+                    val z = dir[2]
+                    basis[0] = 0.282095f
+                    basis[1] = -0.488603f * y
+                    basis[2] = 0.488603f * z
+                    basis[3] = -0.488603f * x
+                    basis[4] = 1.092548f * x * y
+                    basis[5] = -1.092548f * y * z
+                    basis[6] = 0.315392f * (3.0f * z * z - 1.0f)
+                    basis[7] = -1.092548f * x * z
+                    basis[8] = 0.546274f * (x * x - y * y)
+                    for (k in 0 until 9) {
+                        val s = w * basis[k]
+                        out[k * 3] += rgb[0] * s
+                        out[k * 3 + 1] += rgb[1] * s
+                        out[k * 3 + 2] += rgb[2] * s
+                    }
+                }
+            }
+        }
+        for (i in 0 until 27) if (!out[i].isFinite()) out[i] = 0f
+        return out
+    }
+
+    /**
+     * The reconstruction factors Filament multiplies the harmonics by (IndirectLight.Builder.radiance
+     * folds the cosine convolution, the 1/pi Lambertian BRDF and the SH basis norms into them).
+     */
+    private val A = floatArrayOf(
+        0.282095f, -0.325735f, 0.325735f, -0.325735f,
+        0.273137f, -0.273137f, 0.078848f, -0.273137f, 0.136569f
+    )
+
+    /**
+     * The diffuse sky light a surface facing [nx], [ny], [nz] receives, in the same relative units
+     * as the sky: exactly what Filament's shader reconstructs from the coefficients [project]
+     * produced (it takes the plain harmonics and applies [A] itself). Kept here so the JVM tests can
+     * check the harmonics agree with the sky they were projected from.
+     */
+    fun irradiance(sh: FloatArray, nx: Float, ny: Float, nz: Float, out: FloatArray): FloatArray {
+        val terms = floatArrayOf(
+            1.0f, ny, nz, nx,
+            ny * nx, ny * nz, 3.0f * nz * nz - 1.0f, nz * nx, nx * nx - ny * ny
+        )
+        for (c in 0 until 3) {
+            var sum = 0f
+            for (k in 0 until 9) sum += sh[k * 3 + c] * A[k] * terms[k]
+            out[c] = sum.coerceAtLeast(0f)
+        }
+        return out
     }
 
     private fun smoothstep(a: Float, b: Float, x: Float): Float {

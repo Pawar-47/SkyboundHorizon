@@ -355,6 +355,39 @@ class WorldMathTest {
     }
 
     @Test
+    fun theSkyHarmonicsLightTheGroundFromTheRightSide() {
+        // The diffuse sky light comes from the sky's own harmonics: a surface facing the sky must
+        // be lit more than one facing the ground, and the level must agree with the sky's own
+        // luminance rather than being flat or blown out.
+        val sh = FloatArray(27)
+        SkyModel.project(sh)
+        for (i in 0 until 27) assertTrue("coefficient $i must be finite", sh[i].isFinite())
+        val up = FloatArray(3)
+        val down = FloatArray(3)
+        val side = FloatArray(3)
+        SkyModel.irradiance(sh, 0f, 1f, 0f, up)
+        SkyModel.irradiance(sh, 0f, -1f, 0f, down)
+        SkyModel.irradiance(sh, 1f, 0f, 0f, side)
+        for (c in 0..2) {
+            assertTrue("the upward sky light must be positive", up[c] > 0.1f)
+            assertTrue("a level surface must be lit from the side", side[c] > 0f)
+        }
+        // the sky must not be one flat ambient: the light has to depend on which way the face
+        // turns, and the blue sky it throws is the brighter side of it
+        var varies = false
+        for (c in 0..2) if (abs(up[c] - down[c]) > 0.005f) varies = true
+        assertTrue("the harmonics must vary with the surface's facing", varies)
+        assertTrue("the blue sky must light more from above than from below, was ${up[2]} and ${down[2]}",
+            up[2] > down[2])
+        // a real daylight sky's mean radiance is a fraction of its horizon, so the irradiance over
+        // pi lands well under the sun disc (about 90) and well above black
+        assertTrue("the diffuse sky light must stay in daylight units, was ${up[0]},${up[1]},${up[2]}",
+            up[0] > 0.15f && up[0] < 4f)
+        // the sky is blue rather than amber, so its light must not come out warm
+        assertTrue("the sky light must be blue, was ${up[0]},${up[1]},${up[2]}", up[2] >= up[0])
+    }
+
+    @Test
     fun theRegionsWearNaturalGreens() {
         // the two green regions must tint the real grass set green (green above red), and the
         // bare range must stay neutral: no region may push the ground amber

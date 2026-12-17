@@ -107,14 +107,23 @@ stamina and chimes once; a gate missed for a long time is skipped rather than bl
 - **Daylight HDR sky** evaluated per cubemap texel on the CPU (gradient, sun disc with limb glow,
   two cloud decks) and a ground haze below the horizon; skybox and IBL share the same cubemap.
 - **Photometric exposure**: the cubemap is stored relative (about 1, the sun disc about 90) and the
-  `IndirectLight` intensity scales it to 8,000 lux, matching the 96,000 lux sun; the camera uses
-  the real daylight exposure f/16, 1/125 s, ISO 100 (2.6e-5), which is what makes the sky blue
-  and the sunlit grass mid-bright instead of a white frame. (Never the single-argument
-  `Camera.setExposure(factor)`: it clamps the computed ISO to 10, so it cannot go below 0.1 — about
-  12 stops too bright for a photometric sky.)
+  `IndirectLight` intensity scales it to 16,000 lux, with the 96,000 lux sun; the camera uses the
+  real daylight exposure f/16, 1/125 s, ISO 100 (2.6e-5, which is Filament's own default and
+  therefore what a 96,000 lux sun and a relative environment are calibrated for), which is what
+  makes the sky blue and the sunlit grass mid-bright instead of a white frame. (Never the
+  single-argument `Camera.setExposure(factor)`: it computes an ISO the API clamps to 204,800, so it
+  cannot go below an exposure factor of 2,048 — 7.9e7 times, about 26 stops, too bright for a
+  photometric sky.)
+- **Diffuse sky light**: the same sky is projected on the CPU into three bands of spherical
+  harmonics, so the ambient comes from the sky rather than from one averaged colour: a face turned up
+  to the sky gets the sky it can see, one turned down only the haze the ground returns, and the
+  windward and leeward sides of a ridge no longer share one ambient.
 - **PBR materials** compiled in CI from `app/src/main/materials/*.mat` by Filament's `matc`
   (`terrain`, `nature`, `foliage`, `bird`, `crystal`, `water`, `village`). `nature` is the same
-  PBR surface as the terrain but double sided, so grass blades and cards are seen from every side.
+  PBR surface as the terrain but double sided, so grass blades and cards are seen from every side;
+  the forest kit carries only its atlas, so a flat normal and a matte roughness stand in for the
+  maps it has no texture for (a sampler left unset is undefined under Vulkan and samples black in
+  GLES — that turned the wood into a mirror with a backwards normal).
 - **Baked texture sets** at 256²/128² procedural, or the real 2K sets above.
 - **Exponential squared haze** in every world material, toward the sky's own horizon colour, so
   distance dissolves the far ground and the water into the sky instead of ending at an edge.

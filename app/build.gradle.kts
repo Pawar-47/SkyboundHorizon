@@ -11,8 +11,13 @@ android {
         applicationId = "com.pawar.skyboundhorizon"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        // The workflow stamps every build with its run number and short commit, so the version
+        // in the APK (and on the title screen) says which build is on the phone. A local build
+        // keeps the plain default.
+        val build = System.getenv("SKYBOUND_BUILD")?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+        val sha = System.getenv("SKYBOUND_SHA")?.take(7).orEmpty()
+        versionCode = build
+        versionName = if (sha.isEmpty()) "1.0.0" else "1.0.$build-$sha"
         ndk {
             // Filament ships arm64-v8a, armeabi-v7a and x86_64 prebuilts.
             // x86_64 is what the CI emulator runs.

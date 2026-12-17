@@ -222,8 +222,16 @@ class SkySystem(
         // IndirectLight intensity, in lux, scales it to real daylight. The same number feeds
         // the skybox (through frameUniforms.iblLuminance) and the IBL lighting, so the sky and
         // the light it casts on the world agree.
+        //
+        // The harmonics are its diffuse half: given only the cubemap Filament averages it to one
+        // flat ambient colour, the same from above and below, so a ridge in shadow was lit as if
+        // it stood in the open. With the sky's own harmonics a face turned up to the sky is lit by
+        // the sky it can see and one turned down only by the haze the ground returns.
+        val sh = FloatArray(27)
+        SkyModel.project(sh)
         indirectLight = IndirectLight.Builder()
             .reflections(sky)
+            .radiance(3, sh)
             .intensity(SKY_LUMINANCE)
             .build(engine)
         scene.setIndirectLight(indirectLight)

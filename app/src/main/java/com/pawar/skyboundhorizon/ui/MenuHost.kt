@@ -196,8 +196,26 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         footer.addView(Ui.label(context, "SHARDS ${Ui.comma(save.totalShards)}", 11f, Ui.ACCENT, true, 0.14f))
         footer.addView(gap())
         footer.addView(Ui.label(context, "XP ${save.xpIntoLevel}/${SaveData.XP_PER_LEVEL}", 11f, Ui.TEXT_DIM, false, 0.12f))
+        val stamp = buildStamp()
+        if (stamp.isNotEmpty()) {
+            footer.addView(gap())
+            footer.addView(Ui.label(context, stamp, 10f, Ui.TEXT_DIM, false, 0.08f))
+        }
         val lp = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
         addView(footer, lp)
+    }
+
+    /**
+     * The build the phone is running: the workflow stamps every APK with its run number and
+     * commit, so a report about a screen can name the exact build it was seen in instead of
+     * leaving which one was installed to be guessed.
+     */
+    @Suppress("DEPRECATION")
+    private fun buildStamp(): String = try {
+        val name = context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        if (name.isNullOrEmpty()) "" else "v$name"
+    } catch (t: Throwable) {
+        ""
     }
 
     private fun gap(): View {

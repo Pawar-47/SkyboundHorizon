@@ -12,6 +12,10 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      # Stamped into the manifest so the installed APK names the build it came from.
+      SKYBOUND_BUILD: ${{ github.run_number }}
+      SKYBOUND_SHA: ${{ github.sha }}
 
     steps:
       - name: Checkout

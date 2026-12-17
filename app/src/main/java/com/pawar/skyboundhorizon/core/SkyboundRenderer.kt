@@ -119,11 +119,13 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         cameraEntity = EntityManager.get().create()
         camera = engine.createCamera(cameraEntity)
         // Real daylight exposure: f/16, 1/125 s, ISO 100 (exposure factor 1/38400 = 2.6e-5),
-        // which is what the sky (8000 lux) and the sun (96000 lux) are scaled for. Do NOT use
-        // the single-argument setExposure(factor): it sets aperture 1.0 and shutter 1.2 and
-        // computes the ISO as 100 * factor, and the ISO is clamped to its 10 ISO minimum, so
-        // setExposure(3.2e-5f) silently became an exposure factor of 0.1 - about 12 stops
-        // (3800x) too bright, which blew the whole world out to pure white.
+        // which is what the sky (16,000 lux) and the sun (96,000 lux) are scaled for - it is also
+        // Filament's own default, so a scene with a 100,000 lux sun and a relative environment
+        // is already exposed for it. Do NOT use the single-argument setExposure(factor): it sets
+        // aperture 1.0 and shutter 1.2 and computes the ISO as 100 * (1 / factor), and the ISO is
+        // clamped to its 204,800 maximum, so setExposure(3.2e-5f) silently became an exposure
+        // factor of 2048 - 7.9e7 times (about 26 stops) too bright, which blew the whole world
+        // out to pure white.
         camera.setExposure(16.0f, 1.0f / 125.0f, 100.0f)
         view.setCamera(camera)
         // Filament's View does not inherit the swap chain's size: Renderer::renderJob() bails out

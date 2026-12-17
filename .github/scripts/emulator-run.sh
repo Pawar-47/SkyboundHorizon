@@ -5,9 +5,11 @@
 # very thing being measured is whether the app dies, and the logs must survive it.
 set -u
 
-# The device now dies about 11-13 s after the app starts (the software-GL emulator is
-# overloaded by the streaming world), so everything is captured early: the title at 4 s, the
-# flight right after the tap at 6 s, and both screenshots at 8 s and 10 s while it is alive.
+# The software-GL emulator is overloaded by the streaming world and can die a few seconds
+# after the app starts, so everything is captured early: the title at 4 s, the flight right
+# after the tap at 6 s, and the screenshots at 8 s, 10 s, 12 s and 14 s while it is alive.
+# (The title now comes up as soon as the bird's plumage is baked, because the seven biome
+# sets are no longer baked when the real 2K sets are in the APK.)
 # Every adb call gets a hard cap because a dead emulator leaves adb in "waiting for device".
 adbx() {
   timeout 15 adb "$@" 2>&1 || true
@@ -48,6 +50,7 @@ while [ "$i" -le 30 ]; do
       shot screen4
       ;;
     12) shot screen1 ;;
+    14) shot screen5 ;;
   esac
   sleep 1
   i=$((i + 1))
