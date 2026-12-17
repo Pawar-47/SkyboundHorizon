@@ -24,7 +24,8 @@ class MotesTest {
         assertTrue(motes.isAlive(slot))
         motes.update(0.4f)
         assertEquals(0.5f, motes.fade(slot), 1e-4f)
-        assertEquals(0.2f, motes.life[slot], 1e-4f)
+        // half of the 0.8 s life is left after 0.4 s, matching the fade above
+        assertEquals(0.4f, motes.life[slot], 1e-4f)
         motes.update(0.4f)
         assertFalse(motes.isAlive(slot))
         assertEquals(0, motes.aliveCount)
