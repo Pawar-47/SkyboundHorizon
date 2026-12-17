@@ -115,6 +115,13 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         view.setScene(scene)
         cameraEntity = EntityManager.get().create()
         camera = engine.createCamera(cameraEntity)
+        // The sky cubemap is stored in photometric units (mean luminance 8000) and the sun
+        // shines at 96,000 lux, but Filament's camera exposure defaults to 1.0, where a
+        // luminance of 1 is already white. Without this the whole world rendered pure white:
+        // the bird, the drakes and every surface washed out of the picture. This is a daylight
+        // exposure (about f/16, 1/125 s, ISO 100): the sunlit grass reads mid-bright, the
+        // sky a natural blue and the sun disc white.
+        camera.setExposure(EXPOSURE)
         view.setCamera(camera)
         // Filament's View does not inherit the swap chain's size: Renderer::renderJob() bails out
         // on an empty viewport, which is a permanently black surface with no error at all.
@@ -439,6 +446,13 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
 
         /** Stamina handed back for a cleared gate. */
         private const val GATE_STAMINA = 0.18f
+
+        /**
+         * The camera exposure for the physically based scene: the sky is stored in photometric
+         * units and the sun in lux, so the view needs a daylight exposure (f/16, 1/125 s, ISO
+         * 100, about 2^-15) or the frame saturates to white and nothing is visible in it.
+         */
+        private const val EXPOSURE = 3.2e-5f
     }
 
     private fun ensurePredators() {
