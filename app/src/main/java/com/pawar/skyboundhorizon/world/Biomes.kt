@@ -185,14 +185,22 @@ class BiomeField(private val seed: Int = 1337) {
      * uneven. This is what makes the range flyable instead of a wall to avoid.
      */
     fun thermal(x: Float, z: Float): Float {
+        // only the range throws lift: the gate follows the mountain's share of the blend, so the
+        // meadow and the wood, where the rock weight is tiny, stay dead air
+        val mix = FloatArray(Biome.COUNT)
+        weights(x, z, mix)
+        val gate = ((mix[Biome.MOUNTAIN.ordinal] - 0.25f) / 0.25f).coerceIn(0f, 1f)
+        if (gate <= 0f) return 0f
         val h = height(x, z)
         if (h < 55f) return 0f
         val n = FloatArray(3)
         normal(x, z, n)
-        val slope = (1.0f - abs(n[1])).coerceIn(0f, 1f)
+        // steepness is the rise of the face per metre of ground: |dh| rather than the normal's
+        // squared tilt, so a shoulder the height blend has smoothed out still throws real lift
+        val steepness = sqrt(n[0] * n[0] + n[2] * n[2]) / n[1].coerceAtLeast(0.05f)
         val rise = ((h - 55f) / 150f).coerceIn(0f, 1f)
         val gust = Noise.fbm(x * 0.0042f, z * 0.0042f, seed + 401, 2)
-        val lift = (slope * 2.8f).coerceAtMost(1f) * (0.30f + 0.70f * rise) * (0.50f + 0.95f * gust)
+        val lift = gate * (steepness * 1.4f).coerceAtMost(1f) * (0.30f + 0.70f * rise) * (0.50f + 0.95f * gust)
         return lift.coerceIn(0f, 1f)
     }
 }

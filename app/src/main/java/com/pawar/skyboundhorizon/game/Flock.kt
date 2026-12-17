@@ -4,9 +4,9 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * The Sky Kingdom's flock: a handful of ambient birds circling far above the cloud deck around
- * the player, each flying along the tangent of its own ring. Pure simulation, so the JVM tests
- * pin the orbit and the wake-up height; the renderer poses one real bird GLB per member.
+ * The valley's flock: a handful of ambient birds circling a little above the treetops around the
+ * player, each flying along the tangent of its own ring. Pure simulation, so the JVM tests pin
+ * the orbit and the wake-up height; the renderer poses one real bird GLB per member.
  */
 class Flock(val count: Int = DEFAULT_COUNT) {
 
@@ -21,8 +21,8 @@ class Flock(val count: Int = DEFAULT_COUNT) {
         const val ALTITUDE = 8f
         const val TAU = 6.2831855f
 
-        private const val MIN_RADIUS = 34f
-        private const val MAX_RADIUS = 78f
+        const val MIN_RADIUS = 34f
+        const val MAX_RADIUS = 78f
     }
 
     val x = FloatArray(count)
@@ -35,7 +35,7 @@ class Flock(val count: Int = DEFAULT_COUNT) {
     val height = FloatArray(count)
     val speed = FloatArray(count)
 
-    /** True when the flock should be visible: high enough above the canyons. */
+    /** True when the flock should be visible: the player is clear of the ground. */
     var awake = false
         private set
 

@@ -3,6 +3,7 @@ package com.pawar.skyboundhorizon
 import com.pawar.skyboundhorizon.render.BiomeSets
 import com.pawar.skyboundhorizon.world.Biome
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -17,10 +18,12 @@ class BiomeSetsTest {
             assertTrue("set $set in range for ${biome.name}", set in 0 until BiomeSets.COUNT)
             used[set] = true
         }
-        for (i in 0 until BiomeSets.COUNT) {
+        // the shared ground set is the fallback for anything unwritten, so no region wears it
+        assertFalse("no region should wear the fallback ground set", used[BiomeSets.GROUND])
+        for (i in 1 until BiomeSets.COUNT) {
             assertTrue("set ${BiomeSets.name(i)} must dress at least one region", used[i])
-            assertTrue(BiomeSets.name(i).isNotBlank())
         }
+        for (i in 0 until BiomeSets.COUNT) assertTrue(BiomeSets.name(i).isNotBlank())
         // the two green regions wear grass, the bare range wears rock
         assertEquals(BiomeSets.GRASS, BiomeSets.of(Biome.MEADOW))
         assertEquals(BiomeSets.GRASS, BiomeSets.of(Biome.FOREST))
