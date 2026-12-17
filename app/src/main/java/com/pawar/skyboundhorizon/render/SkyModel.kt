@@ -26,11 +26,20 @@ object SkyModel {
      * Normalised, because the sun disc and halo are powers of the dot product: a direction
      * even a thousandth short of unit length raises the dot to the 6000th power and the disc
      * disappears entirely.
+     *
+     * The default sky is a clear high afternoon: the sun about 53 degrees up, so the light is
+     * white rather than a low sunset amber, the horizon a pale blue haze and the zenith a deep
+     * blue. Below the horizon the sky fades into a muted green-grey haze of distant land, which
+     * is also the colour the world's fog ends in, so the far terrain, the water and the sky all
+     * meet in one continuous horizon instead of at a photo-like band.
      */
-    val defaultSunDirection = normalized(0.42f, 0.55f, 0.72f)
-    val defaultSunColor = floatArrayOf(1.0f, 0.96f, 0.90f)
-    val defaultHorizon = floatArrayOf(0.66f, 0.78f, 0.92f)
-    val defaultZenith = floatArrayOf(0.12f, 0.28f, 0.68f)
+    val defaultSunDirection = normalized(0.40f, 0.80f, 0.45f)
+    val defaultSunColor = floatArrayOf(1.0f, 0.975f, 0.94f)
+    val defaultHorizon = floatArrayOf(0.74f, 0.83f, 0.93f)
+    val defaultZenith = floatArrayOf(0.20f, 0.38f, 0.68f)
+
+    /** Radiance of the distant ground haze under the horizon, normalised like the sky. */
+    val defaultHaze = floatArrayOf(0.52f, 0.60f, 0.60f)
 
     /** Returns the unit vector for a direction, or straight up when it has no length. */
     fun normalized(x: Float, y: Float, z: Float): FloatArray {
@@ -73,6 +82,7 @@ object SkyModel {
         sunColor: FloatArray = defaultSunColor,
         horizonColor: FloatArray = defaultHorizon,
         zenithColor: FloatArray = defaultZenith,
+        hazeColor: FloatArray = defaultHaze,
         out: FloatArray = FloatArray(3),
     ): FloatArray {
         val up = dy
@@ -84,12 +94,13 @@ object SkyModel {
         var g = zenithColor[1] + (horizonColor[1] - zenithColor[1]) * t
         var b = zenithColor[2] + (horizonColor[2] - zenithColor[2]) * t
 
-        // ground haze below the horizon
+        // below the horizon the sky is the haze of distant land: at the horizon itself it still
+        // matches the horizon colour, so the fog and the skybox meet without a seam
         if (up < 0.0f) {
-            val k = smoothstep(0.0f, -0.30f, up)
-            r += (0.16f - r) * k
-            g += (0.15f - g) * k
-            b += (0.14f - b) * k
+            val k = smoothstep(0.0f, -0.35f, up)
+            r += (hazeColor[0] - r) * k
+            g += (hazeColor[1] - g) * k
+            b += (hazeColor[2] - b) * k
         }
 
         // sun halo

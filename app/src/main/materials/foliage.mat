@@ -40,7 +40,8 @@ fragment {
         material.reflectance = materialParams.reflectance;
 
         float dist = length(getWorldPosition().xyz - materialParams.cameraPos);
-        float fog = 1.0 - exp(-dist * materialParams.fogDensity);
+        float f = dist * materialParams.fogDensity;
+        float fog = 1.0 - exp(-f * f);
         color = mix(color, materialParams.fogColor, clamp(fog, 0.0, 1.0));
 
         material.baseColor = vec4(color, 1.0);

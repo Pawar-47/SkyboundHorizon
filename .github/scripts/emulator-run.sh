@@ -12,6 +12,13 @@ set -u
 adbx() {
   timeout 15 adb "$@" 2>&1 || true
 }
+# Screenshots go through the sdcard: a raw exec-out screencap can come back as a 40 byte
+# error line, and a pulled file can be checked for size right away.
+shot() {
+  adbx shell screencap -p "/sdcard/$1.png" > /dev/null 2>&1
+  timeout 20 adb pull "/sdcard/$1.png" "$1.png" > /dev/null 2>&1 || true
+  ls -l "$1.png" 2>/dev/null || true
+}
 
 ( timeout 240 sh -c 'adb wait-for-device logcat -v time' > logcat_stream.txt 2>&1 ) &
 LOGPID=$!
@@ -29,8 +36,8 @@ while [ "$i" -le 30 ]; do
   pid=$(adbx shell pidof com.pawar.skyboundhorizon | tr -d '\r')
   echo "t=${i}s pid=${pid:-gone}" >> probe.txt
   case "$i" in
-    6) adbx exec-out screencap -p > screen0.png ;;
-    20) adbx exec-out screencap -p > screen1.png ;;
+    6) shot screen0 ;;
+    20) shot screen1 ;;
     25) adbx logcat -d -v time > logcat_25s.txt || true ;;
     30) adbx logcat -d -v time > logcat.txt || true ;;
   esac
@@ -42,17 +49,17 @@ done
 adbx logcat -d -v time > logcat.txt
 adbx shell dumpsys window windows > window.txt
 adbx shell dumpsys activity activities > activity.txt
-adbx exec-out screencap -p > screen2.png
+shot screen2
 
 # tap TAKE FLIGHT so the flight itself is captured too, not only the menu
 adbx shell input tap 142 190
 sleep 12
-adbx exec-out screencap -p > screen3.png
+shot screen3
 
 # tap the pause button in the HUD (top right) to prove the pause menu opens over the flight
 adbx shell input tap 616 48
 sleep 2
-adbx exec-out screencap -p > screen4.png
+shot screen4
 
 kill $LOGPID 2>/dev/null || true
 pkill -f "adb logcat" 2>/dev/null || true

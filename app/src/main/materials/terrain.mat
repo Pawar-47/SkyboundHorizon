@@ -1,6 +1,11 @@
-// Skybound Horizon - terrain / rock / bark surface.
-// Physically based lit surface driven by baked procedural PBR maps, with
-// per-vertex biome tint and distance fog folded into the base colour.
+// Skybound Horizon - terrain / grass / rock / snow surface.
+// Physically based lit ground driven by a real HD or baked PBR set.
+//
+// The vertex colour carries the world's own colour: its rgb is the region tint (the meadow's
+// grass, the wood's shade, the range's cool light) and its alpha marks bare ground - steep
+// rock or high snow - where the vertex rgb is the absolute colour and the texture only supplies
+// luminance detail. Distance haze is an exponential squared falloff toward the sky's own horizon
+// colour, so the far terrain dissolves into the sky it stands under instead of ending at an edge.
 material {
     name : terrain,
     shadingModel : lit,
@@ -30,8 +35,13 @@ fragment {
         vec2 uv = getUV0() * materialParams.tiling;
         vec4 tex = texture(materialParams_albedo, uv);
 
-        vec3 tint = materialParams.tint * getColor().rgb;
-        vec3 color = tex.rgb * tint;
+        vec4 vc = getColor();
+        // textured ground: the real set's own colour, tinted per region (tint stays neutral)
+        vec3 tinted = tex.rgb * materialParams.tint * vc.rgb;
+        // bare ground (rock, snow): the vertex colour is the colour, the texture the detail
+        float luma = dot(tex.rgb, vec3(0.2126, 0.7152, 0.0722));
+        vec3 bare = vc.rgb * (0.72 + 0.62 * luma);
+        vec3 color = mix(tinted, bare, clamp(vc.a, 0.0, 1.0));
 
         vec3 n = texture(materialParams_normalMap, uv).xyz * 2.0 - 1.0;
         n.xy *= materialParams.normalStrength;
@@ -43,7 +53,8 @@ fragment {
         material.reflectance = materialParams.reflectance;
 
         float dist = length(getWorldPosition().xyz - materialParams.cameraPos);
-        float fog = 1.0 - exp(-dist * materialParams.fogDensity);
+        float f = dist * materialParams.fogDensity;
+        float fog = 1.0 - exp(-f * f);
         color = mix(color, materialParams.fogColor, clamp(fog, 0.0, 1.0));
 
         material.baseColor = vec4(color, 1.0);

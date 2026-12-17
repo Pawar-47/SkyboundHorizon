@@ -35,8 +35,14 @@ object Tuning {
     /** A vertical descent faster than this is a hard landing; below it, the wing just skims. */
     const val HARD_LANDING = 22.0f
 
-    const val CAM_DISTANCE = 4.2f
-    const val CAM_HEIGHT = 0.95f
+    /**
+     * The chase camera: 4.6 m behind and 0.6 m above the bird, with the vertical field of
+     * view at 68 degrees. The bird's centre therefore sits about 7 degrees below the middle of
+     * the frame - the lower middle third - so its whole back is in view, its body spans about
+     * 13 degrees of the frame and it can never slip out of the bottom of the picture.
+     */
+    const val CAM_DISTANCE = 4.6f
+    const val CAM_HEIGHT = 0.60f
     const val CAM_FOV = 68.0f
     const val CAM_FOV_BOOST = 80.0f
 }

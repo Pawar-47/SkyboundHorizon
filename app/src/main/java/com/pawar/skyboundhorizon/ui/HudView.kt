@@ -194,26 +194,44 @@ class HudView(context: Context) : View(context) {
 
     // ------------------------------------------------------------------ input
 
-    override fun onTouchEvent(event: MotionEvent): Boolean {
+    /**
+     * Handles one touch event for the flight controls. Public so the activity can route flight
+     * touches straight here: the HUD is drawn over the 3D surface and under the menu layer, and
+     * a touch that any other view claimed first (a menu still holding the screen, or the tap on
+     * Take flight itself) left the bird deaf to the stick.
+     *
+     * Every pointer is tracked by its id and looked up by [MotionEvent.findPointerIndex]
+     * before its position is read, so a second finger lifting, or a pointer reordering by the
+     * system, never drops the stick or freezes its last deflection.
+     */
+    fun handleTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 val idx = event.actionIndex
-                handleDown(event.getPointerId(idx), event.getX(idx), event.getY(idx))
-            }
-            MotionEvent.ACTION_MOVE -> {
-                for (i in 0 until event.pointerCount) {
-                    if (event.getPointerId(i) == stickPointer) {
-                        updateStick(event.getX(i), event.getY(i))
-                    }
+                if (idx >= 0 && idx < event.pointerCount) {
+                    handleDown(event.getPointerId(idx), event.getX(idx), event.getY(idx))
                 }
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_CANCEL -> {
-                val idx = event.actionIndex
-                handleUp(event.getPointerId(idx))
-                if (event.actionMasked == MotionEvent.ACTION_CANCEL) resetPointers()
+            MotionEvent.ACTION_MOVE -> {
+                val idx = event.findPointerIndex(stickPointer)
+                if (idx >= 0 && idx < event.pointerCount) {
+                    updateStick(event.getX(idx), event.getY(idx))
+                }
             }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                val idx = event.actionIndex
+                if (idx >= 0 && idx < event.pointerCount) {
+                    handleUp(event.getPointerId(idx))
+                }
+            }
+            MotionEvent.ACTION_CANCEL -> resetPointers()
         }
         pushInput()
+        return true
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        handleTouchEvent(event)
         return true
     }
 
@@ -222,19 +240,21 @@ class HudView(context: Context) : View(context) {
             pauseListener.invoke()
             return
         }
-        if (dist(x, y, boostX, boostY) < boostR * 1.15f) {
+        if (dist(x, y, boostX, boostY) < boostR * 1.25f) {
             boostPointer = id
             return
         }
-        if (dist(x, y, rollX, rollY) < rollR * 1.3f) {
+        if (dist(x, y, rollX, rollY) < rollR * 1.45f) {
             rollPointer = id
             return
         }
-        if (dist(x, y, diveX, diveY) < diveR * 1.3f) {
+        if (dist(x, y, diveX, diveY) < diveR * 1.45f) {
             divePointer = id
             return
         }
-        if (x < w * 0.56f && stickPointer < 0) {
+        // anywhere else is the stick: the left side and the whole lower half of the screen,
+        // so a thumb resting low on the glass never has to find a small circle
+        if (stickPointer < 0 && (x < w * 0.62f || y > h * 0.5f)) {
             stickPointer = id
             stickBaseX = x
             stickBaseY = y

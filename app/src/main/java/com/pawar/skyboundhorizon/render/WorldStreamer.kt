@@ -16,10 +16,13 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * Streams the world in square chunks around the player with three LOD rings, merged foliage
- * geometry (no per-tree draw calls) and a single ocean plane that follows the camera.
+ * Streams the world in square chunks around the player with three LOD rings, merged nature
+ * geometry (no per-tree draw calls) and a single distant water plane.
  *
- * One chunk is built per frame, nearest first, so the frame budget stays flat while flying.
+ * Every chunk's ground is one mesh: the region tint and the bare rock or snow colour ride the
+ * vertex colour (see terrain.mat), each chunk edge carries a skirt so the seams between LOD
+ * rings never open, and the haze in the materials is what dissolves the outer ring into the
+ * sky. One chunk is built per frame, nearest first, so the frame budget stays flat.
  */
 class WorldStreamer(
     private val engine: Engine,
@@ -31,12 +34,12 @@ class WorldStreamer(
     private val assets: android.content.res.AssetManager,
 ) {
 
-    // KayKit forest props, parsed once and merged into the near chunk meshes
-    private var propTree: ObjModel? = null
-    private var propTreeAlt: ObjModel? = null
-    private var propBush: ObjModel? = null
-    private var propRock: ObjModel? = null
-    private var propGrass: ObjModel? = null
+    // KayKit Forest Nature Pack: every variant is a real model with its own silhouette, height
+    // and proportions, so the wood is a mixed forest rather than one tree repeated.
+    private val trees = ArrayList<ObjModel>()
+    private val bushes = ArrayList<ObjModel>()
+    private val rocks = ArrayList<ObjModel>()
+    private val grasses = ArrayList<ObjModel>()
     // Medieval Village pieces (glTF + bin from the kit), merged into the near chunks' camps
     private var villageCrate: ObjModel? = null
     private var villageWagon: ObjModel? = null
@@ -53,14 +56,17 @@ class WorldStreamer(
     private var playerX = 0f
     private var playerZ = 0f
 
+    /** The grass clumps, for the near-field grass field. */
+    val grassModels: List<ObjModel> get() = grasses
+
     init {
-        propTree = loadProp("Tree_1_A_Color1.obj")
-        propTreeAlt = loadProp("Tree_4_A_Color1.obj")
-        propBush = loadProp("Bush_2_E_Color1.obj")
-        propRock = loadProp("Rock_3_G_Color1.obj")
-        propGrass = loadProp("Grass_1_C_Singlesided_Color1.obj")
-        val loaded = listOf(propTree, propTreeAlt, propBush, propRock, propGrass).count { it != null }
-        com.pawar.skyboundhorizon.Diag.log("forest props: $loaded/5")
+        for (name in TREE_FILES) loadProp(name)?.let { trees.add(it) }
+        for (name in BUSH_FILES) loadProp(name)?.let { bushes.add(it) }
+        for (name in ROCK_FILES) loadProp(name)?.let { rocks.add(it) }
+        for (name in GRASS_FILES) loadProp(name)?.let { grasses.add(it) }
+        com.pawar.skyboundhorizon.Diag.log(
+            "nature: ${trees.size} trees ${bushes.size} bushes ${rocks.size} rocks ${grasses.size} grass"
+        )
         villageCrate = loadVillage("Prop_Crate")
         villageWagon = loadVillage("Prop_Wagon")
         villageBrick = loadVillage("Prop_Brick1")
@@ -83,7 +89,6 @@ class WorldStreamer(
     private fun loadProp(name: String): ObjModel? = try {
         assets.open("forest/$name").bufferedReader().use { ObjLoader.parse(it.readText()) }
     } catch (t: Throwable) {
-        com.pawar.skyboundhorizon.Diag.log("prop $name: ${t.javaClass.simpleName}")
         null
     }
 
@@ -92,7 +97,13 @@ class WorldStreamer(
 
     companion object {
         const val CHUNK = 192.0f
-        const val RADIUS = 4
+
+        /**
+         * Five rings: 960 m of real ground around the bird, down to 12 cells a chunk in the
+         * outer ring. The materials' haze is all but total by then, so the last ring is already
+         * the sky's own horizon colour instead of an edge to see.
+         */
+        const val RADIUS = 5
         const val SEA_LEVEL = 0.0f
         /** Above this the ground turns to snow; below it is grass, litter or bare stone. */
         const val SNOW_LINE = 152.0f
@@ -100,7 +111,41 @@ class WorldStreamer(
         const val TREE_LINE = 118.0f
         private const val RES_LOD0 = 48
         private const val RES_LOD1 = 24
-        private const val RES_LOD2 = 10
+        private const val RES_LOD2 = 12
+        /** How far a chunk's edge skirt drops, closing the seams between LOD rings. */
+        private const val SKIRT = 18.0f
+        private const val WATER_EXTENT = 6000.0f
+
+        private val TREE_FILES = arrayOf(
+            "Tree_1_A_Color1.obj", "Tree_1_B_Color1.obj", "Tree_1_C_Color1.obj",
+            "Tree_2_A_Color1.obj", "Tree_2_B_Color1.obj", "Tree_2_C_Color1.obj",
+            "Tree_2_D_Color1.obj", "Tree_2_E_Color1.obj",
+            "Tree_3_A_Color1.obj", "Tree_3_B_Color1.obj", "Tree_3_C_Color1.obj",
+            "Tree_4_A_Color1.obj", "Tree_4_B_Color1.obj", "Tree_4_C_Color1.obj",
+            "Tree_Bare_1_A_Color1.obj", "Tree_Bare_2_B_Color1.obj",
+        )
+        private val BUSH_FILES = arrayOf(
+            "Bush_1_A_Color1.obj", "Bush_1_C_Color1.obj", "Bush_2_B_Color1.obj",
+            "Bush_2_E_Color1.obj", "Bush_3_A_Color1.obj", "Bush_4_B_Color1.obj",
+            "Bush_4_D_Color1.obj",
+        )
+        private val ROCK_FILES = arrayOf(
+            "Rock_1_A_Color1.obj", "Rock_1_J_Color1.obj", "Rock_2_C_Color1.obj",
+            "Rock_2_E_Color1.obj", "Rock_3_G_Color1.obj", "Rock_3_K_Color1.obj",
+        )
+        private val GRASS_FILES = arrayOf(
+            "Grass_1_A_Singlesided_Color1.obj", "Grass_2_A_Singlesided_Color1.obj",
+            "Grass_1_B_Singlesided_Color1.obj", "Grass_2_B_Singlesided_Color1.obj",
+            "Grass_1_C_Singlesided_Color1.obj", "Grass_2_C_Singlesided_Color1.obj",
+        )
+
+        // the vertex colour's alpha marks bare ground: rock on a steep face or snow up high
+        private const val ROCK_R = 0.47f
+        private const val ROCK_G = 0.455f
+        private const val ROCK_B = 0.43f
+        private const val SNOW_R = 0.94f
+        private const val SNOW_G = 0.96f
+        private const val SNOW_B = 0.99f
     }
 
     /**
@@ -118,9 +163,6 @@ class WorldStreamer(
         val floraEntity: Int?,
         val floraTransform: Int?,
         val floraMesh: UploadedMesh?,
-        val trunkEntity: Int?,
-        val trunkTransform: Int?,
-        val trunkMesh: UploadedMesh?,
         val propsEntity: Int?,
         val propsTransform: Int?,
         val propsMesh: UploadedMesh?,
@@ -132,7 +174,7 @@ class WorldStreamer(
     private class Pending(val cx: Int, val cz: Int, val lod: Int, val dist: Float)
 
     private val chunks = HashMap<Int, Chunk>()
-    private val pending = ArrayList<Pending>(96)
+    private val pending = ArrayList<Pending>(160)
     private val sample = FloatArray(4)
     private val normal = FloatArray(3)
 
@@ -149,9 +191,10 @@ class WorldStreamer(
 
     private fun key(cx: Int, cz: Int): Int = (cx + 32768) * 65536 + (cz + 32768)
 
+    /** Ring 0-1 is the ground you fly over, ring 2-3 the mid distance, 4-5 the haze. */
     private fun lodForRing(ring: Int): Int = when {
         ring <= 1 -> 0
-        ring <= 2 -> 1
+        ring <= 3 -> 1
         else -> 2
     }
 
@@ -172,6 +215,8 @@ class WorldStreamer(
         val keep = HashSet<Int>((RADIUS * 2 + 3) * (RADIUS * 2 + 3))
         for (dz in -RADIUS..RADIUS) {
             for (dx in -RADIUS..RADIUS) {
+                val d = dx * dx + dz * dz
+                if (d > RADIUS * RADIUS + RADIUS) continue
                 val cx = ccx + dx
                 val cz = ccz + dz
                 val ring = max(abs(dx), abs(dz))
@@ -251,7 +296,7 @@ class WorldStreamer(
         }
 
         val base = mesh.vertexCount
-        val tintVariation = 0.92f + 0.16f * Noise.fbm(ox * 0.01f, oz * 0.01f, 77, 2)
+        val tintVariation = 0.94f + 0.12f * Noise.fbm(ox * 0.01f, oz * 0.01f, 77, 2)
         for (j in 0..res) {
             for (i in 0..res) {
                 val gi = (j + 1) * gn + (i + 1)
@@ -270,31 +315,27 @@ class WorldStreamer(
 
                 val slope = 1f - ny
                 // Bare rock shows wherever the ground is too steep to hold soil, and the
-                // treeline gives way to snow with altitude, so one landscape reads as
-                // meadow, then wood, then range without any region ever switching on.
+                // treeline gives way to snow with altitude: one landscape reads as meadow,
+                // then wood, then range without any region ever switching on.
                 val rock = ((slope - 0.12f) * 3.4f).coerceIn(0f, 1f)
                 val snow = ((h - SNOW_LINE + 14f * Noise.fbm(x * 0.02f, z * 0.02f, 613, 2) - 7f) / 26f)
                     .coerceIn(0f, 1f)
-                var r = tints[gi * 3]
-                var g = tints[gi * 3 + 1]
-                var b = tints[gi * 3 + 2]
-                // stony grey-brown on the steep faces
-                r = r * (1f - rock) + 0.44f * rock
-                g = g * (1f - rock) + 0.42f * rock
-                b = b * (1f - rock) + 0.38f * rock
-                // cold, bright snow lying above the treeline
-                r = r * (1f - snow) + 0.93f * snow
-                g = g * (1f - snow) + 0.95f * snow
-                b = b * (1f - snow) + 0.99f * snow
-                r *= tintVariation
-                g *= tintVariation
-                b *= tintVariation
+                val bare = max(rock, snow)
+                // the region tint of the ground (the meadow's green, the wood's shade, the
+                // range's cool light) or, where it is bare, the rock or snow colour itself:
+                // the texture only adds its detail on top (see terrain.mat)
+                val tr = tints[gi * 3] * tintVariation
+                val tg = tints[gi * 3 + 1] * tintVariation
+                val tb = tints[gi * 3 + 2] * tintVariation
+                val r = tr + ((ROCK_R + (SNOW_R - ROCK_R) * snow) - tr) * bare
+                val g = tg + ((ROCK_G + (SNOW_G - ROCK_G) * snow) - tg) * bare
+                val b = tb + ((ROCK_B + (SNOW_B - ROCK_B) * snow) - tb) * bare
 
                 mesh.vertex(
                     x, h, z, nx, ny, nz,
                     1f, 0f, 0f,
                     x * 0.0625f, z * 0.0625f,
-                    r, g, b, 1f
+                    r, g, b, bare
                 )
             }
         }
@@ -308,6 +349,7 @@ class WorldStreamer(
                 mesh.tri(a, d, c)
             }
         }
+        addSkirts(mesh, heights, gn, ox, oz, res, step)
 
         val material = mats.biomeTerrain[biome] ?: return
         val entity = EntityManager.get().create()
@@ -320,13 +362,25 @@ class WorldStreamer(
         var floraEntity: Int? = null
         var floraTransform: Int? = null
         var floraMesh: UploadedMesh? = null
-        var trunkEntity: Int? = null
-        var trunkTransform: Int? = null
-        var trunkMesh: UploadedMesh? = null
 
-        val useProps = lod == 0 && near && mats.forest != null && propTree != null
-        if (lod <= 1 && mats.biomeCanopy[biome] != null && mats.bark != null) {
-            val flora = buildFlora(ox, oz, res, lod, heights, gn, useProps)
+        // The near and mid chunks carry the real nature kit; only the far ring, already deep
+        // in the haze, draws the cheap canopy cards.
+        if (lod <= 1 && (trees.isNotEmpty() || bushes.isNotEmpty() || rocks.isNotEmpty())) {
+            val props = buildProps(ox, oz, lod)
+            val forestMat = mats.forest
+            if (props != null && props.vertexCount > 0 && forestMat != null) {
+                val e = EntityManager.get().create()
+                val t = transforms.create(e)
+                transforms.setTransform(t, Geo.mat4Identity())
+                val m = props.upload(engine)
+                Geo.createRenderable(engine, renderables, e, m, forestMat, castShadows = lod == 0)
+                scene.addEntity(e)
+                floraEntity = e
+                floraTransform = t
+                floraMesh = m
+            }
+        } else if (lod >= 2 && mats.biomeCanopy[biome] != null && mats.bark != null) {
+            val flora = buildFlora(ox, oz, res, lod, heights, gn)
             if (flora != null) {
                 if (flora.canopy.vertexCount > 0) {
                     val e = EntityManager.get().create()
@@ -344,30 +398,17 @@ class WorldStreamer(
                     val t = transforms.create(e)
                     transforms.setTransform(t, Geo.mat4Identity())
                     val m = flora.trunks.upload(engine)
-                    Geo.createRenderable(engine, renderables, e, m, mats.bark!!, castShadows = true)
+                    Geo.createRenderable(engine, renderables, e, m, mats.bark!!, castShadows = false)
                     scene.addEntity(e)
-                    trunkEntity = e
-                    trunkTransform = t
-                    trunkMesh = m
+                    if (floraEntity == null) {
+                        floraEntity = e
+                        floraTransform = t
+                        floraMesh = m
+                    } else {
+                        // the canopy owns the chunk's flora slot; the trunks ride with it
+                        floraExtras[key(cx, cz)] = e
+                    }
                 }
-            }
-        }
-
-        var propsEntity: Int? = null
-        var propsTransform: Int? = null
-        var propsMesh: UploadedMesh? = null
-        if (useProps) {
-            val props = buildProps(ox, oz)
-            if (props != null && props.vertexCount > 0) {
-                val e = EntityManager.get().create()
-                val t = transforms.create(e)
-                transforms.setTransform(t, Geo.mat4Identity())
-                val m = props.upload(engine)
-                Geo.createRenderable(engine, renderables, e, m, mats.forest!!, castShadows = true)
-                scene.addEntity(e)
-                propsEntity = e
-                propsTransform = t
-                propsMesh = m
             }
         }
 
@@ -392,15 +433,68 @@ class WorldStreamer(
         chunks[key(cx, cz)] = Chunk(
             cx, cz, lod, biome, entity, transform, uploaded,
             floraEntity, floraTransform, floraMesh,
-            trunkEntity, trunkTransform, trunkMesh,
-            propsEntity, propsTransform, propsMesh,
+            null, null, null,
             villageEntity, villageTransform, villageMesh
         )
     }
 
+    /** The extra trunk entity of a far chunk's canopy cards, reclaimed with its chunk. */
+    private val floraExtras = HashMap<Int, Int>()
+
+    /**
+     * Drops a skirt of dark earth from every edge of the chunk: a chunk edge is shared with
+     * its neighbours, and a lower LOD ring samples that edge at a different resolution, so
+     * without the skirt a thin crack of sky opens along every seam between the rings.
+     */
+    private fun addSkirts(
+        mesh: MeshData, heights: FloatArray, gn: Int,
+        ox: Float, oz: Float, res: Int, step: Float,
+    ) {
+        val span = res * step
+        for (i in 0..res) {
+            val x = ox + i * step
+            val x1 = x + step
+            if (i < res) {
+                pillar(mesh, x, heights[gn + (i + 1)], oz, x1, heights[gn + (i + 2)], oz)
+                pillar(
+                    mesh, x, heights[(res + 1) * gn + (i + 1)], oz + span,
+                    x1, heights[(res + 1) * gn + (i + 2)], oz + span
+                )
+            }
+            val z = oz + i * step
+            val z1 = z + step
+            if (i < res) {
+                pillar(mesh, ox, heights[(i + 1) * gn + 1], z, ox, heights[(i + 2) * gn + 1], z1)
+                pillar(
+                    mesh, ox + span, heights[(i + 1) * gn + (res + 1)], z,
+                    ox + span, heights[(i + 2) * gn + (res + 1)], z1
+                )
+            }
+        }
+    }
+
+    /** A skirt strip from the ground edge down SKIRT metres, in dark earth. */
+    private fun pillar(
+        mesh: MeshData,
+        x0: Float, h0: Float, z0: Float,
+        x1: Float, h1: Float, z1: Float,
+    ) {
+        val p0 = floatArrayOf(x0, h0, z0)
+        val p1 = floatArrayOf(x1, h1, z1)
+        val p2 = floatArrayOf(x1, h1 - SKIRT, z1)
+        val p3 = floatArrayOf(x0, h0 - SKIRT, z0)
+        Geo.card(mesh, p0, p1, p2, p3, 1f, 1f, 0.33f, 0.34f, 0.31f)
+        Geo.card(mesh, p1, p0, p3, p2, 1f, 1f, 0.31f, 0.32f, 0.29f)
+    }
+
     private class Flora(val canopy: MeshData, val trunks: MeshData)
 
-    private fun buildFlora(ox: Float, oz: Float, res: Int, lod: Int, heights: FloatArray, gn: Int, useProps: Boolean): Flora? {
+    /**
+     * Far canopy cards: a few crossed cards per stand of trees in the region tint. Only used
+     * where the haze already hides the silhouette, so the cards read as the distant wood and
+     * the range and the real nature kit is not spent on the outer ring.
+     */
+    private fun buildFlora(ox: Float, oz: Float, res: Int, lod: Int, heights: FloatArray, gn: Int): Flora? {
         val biomeWeights = FloatArray(Biome.COUNT)
         field.weights(ox + CHUNK * 0.5f, oz + CHUNK * 0.5f, biomeWeights)
         var density = 0f
@@ -408,106 +502,61 @@ class WorldStreamer(
         if (density < 0.03f) return null
 
         val canopy = MeshData(1024)
-        val trunks = MeshData(512)
-        val cells = if (lod == 0) 9 else 5
+        val trunks = MeshData(256)
+        val cells = 4
         val cellSize = CHUNK / cells
-        val step = CHUNK / res
 
-        // Near chunks draw the KayKit forest props instead of procedural trees; the grass
-        // cards below are still added, so skip the tree sampling entirely when props are used.
-        if (!useProps) {
-            for (cz in 0 until cells) {
-                for (cx in 0 until cells) {
-                    val hx = Noise.rand(cx + (ox / cellSize).toInt(), cz + (oz / cellSize).toInt(), 991)
-                    val hz = Noise.rand(cx + (ox / cellSize).toInt(), cz + (oz / cellSize).toInt(), 997)
-                    val pick = Noise.rand(cx + (ox / cellSize).toInt() * 3, cz + (oz / cellSize).toInt() * 5, 1993)
-                    val lx = ox + (cx + 0.15f + 0.7f * hx) * cellSize
-                    val lz = oz + (cz + 0.15f + 0.7f * hz) * cellSize
+        for (cz in 0 until cells) {
+            for (cx in 0 until cells) {
+                val sx = cx + (ox / cellSize).toInt()
+                val sz = cz + (oz / cellSize).toInt()
+                val hx = Noise.rand(sx, sz, 991)
+                val hz = Noise.rand(sx, sz, 997)
+                val pick = Noise.rand(sx * 3 + 1, sz * 5 + 2, 1993)
+                val lx = ox + (cx + 0.15f + 0.7f * hx) * cellSize
+                val lz = oz + (cz + 0.15f + 0.7f * hz) * cellSize
 
-                    field.sample(lx, lz, sample)
-                    val ground = sample[0]
-                    if (ground < SEA_LEVEL + 1.2f) continue
-                    field.weights(lx, lz, biomeWeights)
-                    var localDensity = 0f
-                    var tintR = 0f
-                    var tintG = 0f
-                    var tintB = 0f
-                    for (i in 0 until Biome.COUNT) {
-                        val w = biomeWeights[i]
-                        val b = Biome.all[i]
-                        localDensity += w * b.treeDensity
-                        tintR += w * b.tintR
-                        tintG += w * b.tintG
-                        tintB += w * b.tintB
-                    }
-                    if (pick > localDensity) continue
-
-                    field.normal(lx, lz, normal)
-                    if (normal[1] < 0.80f) continue
-
-                    val size = 0.75f + 0.55f * Noise.rand(cx * 7 + 11, cz * 13 + 5, 4409)
-                    val trunkH = if (lod == 0) 5.4f * size else 4.2f * size
-                    val radius = (0.30f + 0.16f * size)
-                    val shade = 0.86f + 0.28f * Noise.rand(cx + 3, cz + 9, 881)
-                    val cr = tintR * shade
-                    val cg = tintG * shade
-                    val cb = tintB * shade
-
-                    addTrunk(trunks, lx, ground, lz, trunkH, radius, cr * 0.85f, cg * 0.8f, cb * 0.78f)
-                    addCanopy(canopy, lx, ground + trunkH, lz, size, cr, cg, cb, if (lod == 0) 3 else 2)
-                }
-            }
-        }
-
-        if (lod == 0) {
-            // Ground cover: the meadow carries far more of it than the wood does, and the
-            // range carries none above the treeline, so the three regions read as three
-            // places from the air rather than one texture everywhere.
-            field.weights(ox + CHUNK * 0.5f, oz + CHUNK * 0.5f, biomeWeights)
-            val meadow = biomeWeights[Biome.MEADOW.ordinal]
-            val wood = biomeWeights[Biome.FOREST.ordinal]
-            val coverCount = (7f + 16f * meadow + 6f * wood).toInt()
-            for (k in 0 until coverCount) {
-                val rx = Noise.rand(k + (ox / 8f).toInt(), 3, 6151)
-                val rz = Noise.rand(k + 7, (oz / 8f).toInt(), 6173)
-                val lx = ox + rx * CHUNK
-                val lz = oz + rz * CHUNK
                 field.sample(lx, lz, sample)
                 val ground = sample[0]
-                if (ground < SEA_LEVEL + 0.8f || ground > TREE_LINE) continue
-                addTuft(
-                    canopy, lx, ground, lz,
-                    1.1f + 0.9f * Noise.rand(k, 5, 7127),
-                    sample[1], sample[2], sample[3]
-                )
-            }
-            // Wildflowers: short, bright cards dotted through the meadow only.
-            if (meadow > 0.45f) {
-                for (k in 0 until 10) {
-                    val rx = Noise.rand(k + (ox / 4f).toInt(), 23, 6181)
-                    val rz = Noise.rand(k + 13, (oz / 4f).toInt(), 6197)
-                    val lx = ox + rx * CHUNK
-                    val lz = oz + rz * CHUNK
-                    field.sample(lx, lz, sample)
-                    val ground = sample[0]
-                    if (ground < SEA_LEVEL + 1.0f || ground > TREE_LINE) continue
-                    val hue = Noise.rand(k, 9, 6203)
-                    val fr = if (hue < 0.4f) 0.98f else if (hue < 0.7f) 0.99f else 0.86f
-                    val fg = if (hue < 0.4f) 0.94f else if (hue < 0.7f) 0.80f else 0.72f
-                    val fb = if (hue < 0.4f) 0.72f else if (hue < 0.7f) 0.30f else 0.92f
-                    addFlowers(canopy, lx, ground, lz, 0.55f + 0.35f * Noise.rand(k, 11, 6211), fr, fg, fb)
+                if (ground < SEA_LEVEL + 1.2f || ground > TREE_LINE) continue
+                field.weights(lx, lz, biomeWeights)
+                var localDensity = 0f
+                var tintR = 0f
+                var tintG = 0f
+                var tintB = 0f
+                for (i in 0 until Biome.COUNT) {
+                    val w = biomeWeights[i]
+                    localDensity += w * Biome.all[i].treeDensity
+                    tintR += w * Biome.all[i].tintR
+                    tintG += w * Biome.all[i].tintG
+                    tintB += w * Biome.all[i].tintB
                 }
+                if (pick > localDensity) continue
+
+                field.normal(lx, lz, normal)
+                if (normal[1] < 0.80f) continue
+
+                val size = 0.85f + 0.65f * Noise.rand(sx * 7 + 11, sz * 13 + 5, 4409)
+                val trunkH = 4.6f * size
+                val radius = 0.30f + 0.16f * size
+                val shade = 0.86f + 0.24f * Noise.rand(sx + 3, sz + 9, 881)
+                val cr = tintR * shade
+                val cg = tintG * shade
+                val cb = tintB * shade
+
+                addTrunk(trunks, lx, ground, lz, trunkH, radius, cr * 0.85f, cg * 0.80f, cb * 0.78f)
+                addCanopy(canopy, lx, ground + trunkH, lz, size, cr, cg, cb, 2)
             }
         }
-        return Flora(canopy, trunks)
+        return if (canopy.vertexCount > 0 || trunks.vertexCount > 0) Flora(canopy, trunks) else null
     }
 
     private val villageWeights = FloatArray(Biome.COUNT)
 
     /**
      * A small farm camp of real Medieval Village pieces (crates, a wagon, stone piles, a fence
-     * run, a vine and a chimney) in a meadow or forest clearing. One camp per few chunks, so the
-     * valley keeps a few landmarks instead of a village on every hill.
+     * run, a vine and a chimney) in a meadow or forest clearing. One camp per few chunks, so
+     * the valley keeps a few landmarks instead of a village on every hill.
      */
     private fun buildVillage(ox: Float, oz: Float): MeshData? {
         val wx = ox + CHUNK * 0.5f
@@ -569,7 +618,6 @@ class WorldStreamer(
             if (sample[0] > SEA_LEVEL + 1.5f) {
                 val by = sample[0]
                 piece(mesh, floor, bx, by + 0.05f, bz, 0.18f, 0f, 0.58f, 0.48f, 0.36f)
-                // the walls stand 3 m high; three plaster walls and one window wall
                 piece(mesh, wall, bx - half, by + 0.15f, bz, 3.0f, 1.5707964f, 0.86f, 0.84f, 0.78f)
                 piece(mesh, wall, bx + half, by + 0.15f, bz, 3.0f, -1.5707964f, 0.86f, 0.84f, 0.78f)
                 val side = villageWindowWall ?: wall
@@ -579,7 +627,6 @@ class WorldStreamer(
                 villageDoor?.let {
                     piece(mesh, it, bx, by + 0.15f, bz + half - 0.05f, 2.2f, 3.1415927f, 0.42f, 0.30f, 0.22f)
                 }
-                // the roof rests on the wall tops, scaled to the footprint
                 piece(mesh, roof, bx, by + 3.15f, bz, 1.9f, 0f, 0.66f, 0.32f, 0.26f)
             }
         }
@@ -599,23 +646,31 @@ class WorldStreamer(
     }
 
     /**
-     * Real KayKit nature geometry for the chunks around the player, merged into one mesh per
-     * chunk so a whole wood is a single draw call. The mix follows the region: the wood is all
-     * trees and undergrowth, the meadow is grass and the odd standing tree or boulder, and the
-     * range has only boulders and scree, thinning out above the treeline.
+     * Real KayKit nature geometry for the near and mid chunks, merged into one mesh per chunk
+     * so a whole wood is a single draw call.
+     *
+     * The mix follows the region: the wood is trees and undergrowth of every species the kit
+     * carries, each one a different model at its own height, turn and green (from deep blue
+     * green to sunlit olive, with the odd golden tree), the meadow is scattered groves and
+     * boulders with the odd standing tree, and the range has only boulders and scree,
+     * thinning out above the treeline, which is a real line of altitude.
      */
-    private fun buildProps(ox: Float, oz: Float): MeshData? {
-        val tree = propTree ?: return null
+    private fun buildProps(ox: Float, oz: Float, lod: Int): MeshData? {
+        if (trees.isEmpty() && bushes.isEmpty() && rocks.isEmpty()) return null
         val mesh = MeshData(8192)
-        val cells = 6
+        // ring 0-1 samples the ground at 24 m cells, ring 2-3 at 48 m, so the mid distance
+        // carries fewer, larger stands instead of the same density as underfoot
+        val cells = if (lod == 0) 8 else 4
         val cellSize = CHUNK / cells
         val biomeWeights = FloatArray(Biome.COUNT)
         var placed = 0
 
         for (cz in 0 until cells) {
             for (cx in 0 until cells) {
-                val seedX = cx + (ox / cellSize).toInt()
-                val seedZ = cz + (oz / cellSize).toInt()
+                val cellX = (ox / cellSize).toInt()
+                val cellZ = (oz / cellSize).toInt()
+                val seedX = cx + cellX * 7
+                val seedZ = cz + cellZ * 11
                 val hx = Noise.rand(seedX, seedZ, 3301)
                 val hz = Noise.rand(seedX, seedZ, 3307)
                 val pick = Noise.rand(seedX * 3 + 1, seedZ * 5 + 2, 4513)
@@ -624,53 +679,104 @@ class WorldStreamer(
 
                 field.sample(lx, lz, sample)
                 val ground = sample[0]
-                if (ground < SEA_LEVEL + 1.2f || ground > TREE_LINE) continue
+                if (ground < SEA_LEVEL + 1.2f || ground > TREE_LINE + 30f) continue
                 field.normal(lx, lz, normal)
-                if (normal[1] < 0.82f) continue
+                if (normal[1] < 0.78f) continue
                 field.weights(lx, lz, biomeWeights)
 
                 val wood = biomeWeights[Biome.FOREST.ordinal]
                 val meadow = biomeWeights[Biome.MEADOW.ordinal]
                 val alpine = biomeWeights[Biome.MOUNTAIN.ordinal]
-                // the wood runs out with altitude, so the treeline is a real line, not a band
+                // the wood runs out with altitude, so the treeline is a real line
                 val thin = ((TREE_LINE - ground) / 40f).coerceIn(0f, 1f)
-                val density = (wood * thin * 1.35f + meadow * 0.20f + alpine * 0.10f)
+                val density = if (lod == 0) {
+                    wood * thin * 0.85f + meadow * 0.22f + alpine * 0.05f
+                } else {
+                    wood * thin * 0.55f + meadow * 0.10f + alpine * 0.03f
+                }
                 if (pick > density) continue
 
                 val rot = Noise.rand(seedX, seedZ, 9901) * 6.2831855f
-                val size = 0.8f + 0.5f * Noise.rand(seedX, seedZ, 6607)
-                val shade = 0.86f + 0.22f * Noise.rand(seedX, seedZ, 4243)
-                // what grows here: trees only in the wood, grass mostly in the meadow
-                val kind = Noise.rand(seedX, seedZ, 8821) - wood * 0.30f + meadow * 0.12f
+                val size = 0.80f + 0.5f * Noise.rand(seedX, seedZ, 6607)
+                val kindRand = Noise.rand(seedX, seedZ, 8821)
+                // under the crowns the wood is mostly tree; the open meadow is mostly rock,
+                // bush and the odd standing tree; the range (above the treeline) is bare
+                val treeShare = (0.58f + 0.30f * wood * thin + 0.10f * meadow - 0.26f * alpine)
+                    .coerceIn(0f, 1f)
                 placed++
                 when {
-                    kind < 0.52f -> {
-                        val alt = Noise.rand(seedX, seedZ, 77) < 0.35f
-                        val model = if (alt) (propTreeAlt ?: tree) else tree
-                        ObjLoader.append(mesh, model, lx, ground, lz, (3.1f + 1.2f * size), rot, shade, shade, shade)
+                    kindRand < treeShare && trees.isNotEmpty() -> {
+                        val model = pickModel(trees, seedX, seedZ, 5011)
+                        val height = (model.maxY - model.minY).coerceAtLeast(0.5f)
+                        // a wide spread of heights: young trees, full crowns and old giants
+                        val target = if (lod == 0) {
+                            4.6f + 7.4f * Noise.rand(seedX, seedZ, 7717)
+                        } else {
+                            6.5f + 8.5f * Noise.rand(seedX, seedZ, 7717)
+                        }
+                        val scale = (target * (0.85f + 0.30f * size) / height).coerceIn(0.55f, 3.4f)
+                        val tint = leafColour(seedX, seedZ)
+                        ObjLoader.append(mesh, model, lx, ground, lz, scale, rot, tint[0], tint[1], tint[2])
                     }
-                    kind < 0.68f -> propBush?.let {
-                        ObjLoader.append(mesh, it, lx, ground, lz, 1.6f + 0.9f * size, rot, shade, shade, shade)
-                    }
-                    kind < 0.84f -> propRock?.let {
+                    kindRand < treeShare + 0.16f && bushes.isNotEmpty() -> {
+                        if (lod > 0) continue
+                        val model = pickModel(bushes, seedX, seedZ, 5023)
+                        val height = (model.maxY - model.minY).coerceAtLeast(0.3f)
+                        val scale = ((1.1f + 1.5f * size) / height).coerceIn(0.6f, 4.0f)
+                        val tint = leafColour(seedX, seedZ)
                         ObjLoader.append(
-                            mesh, it, lx, ground - 0.35f, lz, 1.0f + 2.1f * size, rot,
-                            shade * 0.94f, shade * 0.95f, shade * 0.99f
+                            mesh, model, lx, ground, lz, scale, rot,
+                            tint[0] * 0.74f, tint[1] * 0.82f, tint[2] * 0.70f
                         )
                     }
-                    else -> propGrass?.let {
+                    rocks.isNotEmpty() -> {
+                        val model = pickModel(rocks, seedX, seedZ, 5039)
+                        val height = (model.maxY - model.minY).coerceAtLeast(0.3f)
+                        val big = 0.9f + 2.6f * size + (if (alpine > 0.3f) 1.6f * size else 0f)
+                        val scale = (big / height).coerceIn(0.4f, 5.0f)
+                        val shade = 0.92f + 0.16f * Noise.rand(seedX, seedZ, 4259)
                         ObjLoader.append(
-                            mesh, it, lx, ground, lz, 1.0f + 0.7f * size, rot,
-                            shade * 0.95f, shade * 1.08f, shade * 0.80f
+                            mesh, model, lx, ground - 0.25f * scale, lz, scale, rot,
+                            shade * 0.97f, shade * 0.98f, shade * 1.02f
                         )
                     }
                 }
             }
         }
-        return if (mesh.isEmpty) null else mesh.also { lastPropsPlaced = placed }
+        lastPropsPlaced = placed
+        return if (mesh.isEmpty) null else mesh
     }
 
-    /** How many props the last near chunk placed, for the diagnostic line. */
+    /** One model out of the kit for this spot, so neighbours are different species. */
+    private fun pickModel(list: List<ObjModel>, seedX: Int, seedZ: Int, seed: Int): ObjModel {
+        val r = Noise.rand(seedX, seedZ, seed)
+        val i = (r * list.size).toInt().coerceIn(0, list.size - 1)
+        return list[i]
+    }
+
+    /**
+     * The green of one tree or bush: a gentle spread from cool blue green through the summer
+     * leaf to a sunlit olive, with the odd golden tree, so no two stands match and the wood
+     * never reads as one flat colour.
+     */
+    private fun leafColour(seedX: Int, seedZ: Int): FloatArray {
+        val shade = 0.80f + 0.34f * Noise.rand(seedX, seedZ, 4243)
+        val gold = Noise.rand(seedX, seedZ, 4261) < 0.06f
+        if (gold) {
+            val t = 0.55f + 0.45f * Noise.rand(seedX, seedZ, 4271)
+            return floatArrayOf(
+                shade * (1.00f + 0.24f * t),
+                shade * (1.00f + 0.02f * t),
+                shade * (0.86f - 0.24f * t),
+            )
+        }
+        val r = 0.84f + 0.20f * Noise.rand(seedX, seedZ, 4283)
+        val g = 0.92f + 0.14f * Noise.rand(seedX, seedZ, 4289)
+        val b = 0.78f + 0.22f * Noise.rand(seedX, seedZ, 4297)
+        return floatArrayOf(shade * r, shade * g, shade * b)
+    }
+
+    /** How many props the last chunk placed, for the diagnostic line. */
     var lastPropsPlaced = 0
         private set
 
@@ -712,47 +818,6 @@ class WorldStreamer(
         }
     }
 
-    private fun addTuft(mesh: MeshData, x: Float, y: Float, z: Float, size: Float, r: Float, g: Float, b: Float) {
-        val w = size * 0.9f
-        val h = size
-        for (c in 0 until 2) {
-            val angle = c * 1.5707964f + 0.4f
-            val ca = cos(angle)
-            val sa = sin(angle)
-            val p0 = floatArrayOf(x - w * ca, y, z - w * sa)
-            val p1 = floatArrayOf(x + w * ca, y, z + w * sa)
-            val p2 = floatArrayOf(x + w * ca, y + h, z + w * sa)
-            val p3 = floatArrayOf(x - w * ca, y + h, z - w * sa)
-            Geo.card(mesh, p0, p1, p2, p3, 1f, 1f, r * 1.05f, g * 1.05f, b * 0.95f)
-        }
-    }
-
-    /**
-     * A wildflower patch: three small crossed cards of stem-and-head colour, so the meadow gets
-     * drifts of colour from the air instead of a flat green sheet.
-     */
-    private fun addFlowers(mesh: MeshData, x: Float, y: Float, z: Float, size: Float, r: Float, g: Float, b: Float) {
-        val w = size * 0.55f
-        val h = size * 1.15f
-        // a green stem card first, then the head above it, both crossed in two planes
-        for (c in 0 until 2) {
-            val angle = c * 1.5707964f + 0.7f
-            val ca = cos(angle)
-            val sa = sin(angle)
-            val stem0 = floatArrayOf(x - w * 0.25f * ca, y, z - w * 0.25f * sa)
-            val stem1 = floatArrayOf(x + w * 0.25f * ca, y, z + w * 0.25f * sa)
-            val stem2 = floatArrayOf(x + w * 0.25f * ca, y + h * 0.72f, z + w * 0.25f * sa)
-            val stem3 = floatArrayOf(x - w * 0.25f * ca, y + h * 0.72f, z - w * 0.25f * sa)
-            Geo.card(mesh, stem0, stem1, stem2, stem3, 1f, 1f, r * 0.25f, g * 0.55f, b * 0.22f)
-
-            val head0 = floatArrayOf(x - w * ca, y + h * 0.70f, z - w * sa)
-            val head1 = floatArrayOf(x + w * ca, y + h * 0.70f, z + w * sa)
-            val head2 = floatArrayOf(x + w * ca, y + h, z + w * sa)
-            val head3 = floatArrayOf(x - w * ca, y + h, z - w * sa)
-            Geo.card(mesh, head0, head1, head2, head3, 1f, 1f, r, g, b)
-        }
-    }
-
     // --------------------------------------------------------------- water
 
     private fun ensureWater(px: Float, pz: Float) {
@@ -760,7 +825,7 @@ class WorldStreamer(
         if (material == null) return
         if (waterEntity == 0) {
             val mesh = MeshData(16)
-            val extent = 2600f
+            val extent = WATER_EXTENT
             val y = SEA_LEVEL
             val base = mesh.vertexCount
             mesh.vertex(-extent, y, -extent, 0f, 1f, 0f, 1f, 0f, 0f, -extent * 0.06f, -extent * 0.06f, 1f, 1f, 1f)
@@ -786,6 +851,7 @@ class WorldStreamer(
     // --------------------------------------------------------------- teardown
 
     private fun destroyChunk(chunk: Chunk) {
+        val k = key(chunk.cx, chunk.cz)
         renderables.destroy(chunk.entity)
         transforms.destroy(chunk.entity)
         scene.removeEntity(chunk.entity)
@@ -798,13 +864,12 @@ class WorldStreamer(
             EntityManager.get().destroy(it)
         }
         chunk.floraMesh?.destroy(engine)
-        chunk.trunkEntity?.let {
+        floraExtras.remove(k)?.let {
             renderables.destroy(it)
             transforms.destroy(it)
             scene.removeEntity(it)
             EntityManager.get().destroy(it)
         }
-        chunk.trunkMesh?.destroy(engine)
         chunk.propsEntity?.let {
             renderables.destroy(it)
             transforms.destroy(it)
@@ -825,6 +890,7 @@ class WorldStreamer(
         for (c in chunks.values.toList()) destroyChunk(c)
         chunks.clear()
         pending.clear()
+        floraExtras.clear()
         if (waterEntity != 0) {
             renderables.destroy(waterEntity)
             transforms.destroy(waterEntity)

@@ -165,6 +165,37 @@ jobs:
               Wall_Plaster_Door_Round Door_1_Round Roof_RoundTiles_4x4 Floor_WoodDark; do
             copy_village "$piece"
           done
+          # The rest of the KayKit Forest Nature Pack: every tree, bush, rock and grass variant
+          # the kit ships, so the wood is a mixed forest of different species and heights and
+          # the ground carries real 3D grass instead of one repeated tree.
+          K="Assets/KayKit_Forest_Nature_Pack_1.0_FREE/Assets/obj"
+          copy_forest() {
+            if [ -f "$K/$1" ]; then
+              cp "$K/$1" "app/src/main/assets/forest/$1"
+            else
+              echo "::warning::$1 is missing from the forest kit; that variant stays out"
+            fi
+          }
+          for piece in Tree_1_A_Color1.obj Tree_1_B_Color1.obj Tree_1_C_Color1.obj \
+              Tree_2_A_Color1.obj Tree_2_B_Color1.obj Tree_2_C_Color1.obj \
+              Tree_2_D_Color1.obj Tree_2_E_Color1.obj Tree_3_A_Color1.obj \
+              Tree_3_B_Color1.obj Tree_3_C_Color1.obj Tree_4_A_Color1.obj \
+              Tree_4_B_Color1.obj Tree_4_C_Color1.obj Tree_Bare_1_A_Color1.obj \
+              Tree_Bare_2_B_Color1.obj \
+              Bush_1_A_Color1.obj Bush_1_C_Color1.obj Bush_2_B_Color1.obj \
+              Bush_2_E_Color1.obj Bush_3_A_Color1.obj Bush_4_B_Color1.obj \
+              Bush_4_D_Color1.obj \
+              Rock_1_A_Color1.obj Rock_1_J_Color1.obj Rock_2_C_Color1.obj \
+              Rock_2_E_Color1.obj Rock_3_G_Color1.obj Rock_3_K_Color1.obj \
+              Grass_1_A_Singlesided_Color1.obj Grass_2_A_Singlesided_Color1.obj \
+              Grass_1_B_Singlesided_Color1.obj Grass_2_B_Singlesided_Color1.obj \
+              Grass_1_C_Singlesided_Color1.obj Grass_2_C_Singlesided_Color1.obj; do
+            copy_forest "$piece"
+          done
+          if [ -f "$K/forest_texture.png" ]; then
+            cp "$K/forest_texture.png" app/src/main/assets/forest/forest_texture.png
+          fi
+          echo "== forest kit in the APK: $(ls app/src/main/assets/forest | wc -l) files"
           ls -lh app/src/main/assets/hd app/src/main/assets/ambient app/src/main/assets/birds app/src/main/assets/audio app/src/main/assets/village
           du -sh app/src/main/assets
 
@@ -218,6 +249,8 @@ jobs:
             echo "::error::compiled materials are missing from the APK"
             exit 1
           fi
+          echo "== the nature kit and the grass"
+          unzip -l "$apk" | grep -E "assets/materials/nature.filamat|assets/forest/.*\.obj" | head -50 || true
 
       - name: Diagnose Filament JNI symbols
         run: |

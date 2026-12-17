@@ -237,6 +237,8 @@ class MainActivity : Activity() {
                 }
                 Mode.FLYING -> {
                     hud.visibility = View.VISIBLE
+                    // the HUD is drawn over the world and takes the flight touches itself
+                    hud.bringToFront()
                     menu.hideAll()
                     hud.announceForAccessibility("Flight started")
                 }
@@ -260,6 +262,17 @@ class MainActivity : Activity() {
 
     private fun pushInput() {
         gameView.setInput(Controls.merge(touchInput, pad.state()))
+    }
+
+    /**
+     * In flight every touch belongs to the flight controls. The HUD is routed the event first,
+     * before the view tree can hand it to anything else, so a view left over the 3D surface (a
+     * menu that has not finished clearing, or a press that started on Take flight) can never
+     * swallow the stick again, and the bird answers the very first touch.
+     */
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (gameView.snapshot().mode == Mode.FLYING && hud.handleTouchEvent(event)) return true
+        return super.dispatchTouchEvent(event)
     }
 
     // ---------------------------------------------------------------- safe area

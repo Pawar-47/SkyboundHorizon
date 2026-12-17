@@ -58,13 +58,12 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
     @Volatile private var cancelled = false
 
     private var terrainMaterial: Material? = null
+    private var natureMaterial: Material? = null
     private var foliageMaterial: Material? = null
     private var crystalMaterial: Material? = null
     private var waterMaterial: Material? = null
     private var birdMaterial: Material? = null
-    private var moteMaterial: Material? = null
     private var villageMaterial: Material? = null
-    private val moteInstances = ArrayList<MaterialInstance>(48)
     private val gateInstances = ArrayList<MaterialInstance>(64)
     private var plumageTextures: Array<Texture>? = null
 
@@ -100,11 +99,11 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
 
     fun load() {
         terrainMaterial = loadMaterial("terrain")
+        natureMaterial = loadMaterial("nature") ?: terrainMaterial
         foliageMaterial = loadMaterial("foliage")
         crystalMaterial = loadMaterial("crystal")
         waterMaterial = loadMaterial("water")
         birdMaterial = loadMaterial("bird")
-        moteMaterial = loadMaterial("mote")
         villageMaterial = loadMaterial("village")
         loadForestKit()
 
@@ -258,7 +257,6 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                 var applied = 0
                 for (i in 0 until Biome.COUNT) {
                     if (BiomeSets.of(Biome.all[i]) != which) continue
-                    val tint = paletteTint(Biome.all[i])
                     val mi = base.createInstance()
                     mi.setParameter("albedo", albedo, sampler)
                     mi.setParameter("normalMap", normal, sampler)
@@ -268,10 +266,13 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                     mi.setParameter("metallic", 0.0f)
                     mi.setParameter("reflectance", 0.5f)
                     mi.setParameter("normalStrength", 1.0f)
-                    mi.setParameter("tint", tint[0], tint[1], tint[2])
-                    mi.setParameter("fogColor", 0.62f, 0.74f, 0.90f)
+                    // neutral: the real set already has its own colour (the grass is green, the
+                    // rock is grey); the region tint comes from the vertex colour alone, so the
+                    // ground is not tinted twice and never turns amber
+                    mi.setParameter("tint", 1.0f, 1.0f, 1.0f)
+                    mi.setParameter("fogColor", SkyModel.defaultHorizon[0], SkyModel.defaultHorizon[1], SkyModel.defaultHorizon[2])
                     mi.setParameter("cameraPos", 0.0f, 0.0f, 0.0f)
-                    mi.setParameter("fogDensity", 0.0016f)
+                    mi.setParameter("fogDensity", 0.0019f)
                     biomeTerrain[i] = mi
                     instances.add(mi)
                     applied++
@@ -297,10 +298,10 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                     mi.setParameter("metallic", 0.0f)
                     mi.setParameter("reflectance", 0.5f)
                     mi.setParameter("normalStrength", 1.0f)
-                    mi.setParameter("tint", biome.tintR, biome.tintG, biome.tintB)
-                    mi.setParameter("fogColor", 0.62f, 0.74f, 0.90f)
+                    mi.setParameter("tint", 1.0f, 1.0f, 1.0f)
+                    mi.setParameter("fogColor", SkyModel.defaultHorizon[0], SkyModel.defaultHorizon[1], SkyModel.defaultHorizon[2])
                     mi.setParameter("cameraPos", 0.0f, 0.0f, 0.0f)
-                    mi.setParameter("fogDensity", 0.0016f)
+                    mi.setParameter("fogDensity", 0.0019f)
                     biomeTerrain[result.kind] = mi
                     instances.add(mi)
                 }
@@ -317,10 +318,11 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                 ci.setParameter("roughnessScale", 1.0f)
                 ci.setParameter("reflectance", 0.35f)
                 ci.setParameter("normalStrength", 0.8f)
-                ci.setParameter("tint", biome.tintR, biome.tintG, biome.tintB)
-                ci.setParameter("fogColor", 0.62f, 0.74f, 0.90f)
+                // neutral: the leaf colour is on the vertices, so a canopy is its region's green
+                ci.setParameter("tint", 1.0f, 1.0f, 1.0f)
+                ci.setParameter("fogColor", SkyModel.defaultHorizon[0], SkyModel.defaultHorizon[1], SkyModel.defaultHorizon[2])
                 ci.setParameter("cameraPos", 0.0f, 0.0f, 0.0f)
-                ci.setParameter("fogDensity", 0.0016f)
+                ci.setParameter("fogDensity", 0.0019f)
                 biomeCanopy[result.kind] = ci
                 instances.add(ci)
             }
@@ -338,9 +340,9 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                 mi.setParameter("reflectance", 0.35f)
                 mi.setParameter("normalStrength", 1.0f)
                 mi.setParameter("tint", 1.0f, 1.0f, 1.0f)
-                mi.setParameter("fogColor", 0.62f, 0.74f, 0.90f)
+                mi.setParameter("fogColor", SkyModel.defaultHorizon[0], SkyModel.defaultHorizon[1], SkyModel.defaultHorizon[2])
                 mi.setParameter("cameraPos", 0.0f, 0.0f, 0.0f)
-                mi.setParameter("fogDensity", 0.0016f)
+                mi.setParameter("fogDensity", 0.0019f)
                 bark = mi
                 instances.add(mi)
             }
@@ -362,7 +364,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                 mi.setParameter("reflectance", 0.42f)
                 mi.setParameter("normalStrength", 1.0f)
                 mi.setParameter("tint", 1.0f, 1.0f, 1.0f)
-                mi.setParameter("fogColor", 0.62f, 0.74f, 0.90f)
+                mi.setParameter("fogColor", SkyModel.defaultHorizon[0], SkyModel.defaultHorizon[1], SkyModel.defaultHorizon[2])
                 mi.setParameter("cameraPos", 0.0f, 0.0f, 0.0f)
                 mi.setParameter("fogDensity", 0.0f)
                 plumage = mi
@@ -374,14 +376,14 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
                 val base = waterMaterial ?: return
                 val mi = base.createInstance()
                 mi.setParameter("normalMap", upload(maps, 1), sampler)
-                mi.setParameter("shallowColor", 0.10f, 0.38f, 0.44f)
-                mi.setParameter("deepColor", 0.012f, 0.075f, 0.135f)
-                mi.setParameter("fogColor", 0.62f, 0.74f, 0.90f)
+                mi.setParameter("shallowColor", 0.14f, 0.44f, 0.46f)
+                mi.setParameter("deepColor", 0.015f, 0.085f, 0.15f)
+                mi.setParameter("fogColor", SkyModel.defaultHorizon[0], SkyModel.defaultHorizon[1], SkyModel.defaultHorizon[2])
                 mi.setParameter("cameraPos", 0.0f, 0.0f, 0.0f)
                 mi.setParameter("time", 0.0f)
-                mi.setParameter("tiling", 0.06f)
-                mi.setParameter("alpha", 0.90f)
-                mi.setParameter("fogDensity", 0.0016f)
+                mi.setParameter("tiling", 0.22f)
+                mi.setParameter("alpha", 0.94f)
+                mi.setParameter("fogDensity", 0.0019f)
                 water = mi
                 instances.add(mi)
             }
@@ -483,19 +485,20 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
 
     /** KayKit forest kit: one shared atlas, so every prop merges into a single draw call. */
     private fun loadForestKit() {
-        val base = terrainMaterial ?: return
+        val base = natureMaterial ?: return
         val albedo = loadPngTexture("forest/forest_texture.png", srgb = true) ?: return
         val mi = base.createInstance()
         mi.setParameter("albedo", albedo, sampler)
         mi.setParameter("tiling", 1.0f)
         mi.setParameter("roughnessScale", 0.88f)
         mi.setParameter("metallic", 0.0f)
-        mi.setParameter("reflectance", 0.35f)
+        mi.setParameter("reflectance", 0.32f)
         mi.setParameter("normalStrength", 0.0f)
+        // the vertex colour carries each tree's own shade and the grass's own green
         mi.setParameter("tint", 1.0f, 1.0f, 1.0f)
-        mi.setParameter("fogColor", 0.62f, 0.74f, 0.90f)
+        mi.setParameter("fogColor", SkyModel.defaultHorizon[0], SkyModel.defaultHorizon[1], SkyModel.defaultHorizon[2])
         mi.setParameter("cameraPos", 0.0f, 0.0f, 0.0f)
-        mi.setParameter("fogDensity", 0.0016f)
+        mi.setParameter("fogDensity", 0.0019f)
         forest = mi
         instances.add(mi)
         Diag.log("forest atlas loaded")
@@ -572,19 +575,6 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         }
     }
 
-    /** True once the additive mote shader is in the APK (the flight trail is optional). */
-    val motesReady: Boolean get() = moteMaterial != null
-
-    /** A fresh flight-mote instance: additive glow, colour and alpha set by the caller. */
-    fun createMote(): MaterialInstance? {
-        val base = moteMaterial ?: return null
-        val mi = base.createInstance()
-        mi.setParameter("color", 1f, 1f, 1f)
-        mi.setParameter("alpha", 0f)
-        moteInstances.add(mi)
-        return mi
-    }
-
     /** A second bird instance (predators) sharing the baked plumage set, with its own tint. */
     fun createBirdVariant(tintR: Float, tintG: Float, tintB: Float): MaterialInstance? {
         val base = birdMaterial ?: return null
@@ -599,9 +589,9 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         mi.setParameter("reflectance", 0.35f)
         mi.setParameter("normalStrength", 1.15f)
         mi.setParameter("tint", tintR, tintG, tintB)
-        mi.setParameter("fogColor", 0.62f, 0.74f, 0.90f)
+        mi.setParameter("fogColor", SkyModel.defaultHorizon[0], SkyModel.defaultHorizon[1], SkyModel.defaultHorizon[2])
         mi.setParameter("cameraPos", 0.0f, 0.0f, 0.0f)
-        mi.setParameter("fogDensity", 0.0016f)
+        mi.setParameter("fogDensity", 0.0019f)
         instances.add(mi)
         return mi
     }
@@ -654,18 +644,17 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         worker = null
         for (mi in instances) engine.destroyMaterialInstance(mi)
         instances.clear()
-        for (mi in moteInstances) engine.destroyMaterialInstance(mi)
-        moteInstances.clear()
         for (mi in gateInstances) engine.destroyMaterialInstance(mi)
         gateInstances.clear()
         for (t in textures) engine.destroyTexture(t)
         textures.clear()
         terrainMaterial?.let { engine.destroyMaterial(it) }
+        if (natureMaterial !== terrainMaterial) natureMaterial?.let { engine.destroyMaterial(it) }
+        natureMaterial = null
         foliageMaterial?.let { engine.destroyMaterial(it) }
         crystalMaterial?.let { engine.destroyMaterial(it) }
         waterMaterial?.let { engine.destroyMaterial(it) }
         birdMaterial?.let { engine.destroyMaterial(it) }
-        moteMaterial?.let { engine.destroyMaterial(it) }
         villageMaterial?.let { engine.destroyMaterial(it) }
         terrainMaterial = null
         foliageMaterial = null

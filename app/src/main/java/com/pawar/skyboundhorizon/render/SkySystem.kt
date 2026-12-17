@@ -47,13 +47,13 @@ class SkySystem(
 
     var sunDirection = SkyModel.defaultSunDirection
         private set
-    var sunColor = floatArrayOf(1.0f, 0.96f, 0.90f)
+    var sunColor = SkyModel.defaultSunColor
         private set
     var sunIntensity = 96000.0f
         private set
-    var horizonColor = floatArrayOf(0.66f, 0.78f, 0.92f)
+    var horizonColor = SkyModel.defaultHorizon
         private set
-    var zenithColor = floatArrayOf(0.12f, 0.28f, 0.68f)
+    var zenithColor = SkyModel.defaultZenith
         private set
 
     private var skybox: Skybox? = null
@@ -74,17 +74,23 @@ class SkySystem(
         if (biome == moodBiome || sunEntity == 0) return
         moodBiome = biome
         val tint = when (biome) {
-            0 -> floatArrayOf(1.06f, 1.00f, 0.88f)    // MEADOW: warm low sun on grass
-            1 -> floatArrayOf(0.94f, 1.02f, 0.90f)    // FOREST: green light through the leaves
-            else -> floatArrayOf(0.90f, 0.98f, 1.10f) // MOUNTAIN: thin cold light
+            0 -> floatArrayOf(1.02f, 1.00f, 0.96f)    // MEADOW: warm afternoon sun on grass
+            1 -> floatArrayOf(0.96f, 1.00f, 0.96f)    // FOREST: green light under the leaves
+            else -> floatArrayOf(0.98f, 1.00f, 1.04f) // MOUNTAIN: thin cold light up high
         }
         val lm = engine.lightManager
         lm.setColor(sunEntity, sunColor[0] * tint[0], sunColor[1] * tint[1], sunColor[2] * tint[2])
-        lm.setIntensity(sunEntity, sunIntensity * if (biome == 2) 1.04f else 1.0f)
+        lm.setIntensity(sunEntity, sunIntensity * if (biome == 2) 1.02f else 1.0f)
         Diag.log("sky: mood $biome")
     }
 
-    fun build(elevationDeg: Float = 26f, azimuthDeg: Float = 128f) {
+    /**
+     * Builds the daylight sky: the procedural SkyModel evaluated into a cubemap, as the skybox
+     * and the IBL, with a high white sun. The evening HDRI is not used as the world's sky: it
+     * is a low sunset, so it coloured the whole valley amber and painted its own photographed
+     * ground into the skybox below the horizon, which read as a flat picture past the terrain.
+     */
+    fun build(elevationDeg: Float = 52f, azimuthDeg: Float = 135f) {
         val el = Math.toRadians(elevationDeg.toDouble()).toFloat()
         val az = Math.toRadians(azimuthDeg.toDouble()).toFloat()
         sunDirection = SkyModel.normalized(
@@ -93,7 +99,7 @@ class SkySystem(
             cos(el) * cos(az),
         )
         val warm = (1.0f - elevationDeg / 90.0f).coerceIn(0f, 1f)
-        sunColor = floatArrayOf(1.0f, 0.97f - warm * 0.12f, 0.90f - warm * 0.30f)
+        sunColor = floatArrayOf(1.0f, 0.98f - warm * 0.06f, 0.95f - warm * 0.14f)
         sunIntensity = 96000.0f * (0.65f + 0.35f * sin(el).coerceAtLeast(0.05f))
 
         // If the previous run died in the sky build, start flat instead of crashing again.
@@ -105,51 +111,16 @@ class SkySystem(
 
         Diag.beginStage("sky")
         try {
-            // A real HDRI in the APK becomes the skybox, the IBL, the sun and the fog colour;
-            // the procedural sky stays as the fallback when it is missing or malformed.
-            val hd = loadHdri()
-            if (hd != null) {
-                sunDirection = hd.sunDirection
-                sunColor = hd.sunColor
-                horizonColor = hd.horizon
-                zenithColor = hd.zenith
-                sunIntensity = 96000.0f * (0.65f + 0.35f * sin(HdriSky.elevationDegrees(sunDirection) * 0.017453292f).coerceAtLeast(0.05f))
-                Diag.log("sky: hdri sun el ${HdriSky.elevationDegrees(sunDirection).toInt()} deg, mean ${hd.meanLuminance}")
-            }
-            buildAtmosphere(hd)
+            buildAtmosphere()
         } finally {
             Diag.endStage()
         }
     }
 
-    /** Decodes and samples `hd/sky.hdr` from the APK, or null when it is not usable. */
-    private fun loadHdri(): HdriSky.Data? {
-        return try {
-            val bytes = assets.open("hd/sky.hdr").use { it.readBytes() }
-            val startedAt = System.currentTimeMillis()
-            val image = HdriSky.decode(bytes)
-            if (image == null) {
-                Diag.log("sky: hdri header not recognised (${bytes.size} bytes)")
-                return null
-            }
-            val faces = FloatArray(6 * FACE_SIZE * FACE_SIZE * 3)
-            val data = HdriSky.build(image, FACE_SIZE, faces)
-            if (data == null) {
-                Diag.log("sky: hdri is black")
-                return null
-            }
-            Diag.log("sky: hdri ${image.width}x${image.height} in ${System.currentTimeMillis() - startedAt}ms")
-            data
-        } catch (t: Throwable) {
-            Diag.log("sky: hdri missing (${t.javaClass.simpleName})")
-            null
-        }
-    }
-
     private fun buildSolidSky() {
-        horizonColor = floatArrayOf(0.62f, 0.74f, 0.90f)
-        zenithColor = floatArrayOf(0.30f, 0.48f, 0.78f)
-        skybox = Skybox.Builder().color(0.52f, 0.66f, 0.86f, 1.0f).build(engine)
+        horizonColor = SkyModel.defaultHorizon
+        zenithColor = SkyModel.defaultZenith
+        skybox = Skybox.Builder().color(0.62f, 0.74f, 0.86f, 1.0f).build(engine)
         scene.setSkybox(skybox)
         val shadow = LightManager.ShadowOptions().apply { mapSize = 1024 }
         sunEntity = EntityManager.get().create()
@@ -193,8 +164,8 @@ class SkySystem(
         return (sign or (e shl 10) or m).toShort()
     }
 
-    private fun buildAtmosphere(hd: HdriSky.Data? = null) {
-        val generated = if (hd != null) Triple(hd.faces, hd.horizon, hd.zenith) else generateFaceData()
+    private fun buildAtmosphere() {
+        val generated = generateFaceData()
         val data = generated.first
         horizonColor = generated.second
         zenithColor = generated.third
@@ -329,7 +300,7 @@ class SkySystem(
 
     /** Evaluates the sky for one direction. Returns radiance in linear RGB. */
     private fun radiance(dx: Float, dy: Float, dz: Float, out: FloatArray) {
-        SkyModel.radiance(dx, dy, dz, sunDirection, sunColor, horizonColor, zenithColor, out)
+        SkyModel.radiance(dx, dy, dz, sunDirection, sunColor, horizonColor, zenithColor, out = out)
     }
 
     private fun generateFaceData(): Triple<FloatArray, FloatArray, FloatArray> {

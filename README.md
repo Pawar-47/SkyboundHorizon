@@ -36,18 +36,33 @@ are going next.
   stone.
 - **Real 2K PBR sets**: `Assets/Ground048_2K-PNG`, `Grass005_2K-PNG`, `Rocks007_2K-PNG` and
   `Bark001_2K-PNG` are converted by CI into `app/src/main/assets/hd/` (1024² ground, 512² grass,
-  rock and bark), decoded on bake workers, and each region wears its set (grass for meadow and
-  wood, rock for the range) with a palette-derived tint. The procedural bake stays the fallback.
-- **EveningSky HDRI** (EXR → `hd/sky.hdr`) is decoded and sampled on the phone; the directional
-  sun is tinted per region: warm on the meadow, green under the canopy, cold thin light on the range.
-- **Planting**: the KayKit Forest Nature Pack is merged into the near chunk meshes as one draw call.
-  Trees fill the wood and thin out with altitude to the treeline; the meadow keeps grass, wildflower
-  drifts and a few standing trees and boulders; the range has only boulders and scree.
+  rock and bark), decoded on bake workers, and each region wears its set (the grass set for meadow
+  and wood, the rock set for the range) with no extra tint: the vertex colour carries the region's
+  own green (darker and cooler under the canopy) and the bare rock or snow colour, so the ground
+  is natural green rather than tinted amber. The procedural bake stays the fallback.
+- **Daylight sky**: the sky is the procedural `SkyModel` — a high white sun (about 53°), a pale
+  blue horizon, a deep blue zenith and two cloud decks — evaluated into one HDR cubemap that is
+  both the skybox and the IBL. Below the horizon the sky is a muted green-grey haze of distant
+  land, and the materials' fog is the same horizon colour with an exponential squared falloff, so
+  the far terrain, the water and the sky meet in one continuous horizon instead of at a photo-like
+  band. (The EveningSky HDRI is no longer the world's sky: it is a low sunset, so it turned the
+  whole valley amber and painted its photographed ground under the terrain edge.)
+- **Planting**: the whole KayKit Forest Nature Pack — 16 trees, 7 bushes, 6 boulders and 6 grass
+  clumps — is merged into the near and mid chunk meshes as one draw call each. Every tree picks
+  its own species, height, turn and green (from deep blue green to sunlit olive, with the odd
+  golden tree), so the wood is a mixed forest; trees thin out with altitude to the treeline, the
+  meadow keeps scattered groves, bushes and boulders, and the range has only boulders and scree.
+- **Grass**: real KayKit grass clumps streamed in 12 m cells around the bird (a 5 by 5 block, about
+  60 m of 3D grass), one merged mesh per cell, dense in the meadow, thinner under the trees and
+  almost gone above the treeline. Each clump's position, species, height and green come from its
+  cell's own hash.
 - **Medieval Village camps**: small camps of the Medieval Village MegaKit (crates, a wagon, stone piles,
   a fence run, a vine, a chimney, and a rare cottage of walls, door, roof and floor) in meadow and
   forest clearings.
-- **Chunk streaming**: 192 m chunks, radius 4, three LOD rings, one chunk built per frame, nearest
-  first; one ocean plane follows the camera; one chunk is a single merged mesh per material.
+- **Chunk streaming**: 192 m chunks, radius 5 (960 m of real ground), three LOD rings (48, 24 and
+  12 cells a chunk), one chunk built per frame, nearest first; every chunk edge carries a skirt so
+  the seams between LOD rings never open; one distant water plane (6 km) follows the camera and
+  fades into the haze; one chunk is a single merged mesh per material.
 
 ## Flight — just above head height
 
@@ -89,13 +104,18 @@ stamina and chimes once; a gate missed for a long time is skipped rather than bl
 
 ## Rendering — Filament 1.56, GLES 3.1+
 
-- Procedural **HDR sky** evaluated per cubemap texel on the CPU (gradient, sun disc with limb glow,
-  two cloud decks), or the real EveningSky HDRI; skybox and IBL share the same cubemap.
+- **Daylight HDR sky** evaluated per cubemap texel on the CPU (gradient, sun disc with limb glow,
+  two cloud decks) and a ground haze below the horizon; skybox and IBL share the same cubemap.
 - **PBR materials** compiled in CI from `app/src/main/materials/*.mat` by Filament's `matc`
-  (`terrain`, `foliage`, `bird`, `crystal`, `water`, `mote`, `village`).
+  (`terrain`, `nature`, `foliage`, `bird`, `crystal`, `water`, `village`). `nature` is the same
+  PBR surface as the terrain but double sided, so grass blades and cards are seen from every side.
 - **Baked texture sets** at 256²/128² procedural, or the real 2K sets above.
-- View pipeline: a directional shadow map (2048², PCF), SSAO, bloom, ACES tone mapping, temporal
-  dithering, FXAA.
+- **Exponential squared haze** in every world material, toward the sky's own horizon colour, so
+  distance dissolves the far ground and the water into the sky instead of ending at an edge.
+- View pipeline: a directional shadow map (2048², PCF), SSAO, tight low bloom, ACES tone mapping,
+  temporal dithering, FXAA; the near plane is 0.25 m so nothing clips at the bird.
+- No additive layers follow the bird: the flight trail was a pool of additive quads that the HDR
+  sky and bloom blew out into gold flares around the bird and the camera.
 
 ## UI
 
@@ -121,20 +141,21 @@ stamina and chimes once; a gate missed for a long time is skipped rather than bl
 ## Not in this build yet
 
 Honest list:
-1. Everything in `Assets/` is wired into the APK: the KayKit forest kit (trees, bushes, rocks, grass +
-   atlas), the four real 2K PBR sets, the EveningSky HDRI, the whole JDSherbert UI sound pack, the
-   forest ambience, all nine bird GLBs (drakes and the ambient flock) and both Bestiary monsters as the
-   last two drake lanes, and 12 Medieval Village pieces. The village and Bestiary geometry is `.gltf`
-   + `.bin` without their texture sets: drawn in per-piece stone, timber and clay colours.
+1. Everything in `Assets/` is wired into the APK: the whole KayKit forest kit (trees, bushes,
+   rocks and grass + atlas, copied by CI), the four real 2K PBR sets, the whole JDSherbert UI
+   sound pack, the forest ambience, all nine bird GLBs (drakes and the ambient flock) and both
+   Bestiary monsters as the last two drake lanes, and 12 Medieval Village pieces. The village and
+   Bestiary geometry is `.gltf` + `.bin` without their texture sets: drawn in per-piece stone,
+   timber and clay colours. The EveningSky HDRI is converted by CI but no longer used as the sky.
 2. Abilities beyond boost/dive/roll and the thermals (the Workshop upgrades are in).
 3. Verification: the recent batches are verified by the CI run on the latest push — compile, unit
    tests and the emulator launch.
 
 ## Credits
 
-- KayKit Forest Nature Pack (Kay Lousberg) — CC0, shipped as OBJ + atlas.
+- KayKit Forest Nature Pack (Kay Lousberg) — CC0, the whole kit shipped as OBJ + atlas.
 - Poly Haven Ground048, Grass005, Rocks007 and Bark001 (CC0) — real 2K PBR sets, downscaled by CI.
-- EveningSky HDRI (Poly Haven, CC0) — decoded into the sky cubemap.
+- EveningSky HDRI (Poly Haven, CC0) — in `Assets/` and converted by CI (no longer the world sky).
 - JDSherbert Ultimate UI SFX Pack — menu, cursor, swipe, cancel, pickup, gate and strike sounds.
 - Clement Panchout, Forest Of A Thousand Masks — forest ambience (converted to OGG by CI).
 - Poly by Google birds and Bestiary Dungeon Monsters Kit — real glTF models for the drakes and the

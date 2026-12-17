@@ -315,6 +315,55 @@ class WorldMathTest {
     }
 
     @Test
+    fun theSkyIsDaylightAndMeetsTheWorldAtItsHorizon() {
+        // The world is lit by a clear afternoon sky: a pale blue horizon and a deep blue
+        // zenith, not the amber of a sunset, and below the horizon a green-grey haze of distant
+        // land - so the sky meets the fogged terrain and the water without a seam.
+        val sky = com.pawar.skyboundhorizon.render.SkyModel
+        val zenith = sky.radiance(0f, 1f, 0f)
+        val horizon = sky.radiance(0f, 0.02f, 1f)
+        val haze = sky.radiance(0f, -0.5f, 1f)
+        for (c in 0..2) {
+            assertTrue("the zenith is finite", zenith[c].isFinite())
+            assertTrue("the horizon is finite", horizon[c].isFinite())
+            assertTrue("the haze is finite", haze[c].isFinite())
+        }
+        assertTrue("the zenith is blue, was ${zenith[0]},${zenith[1]},${zenith[2]}",
+            zenith[2] > zenith[0] * 1.4f && zenith[1] < zenith[2])
+        assertTrue("the horizon is pale blue, was ${horizon[0]},${horizon[1]},${horizon[2]}",
+            horizon[2] >= horizon[1] && horizon[1] >= horizon[0] && horizon[0] < 0.86f)
+        // the sky's own sun is high, so the light is daylight rather than a low amber sun
+        assertTrue("the sun must ride high, was ${sky.defaultSunDirection[1]}",
+            sky.defaultSunDirection[1] > 0.6f)
+        // the haze under the horizon is a grey-green land tone, not black and not a photo
+        assertTrue("the haze must be visible, was ${haze[0]},${haze[1]},${haze[2]}",
+            haze[0] > 0.3f && haze[1] > 0.3f && haze[2] > 0.3f)
+        assertTrue("the haze must be greenish, was ${haze[0]},${haze[1]},${haze[2]}",
+            haze[1] >= haze[0])
+        // and the sky stays inside the half float range the cubemap stores
+        for (face in 0 until 6) {
+            for (i in 0 until 8) {
+                for (j in 0 until 8) {
+                    val value = sky.storedRadiance(face, 2f * (i + 0.5f) / 8f - 1f, 2f * (j + 0.5f) / 8f - 1f)
+                    assertTrue("stored radiance must be finite and non-negative", value.isFinite() && value >= 0f)
+                    assertTrue("stored radiance must fit a half float, was $value", value <= 65504f)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun theRegionsWearNaturalGreens() {
+        // the two green regions must tint the real grass set green (green above red), and the
+        // bare range must stay neutral: no region may push the ground amber
+        assertTrue("the meadow must be green", Biome.MEADOW.tintG > Biome.MEADOW.tintR)
+        assertTrue("the wood must be green", Biome.FOREST.tintG > Biome.FOREST.tintR)
+        assertTrue("the wood must be darker than the meadow", Biome.FOREST.tintG < Biome.MEADOW.tintG)
+        assertTrue("the range must be neutral, was ${Biome.MOUNTAIN.tintR}",
+            abs(Biome.MOUNTAIN.tintR - Biome.MOUNTAIN.tintG) < 0.06f)
+    }
+
+    @Test
     fun padMapsKeysStickAndTriggersToFlightControls() {
         val pad = PadInput()
         pad.set(PadInput.UP, true)

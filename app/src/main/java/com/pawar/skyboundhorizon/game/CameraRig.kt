@@ -107,7 +107,7 @@ class CameraRig {
         axisZ += (player.forward[2] - axisZ) * axisK
         normalizeAxis()
 
-        climbBoost += ((0.30f * axisY.coerceAtLeast(0f)) - climbBoost) * (1f - exp(-dt * 5f))
+        climbBoost += ((0.18f * axisY.coerceAtLeast(0f)) - climbBoost) * (1f - exp(-dt * 5f))
         val zoom = if (cinematic) 1.45f else 1f
         val dist = Tuning.CAM_DISTANCE * zoom * (1f + climbBoost)
         val dx = player.pos[0] - axisX * dist
@@ -155,10 +155,14 @@ class CameraRig {
     }
 
     companion object {
-        /** How far ahead of the bird the camera aims, so its back fills the near view. */
-        const val LOOK_AHEAD = 6.5f
+        /**
+         * How far ahead of the bird the camera aims, and how far above it, so the view runs
+         * along the flight axis with the bird low and fully in frame rather than at the bottom
+         * edge. The aim is level with the camera's own height, so the bird's back is seen from
+         * straight behind and it never leaves the picture.
+         */
+        const val LOOK_AHEAD = 4.5f
 
-        /** Aimed this far above the bird, which places the bird low and fully in frame. */
-        const val AIM_RISE = 0.35f
+        const val AIM_RISE = 0.55f
     }
 }

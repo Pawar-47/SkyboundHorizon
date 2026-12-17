@@ -30,19 +30,22 @@ enum class Biome(
         "Sunlit Meadow", 0xFF9FE07A.toInt(),
         0xFF6D8F3C.toInt(), 0xFFB0C962.toInt(),
         0xFF3E7A3A.toInt(), 0xFF79B44E.toInt(),
-        1.00f, 1.04f, 0.88f, 0.84f, 0.80f, 0.20f, 0.12f
+        // a natural sunlit green: the grass set already has the hue, the tint only warms it
+        0.97f, 1.03f, 0.90f, 0.84f, 0.80f, 0.20f, 0.12f
     ),
     FOREST(
         "Greenwood", 0xFF4FB86A.toInt(),
         0xFF4A3A26.toInt(), 0xFF7A6444.toInt(),
         0xFF245C2E.toInt(), 0xFF5C9B45.toInt(),
-        0.88f, 1.02f, 0.82f, 0.92f, 1.10f, 0.95f, 0.22f
+        // deep, cool green under the canopy, so the wood reads darker than the open meadow
+        0.72f, 0.84f, 0.66f, 0.92f, 1.10f, 0.95f, 0.22f
     ),
     MOUNTAIN(
         "Cloudpeak Range", 0xFFD2DEEE.toInt(),
         0xFF8C8B86.toInt(), 0xFFEDF2F8.toInt(),
         0xFF35503C.toInt(), 0xFF6A8A64.toInt(),
-        0.96f, 0.99f, 1.08f, 0.56f, 1.30f, 0.08f, 0.80f
+        // the range is bare rock and snow: its tint stays neutral, only a touch cool
+        0.95f, 0.97f, 1.02f, 0.56f, 1.30f, 0.08f, 0.80f
     );
 
     companion object {
