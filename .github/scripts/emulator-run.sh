@@ -5,39 +5,50 @@
 # very thing being measured is whether the app dies, and the logs must survive it.
 set -u
 
-adb logcat -c || true
-adb install -r apk/app-release.apk || true
-adb shell am start -n com.pawar.skyboundhorizon/.MainActivity || true
+# When the emulator process itself dies, its transport stays on adb's list as "offline" and
+# every adb shell call hangs forever in "- waiting for device -". So every adb call gets a
+# hard cap, and the probing loop stops the moment the device is no longer reachable.
+adbx() {
+  timeout 15 adb "$@" 2>&1 || true
+}
+
+adbx logcat -c
+adbx install -r apk/app-release.apk
+adbx shell am start -n com.pawar.skyboundhorizon/.MainActivity
 rm -f probe.txt
 
 i=1
 while [ "$i" -le 45 ]; do
-  pid=$(adb shell pidof com.pawar.skyboundhorizon | tr -d '\r' || true)
+  if [ "$(timeout 5 adb get-state 2>/dev/null || true)" != "device" ]; then
+    echo "t=${i}s device gone" >> probe.txt
+    break
+  fi
+  pid=$(adbx shell pidof com.pawar.skyboundhorizon | tr -d '\r')
   echo "t=${i}s pid=${pid:-gone}" >> probe.txt
   case "$i" in
-    6) adb exec-out screencap -p > screen0.png || true ;;
-    20) adb exec-out screencap -p > screen1.png || true ;;
-    34) adb exec-out screencap -p > screen2.png || true ;;
+    6) adbx exec-out screencap -p > screen0.png ;;
+    20) adbx exec-out screencap -p > screen1.png ;;
+    34) adbx exec-out screencap -p > screen2.png ;;
   esac
   sleep 1
   i=$((i + 1))
 done
 
-adb exec-out screencap -p > screen3.png || true
+adbx exec-out screencap -p > screen3.png
 
 # tap TAKE FLIGHT so the flight itself is captured too, not only the menu
-adb shell input tap 142 190 || true
+adbx shell input tap 142 190
 sleep 12
-adb exec-out screencap -p > screen4.png || true
+adbx exec-out screencap -p > screen4.png
 
 # tap the pause button in the HUD (top right) to prove the pause menu opens over the flight
-adb shell input tap 616 48 || true
+adbx shell input tap 616 48
 sleep 2
-adb exec-out screencap -p > screen5.png || true
+adbx exec-out screencap -p > screen5.png
 
-adb logcat -d > logcat.txt || true
-adb shell dumpsys window windows > window.txt || true
-adb shell dumpsys activity activities > activity.txt || true
+adbx logcat -d > logcat.txt
+adbx shell dumpsys window windows > window.txt
+adbx shell dumpsys activity activities > activity.txt
 
 # logcat.txt is far too large to read on a phone, so keep the interesting part small
 grep -iE "Skybound|filament|Fatal|AndroidRuntime|SIGSEGV|SIGABRT|signal [0-9]|libc |ANR in|lowmemorykiller|am_kill|Force stopping|died" \
