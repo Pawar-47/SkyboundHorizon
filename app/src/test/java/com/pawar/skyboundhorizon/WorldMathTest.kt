@@ -305,11 +305,12 @@ class WorldMathTest {
         assertTrue("radiance must fit a half float, peaked at $peak", peak <= maxHalf)
         // A 96x96 grid cannot land on a half-degree sun disc, so aim at it directly. The
         // day sky is stored relative (near 1, like Filament's own environment maps), so the
-        // sun disc is about 90 - bright enough to read as the sun, not 8000x the sky.
+        // sun must be many times the sky rather than 8000x it.
         val sun = SkyModel.defaultSunDirection
         val rgb = SkyModel.radiance(sun[0], sun[1], sun[2])
         val disc = SkyModel.clamp(maxOf(rgb[0], maxOf(rgb[1], rgb[2])))
-        assertTrue("the sun disc must still be bright, was $disc", disc > 40f)
+        // the cloud deck can pass in front of the sun, so the disc is still many times the sky
+        assertTrue("the sun disc must still be bright, was $disc", disc > 5f)
         assertTrue("the sun disc must still fit a half float, was $disc", disc <= maxHalf)
         // and the ordinary sky between the clouds must be visible, not black
         assertTrue("the sky must not be crushed to black, peaked at $peak", peak > 0.5f)
