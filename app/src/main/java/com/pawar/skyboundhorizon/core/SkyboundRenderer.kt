@@ -486,7 +486,9 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
             val model = predatorModels[i]
             if (!p.alive) {
                 model.visible = false
-                if (elapsed > 9f + i * 16f) {
+                // the drakes are met early in the flight and spawn just ahead of the wing,
+                // within sight of the tail camera instead of as specks in the haze
+                if (elapsed > 2.5f + i * 5f) {
                     p.spawn(player.pos[0], player.pos[1], player.pos[2], player.heading)
                     model.visible = true
                 }
@@ -521,13 +523,14 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
 
     private fun autopilot(ground: Float): InputState {
         // The title screen's bird skims the meadow, climbing only over the ridges, so the
-        // opening shot shows the world at the scale the player will fly it.
+        // opening shot shows the world at the scale the player will fly it. It flies
+        // straight: a turning bird would swing the whole camera view round by itself.
         var pitch = sin(simTime * 0.37f) * 0.10f
         val clearance = player.pos[1] - ground
         if (clearance < 6f) pitch = 0.55f
         if (clearance > 34f) pitch = -0.30f
         return InputState(
-            stickX = sin(simTime * 0.19f) * 0.22f,
+            stickX = 0f,
             stickY = pitch,
             boosting = false,
             diving = false,
@@ -564,6 +567,9 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
             )
         }
         applyLoadout()
+        // the opening shot is taken from exactly behind the bird's tail, never from wherever
+        // the loading camera happened to be
+        cameraRig.snap(player)
         Diag.log(
             "title: bird y ${player.pos[1].toInt()} over ground " +
                 "${field.height(player.pos[0], player.pos[2]).toInt()}, sun ${sky.sunIntensity.toInt()} lux"
@@ -576,7 +582,8 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         val startX = ((seed % 5) - 2) * 380f
         val startZ = ((seed / 5 % 5) - 2) * 380f
         val ground = field.height(startX, startZ)
-        player.reset(startX, ground + 110f, startZ, 0f)
+        // just above the treetops, so the first thing you see is the valley you will fly
+        player.reset(startX, ground + 28f, startZ, 0f)
         cameraRig.snap(player)
         runShards = 0
         elapsed = 0f

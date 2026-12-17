@@ -49,13 +49,15 @@ class BirdModel(
     private val shoulderX = 0.135f
     private val elbowX = 0.455f
 
-    private val belly = floatArrayOf(0.87f, 0.77f, 0.57f)
-    private val back = floatArrayOf(0.29f, 0.19f, 0.11f)
-    private val flank = floatArrayOf(0.55f, 0.40f, 0.23f)
-    private val gold = floatArrayOf(0.75f, 0.56f, 0.27f)
-    private val crest = floatArrayOf(0.60f, 0.16f, 0.11f)
-    private val primaryDark = floatArrayOf(0.12f, 0.10f, 0.09f)
-    private val primaryTip = floatArrayOf(0.70f, 0.62f, 0.52f)
+    // A bright golden eagle against the green valley: the camera always sees the bird's back,
+    // so the back and tail are the colours that must read, not a dark silhouette.
+    private val belly = floatArrayOf(0.94f, 0.84f, 0.62f)
+    private val back = floatArrayOf(0.56f, 0.37f, 0.20f)
+    private val flank = floatArrayOf(0.76f, 0.56f, 0.30f)
+    private val gold = floatArrayOf(0.88f, 0.68f, 0.32f)
+    private val crest = floatArrayOf(0.76f, 0.24f, 0.15f)
+    private val primaryDark = floatArrayOf(0.30f, 0.24f, 0.19f)
+    private val primaryTip = floatArrayOf(0.84f, 0.76f, 0.64f)
 
     override var visible = true
         set(value) {

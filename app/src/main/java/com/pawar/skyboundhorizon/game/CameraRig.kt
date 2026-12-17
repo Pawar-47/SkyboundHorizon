@@ -156,13 +156,13 @@ class CameraRig {
 
     companion object {
         /**
-         * How far ahead of the bird the camera aims, and how far above it, so the view runs
-         * along the flight axis with the bird low and fully in frame rather than at the bottom
-         * edge. The aim is level with the camera's own height, so the bird's back is seen from
-         * straight behind and it never leaves the picture.
+         * How far ahead of the bird the camera aims and how far above it. A short look-ahead and a
+         * small rise keep the bird itself at the centre of the view rather than small at the far end:
+         * the view runs along the flight axis just above the camera's own height, so the bird's whole
+         * back fills the near frame with its tail nearest the camera.
          */
-        const val LOOK_AHEAD = 4.5f
+        const val LOOK_AHEAD = 1.4f
 
-        const val AIM_RISE = 0.55f
+        const val AIM_RISE = 0.30f
     }
 }

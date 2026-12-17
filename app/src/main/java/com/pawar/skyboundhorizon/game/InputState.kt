@@ -36,13 +36,13 @@ object Tuning {
     const val HARD_LANDING = 22.0f
 
     /**
-     * The chase camera: 4.6 m behind and 0.6 m above the bird, with the vertical field of
-     * view at 68 degrees. The bird's centre therefore sits about 7 degrees below the middle of
-     * the frame - the lower middle third - so its whole back is in view, its body spans about
-     * 13 degrees of the frame and it can never slip out of the bottom of the picture.
+     * The chase camera sits directly at the bird's tail and aims at the bird itself: [CAM_DISTANCE]
+     * behind, [CAM_HEIGHT] above it, and the view runs along the flight axis. The bird is therefore
+     * in the lower-middle of the frame, large and centred, seen from straight behind its back, and
+     * the whole bird stays in the picture at every attitude and field of view.
      */
-    const val CAM_DISTANCE = 4.6f
-    const val CAM_HEIGHT = 0.60f
+    const val CAM_DISTANCE = 4.4f
+    const val CAM_HEIGHT = 0.45f
     const val CAM_FOV = 68.0f
-    const val CAM_FOV_BOOST = 80.0f
+    const val CAM_FOV_BOOST = 78.0f
 }

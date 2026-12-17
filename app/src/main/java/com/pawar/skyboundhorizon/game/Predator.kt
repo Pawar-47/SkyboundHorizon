@@ -53,10 +53,12 @@ class Predator(private val lane: Int) {
 
     fun spawn(px: Float, py: Float, pz: Float, heading: Float) {
         orbit = heading + if (lane % 2 == 0) 0.6f else -0.6f
-        val dist = 110f + lane * 30f
-        pos[0] = px + sin(orbit) * dist
-        pos[1] = py + 8f + lane * 6f
-        pos[2] = pz - cos(orbit) * dist
+        // ahead of the bird and near it, so the drake is in view from the tail camera;
+        // it takes up station by orbiting back in as the patrol runs
+        val dist = 38f + lane * 8f
+        pos[0] = px + sin(heading) * dist + sin(orbit) * 18f
+        pos[1] = py + 5f + lane * 2f
+        pos[2] = pz - cos(heading) * dist - cos(orbit) * 18f
         forward[0] = 0f; forward[1] = 0f; forward[2] = -1f
         rebuildBasis()
         alive = true

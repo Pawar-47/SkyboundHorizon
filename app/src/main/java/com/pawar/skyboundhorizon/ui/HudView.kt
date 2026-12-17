@@ -205,6 +205,13 @@ class HudView(context: Context) : View(context) {
      * system, never drops the stick or freezes its last deflection.
      */
     fun handleTouchEvent(event: MotionEvent): Boolean {
+        // the layout may not have run yet on the first touch after the HUD appears
+        if (w <= 0f && width > 0) {
+            w = width.toFloat()
+            h = height.toFloat()
+            dp = Ui.dp(context, 1f)
+            arrange()
+        }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 val idx = event.actionIndex
@@ -252,9 +259,10 @@ class HudView(context: Context) : View(context) {
             divePointer = id
             return
         }
-        // anywhere else is the stick: the left side and the whole lower half of the screen,
-        // so a thumb resting low on the glass never has to find a small circle
-        if (stickPointer < 0 && (x < w * 0.62f || y > h * 0.5f)) {
+        // anywhere that is not a button is the stick, so a touch on the glass always steers
+        // the wing: a thumb never has to find a small circle, and the base is fixed where the
+        // touch began so the deflection is relative to the thumb
+        if (stickPointer < 0) {
             stickPointer = id
             stickBaseX = x
             stickBaseY = y
