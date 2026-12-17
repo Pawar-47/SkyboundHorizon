@@ -76,9 +76,18 @@ Assets/Bark001_2K-PNG/*
 !Assets/Bark001_2K-PNG/Bark001_2K-PNG_Color.png
 !Assets/Bark001_2K-PNG/Bark001_2K-PNG_NormalGL.png
 !Assets/Bark001_2K-PNG/Bark001_2K-PNG_Roughness.png
+# The rest of the KayKit Forest Nature Pack (trees, bushes, rocks, grass + atlas),
+# copied into assets/forest/ by CI so the wood is a mixed forest with real grass
+!Assets/KayKit_Forest_Nature_Pack_1.0_FREE/
+Assets/KayKit_Forest_Nature_Pack_1.0_FREE/*
+!Assets/KayKit_Forest_Nature_Pack_1.0_FREE/Assets/
+Assets/KayKit_Forest_Nature_Pack_1.0_FREE/Assets/*
+!Assets/KayKit_Forest_Nature_Pack_1.0_FREE/Assets/obj/
+Assets/KayKit_Forest_Nature_Pack_1.0_FREE/Assets/obj/*
+!Assets/KayKit_Forest_Nature_Pack_1.0_FREE/Assets/obj/*.obj
+!Assets/KayKit_Forest_Nature_Pack_1.0_FREE/Assets/obj/forest_texture.png
 
-# Filament toolchain downloaded by CI, and the .filamat files it produces
-tools/
+# Filament toolchain downloaded by CI, and the .filamat files it producestools/
 app/src/main/assets/materials/
 
 # Filament release AARs are fetched by CI into app/libs

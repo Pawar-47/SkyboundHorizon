@@ -663,7 +663,6 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         village = null
         waterMaterial = null
         birdMaterial = null
-        moteMaterial = null
         plumageTextures = null
     }
 }
