@@ -145,7 +145,9 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         // screen appears while the slower world sets are still baking.
         val jobs = Biome.COUNT + 5
         val next = AtomicInteger(0)
-        val parallelism = (Runtime.getRuntime().availableProcessors() - 1).coerceIn(1, 4)
+        // At least two workers even on a dual-core device: plumage on one thread and the
+        // real HD sets on the other, so the world is never baked one set at a time.
+        val parallelism = (Runtime.getRuntime().availableProcessors() - 1).coerceIn(2, 4)
         val threads = ArrayList<Thread>(parallelism)
         for (index in 0 until parallelism) {
             val t = Thread({

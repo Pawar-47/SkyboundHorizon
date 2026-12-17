@@ -89,6 +89,9 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
     private var flockField: FlockField? = null
     private val predators = ArrayList<Predator>(PREDATOR_LANES)
     private val predatorModels = ArrayList<BirdActor>(PREDATOR_LANES)
+    private val predatorGlbs = arrayOfNulls<ObjModel>(PREDATOR_LANES)
+    @Volatile private var predatorGlbLoader: Thread? = null
+    @Volatile private var predatorGlbsReady = false
     private var threat = 0f
     private var hitStop = 0f
     private var thermalNow = 0f
@@ -460,7 +463,9 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         val base = mats.plumage ?: return
         val variant = mats.createBirdVariant(0.44f, 0.42f, 0.55f) ?: base
         for (i in 0 until PREDATOR_LANES) {
-            val glb = loadPredatorGlb(i)
+            // Parsed in the background when the title comes up, so tapping Take flight
+            // never reads and parses the drake models on the render thread.
+            val glb = if (predatorGlbsReady) predatorGlbs[i] else null
             val model: BirdActor = if (glb != null) {
                 // the real model, normalised to the drake's wingspan
                 GltfBird(
@@ -482,6 +487,28 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
             predators.add(Predator(i))
             predatorModels.add(model)
         }
+    }
+
+    /**
+     * Reads the drake models off the render thread while the title screen is up, so the
+     * flight starts at once instead of holding the first frame for a few seconds of asset
+     * parsing. A lane that is not ready yet gets the sculpted drake for that run.
+     */
+    private fun preloadPredatorGlbs() {
+        if (predatorGlbLoader != null) return
+        val t = Thread({
+            try {
+                for (i in 0 until PREDATOR_LANES) predatorGlbs[i] = loadPredatorGlb(i)
+                predatorGlbsReady = true
+            } catch (t: Throwable) {
+                // Not fatal: a lane that failed to parse just keeps its sculpted drake.
+                Diag.log("drake preload failed: ${t.javaClass.simpleName}")
+            }
+        }, "skybound-drakes").apply {
+            priority = Thread.NORM_PRIORITY - 1
+            start()
+        }
+        predatorGlbLoader = t
     }
 
     /** The real model for a drake lane (owl, vulture, imp, puglin), or null when it is not in the APK. */
@@ -571,6 +598,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
 
     private fun enterTitle() {
         mode = Mode.TITLE
+        preloadPredatorGlbs()
         bird = buildPlayerBird()
         collectibles = mats.crystal?.let {
             CollectibleField(
