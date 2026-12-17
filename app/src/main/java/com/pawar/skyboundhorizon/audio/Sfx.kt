@@ -110,6 +110,12 @@ object Sfx {
     /** Shard pickup: the select chime lifted a few semitones so the streak reads as rising. */
     fun pickup() = play(select2Id, 1.30f)
 
+    /** Gate cleared: a lower, rounder chime than a pickup, so the two never sound alike. */
+    fun gate() = play(selectId, 0.82f)
+
+    /** Rising air under the wing: a soft tick that rises with the lift. */
+    fun lift() = play(cursorIds[0], 1.55f)
+
     /** Drake strike: the error hit, pitched down, and the ambience ducks under it. */
     fun strike() {
         play(errorId, 0.86f)

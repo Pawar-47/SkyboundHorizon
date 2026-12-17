@@ -4,12 +4,12 @@ import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.pow
 import kotlin.math.sqrt
 
 /**
- * The seven regions of the horizon. Palette values are sRGB, used by the texture baker;
- * the tint is the per-vertex multiplier blended across biome borders.
+ * The one landscape of Skybound Horizon: open meadow, deep green wood, and the mountain range
+ * that climbs out of them. Palette values are sRGB and are read by the texture baker; the tint
+ * is the per-vertex multiplier blended across the borders, so no region ends in a hard seam.
  */
 enum class Biome(
     val displayName: String,
@@ -26,47 +26,23 @@ enum class Biome(
     val treeDensity: Float,
     val rockDensity: Float,
 ) {
+    MEADOW(
+        "Sunlit Meadow", 0xFF9FE07A.toInt(),
+        0xFF6D8F3C.toInt(), 0xFFB0C962.toInt(),
+        0xFF3E7A3A.toInt(), 0xFF79B44E.toInt(),
+        1.00f, 1.04f, 0.88f, 0.84f, 0.80f, 0.20f, 0.12f
+    ),
     FOREST(
-        "Emerald Forest", 0xFF6BE39A.toInt(),
-        0xFF3E6B34.toInt(), 0xFF6E9B45.toInt(),
-        0xFF2F6B33.toInt(), 0xFF74B24A.toInt(),
-        0.92f, 1.06f, 0.90f, 0.86f, 1.0f, 0.80f, 0.35f
+        "Greenwood", 0xFF4FB86A.toInt(),
+        0xFF4A3A26.toInt(), 0xFF7A6444.toInt(),
+        0xFF245C2E.toInt(), 0xFF5C9B45.toInt(),
+        0.88f, 1.02f, 0.82f, 0.92f, 1.10f, 0.95f, 0.22f
     ),
-    HIGHLANDS(
-        "Frozen Highlands", 0xFFBEE7FF.toInt(),
-        0xFFB9C6D4.toInt(), 0xFFF2F7FC.toInt(),
-        0xFF4C6A55.toInt(), 0xFF7E9C8A.toInt(),
-        1.02f, 1.04f, 1.10f, 0.62f, 1.15f, 0.22f, 0.60f
-    ),
-    CANYON(
-        "Ochre Canyon", 0xFFFFB15E.toInt(),
-        0xFF9C5B2E.toInt(), 0xFFD79A5A.toInt(),
-        0xFF7D6A38.toInt(), 0xFFB39A56.toInt(),
-        1.10f, 0.95f, 0.82f, 0.94f, 0.95f, 0.10f, 0.55f
-    ),
-    ISLANDS(
-        "Tropical Isles", 0xFF63E6D2.toInt(),
-        0xFFD8C48A.toInt(), 0xFF8FBE58.toInt(),
-        0xFF2E7D4F.toInt(), 0xFF63B86A.toInt(),
-        1.00f, 1.04f, 0.96f, 0.78f, 0.85f, 0.62f, 0.20f
-    ),
-    AUTUMN(
-        "Amber Valley", 0xFFFFA94D.toInt(),
-        0xFF7A5228.toInt(), 0xFFC97A2E.toInt(),
-        0xFFB4552A.toInt(), 0xFFE0A03C.toInt(),
-        1.10f, 0.98f, 0.86f, 0.88f, 1.0f, 0.66f, 0.30f
-    ),
-    VOLCANIC(
-        "Volcanic Reach", 0xFFFF6B4A.toInt(),
-        0xFF332B2A.toInt(), 0xFF6B4A40.toInt(),
-        0xFF2C2320.toInt(), 0xFF5A3B31.toInt(),
-        0.92f, 0.86f, 0.86f, 0.74f, 1.25f, 0.08f, 0.70f
-    ),
-    SKY(
-        "Sky Kingdom", 0xFFD8C8FF.toInt(),
-        0xFFC9D6E8.toInt(), 0xFFF4F8FF.toInt(),
-        0xFF7FBFC9.toInt(), 0xFFB7E3E8.toInt(),
-        1.05f, 1.05f, 1.12f, 0.55f, 1.10f, 0.24f, 0.45f
+    MOUNTAIN(
+        "Cloudpeak Range", 0xFFD2DEEE.toInt(),
+        0xFF8C8B86.toInt(), 0xFFEDF2F8.toInt(),
+        0xFF35503C.toInt(), 0xFF6A8A64.toInt(),
+        0.96f, 0.99f, 1.08f, 0.56f, 1.30f, 0.08f, 0.80f
     );
 
     companion object {
@@ -77,14 +53,17 @@ enum class Biome(
 }
 
 /**
- * Continuous biome field: two warped low frequency noise channels place every point on a
- * "biome plane", and the weights are gaussian falloffs around seven anchors, so regions are
- * blobby continents that blend over hundreds of metres instead of hard seams.
+ * Continuous field over the single valley: two warped low frequency noise channels place every
+ * point on a "region plane", and the weights are gaussian falloffs around three anchors, so the
+ * meadow, the wood and the range are blobby continents that blend over hundreds of metres rather
+ * than meeting in a seam. The meadow is the widest anchor, so most of a flight is over open grass
+ * with the treeline and then the snow line rising out of it.
  */
 class BiomeField(private val seed: Int = 1337) {
 
-    private val anchorsU = floatArrayOf(0.50f, 0.50f, 0.86f, 0.86f, 0.50f, 0.14f, 0.14f)
-    private val anchorsV = floatArrayOf(0.50f, 0.12f, 0.32f, 0.72f, 0.90f, 0.72f, 0.32f)
+    private val anchorsU = floatArrayOf(0.50f, 0.30f, 0.76f)
+    private val anchorsV = floatArrayOf(0.52f, 0.68f, 0.26f)
+    private val anchorWeight = floatArrayOf(1.25f, 1.00f, 1.00f)
     private val scratch = FloatArray(Biome.COUNT)
 
     fun weights(x: Float, z: Float, out: FloatArray) {
@@ -99,7 +78,7 @@ class BiomeField(private val seed: Int = 1337) {
             val du = u - anchorsU[i]
             val dv = v - anchorsV[i]
             val d2 = du * du + dv * dv
-            val w = exp(-d2 * 17.0f)
+            val w = exp(-d2 * 16.0f) * anchorWeight[i]
             out[i] = w
             total += w
         }
@@ -134,7 +113,7 @@ class BiomeField(private val seed: Int = 1337) {
         return h
     }
 
-    /** [out] = height, blended biome tint r/g/b. */
+    /** [out] = height, blended region tint r/g/b. */
     fun sample(x: Float, z: Float, out: FloatArray) {
         weights(x, z, scratch)
         var h = 0.0f
@@ -173,40 +152,20 @@ class BiomeField(private val seed: Int = 1337) {
     }
 
     private fun rawHeight(biome: Int, x: Float, z: Float): Float = when (biome) {
-        0 -> 34.0f + 15.0f * Noise.fbm(x * 0.0031f, z * 0.0031f, seed + 101, 4) +
-            9.0f * Noise.ridged(x * 0.0016f, z * 0.0016f, seed + 103, 3)
+        // Meadow: pasture that dips into shallow lakes and folds into low, soft hills.
+        0 -> -6.0f + 32.0f * Noise.fbm(x * 0.0019f, z * 0.0019f, seed + 101, 4) +
+            7.0f * Noise.ridged(x * 0.0013f, z * 0.0013f, seed + 103, 2)
 
-        1 -> 62.0f + 46.0f * Noise.ridged(x * 0.0019f, z * 0.0019f, seed + 107, 4) +
-            10.0f * Noise.fbm(x * 0.0052f, z * 0.0052f, seed + 109, 3)
+        // Greenwood: rolling wooded hills under a closed canopy.
+        1 -> 42.0f + 26.0f * Noise.fbm(x * 0.0027f, z * 0.0027f, seed + 107, 4) +
+            15.0f * Noise.ridged(x * 0.0016f, z * 0.0016f, seed + 109, 3)
 
-        2 -> {
-            val base = 24.0f + 30.0f * Noise.fbm(x * 0.0021f, z * 0.0021f, seed + 113, 4)
-            val step = 13.0f
-            val terrace = kotlin.math.floor(base / step) * step
-            12.0f + terrace * 0.72f + (base - terrace) * 0.38f
-        }
-
-        3 -> {
-            val rise = Noise.fbm(x * 0.0026f, z * 0.0026f, seed + 127, 4)
-            val island = Noise.ridged(x * 0.0034f, z * 0.0034f, seed + 131, 3)
-            6.0f + 34.0f * max(0.0f, rise - 0.46f) * 2.6f + 10.0f * island * max(0.0f, rise - 0.5f)
-        }
-
-        4 -> 40.0f + 18.0f * Noise.fbm(x * 0.0024f, z * 0.0024f, seed + 137, 4) +
-            11.0f * Noise.ridged(x * 0.0013f, z * 0.0013f, seed + 139, 3)
-
-        5 -> {
-            val cone = Noise.fbm(x * 0.0028f, z * 0.0028f, seed + 149, 4).pow(1.8f)
-            40.0f + 78.0f * cone + 13.0f * Noise.ridged(x * 0.0042f, z * 0.0042f, seed + 151, 3)
-        }
-
-        else -> {
-            val spire = Noise.fbm(x * 0.0034f, z * 0.0034f, seed + 157, 3).pow(3.0f)
-            92.0f + 52.0f * Noise.ridged(x * 0.0015f, z * 0.0015f, seed + 163, 3) + 44.0f * spire
-        }
+        // Cloudpeaks: sharp ridges, bare faces and snow far above the treeline.
+        else -> 92.0f + 104.0f * Noise.ridged(x * 0.00135f, z * 0.00135f, seed + 113, 4) +
+            30.0f * Noise.fbm(x * 0.0038f, z * 0.0038f, seed + 127, 3)
     }
 
-    /** Roughness of the biome mix at a point, used to fade foliage and detail. */
+    /** Roughness of the region mix at a point, used to fade foliage and detail. */
     fun blendFactor(x: Float, z: Float): Float {
         weights(x, z, scratch)
         var s = 0.0f
@@ -219,49 +178,56 @@ class BiomeField(private val seed: Int = 1337) {
         normal(x, z, n)
         return 1.0f - abs(n[1])
     }
+
+    /**
+     * Strength of the updraft at a point, 0..1. Warm air climbs the mountain faces: the higher
+     * and steeper the ground, the harder it lifts, and a slow gust noise keeps the columns
+     * uneven. This is what makes the range flyable instead of a wall to avoid.
+     */
+    fun thermal(x: Float, z: Float): Float {
+        val h = height(x, z)
+        if (h < 55f) return 0f
+        val n = FloatArray(3)
+        normal(x, z, n)
+        val slope = (1.0f - abs(n[1])).coerceIn(0f, 1f)
+        val rise = ((h - 55f) / 150f).coerceIn(0f, 1f)
+        val gust = Noise.fbm(x * 0.0042f, z * 0.0042f, seed + 401, 2)
+        val lift = (slope * 2.8f).coerceAtMost(1f) * (0.30f + 0.70f * rise) * (0.50f + 0.95f * gust)
+        return lift.coerceIn(0f, 1f)
+    }
 }
 
-
 /**
- * Words for the Encyclopedia and the Sky map: one line on each region and its danger.
+ * Words for the field guide and the map: one line on each region and what it asks of a wing.
  * Kept out of [Biome] so the enum stays the tight data record the baker reads.
  */
 object BiomeLore {
 
     fun text(biome: Biome): String = when (biome) {
+        Biome.MEADOW ->
+            "Open grass in long warm folds with lakes in the low ground. Gentle air, and room to learn the wing."
         Biome.FOREST ->
-            "A green sea of broad canopies and warm thermals. The gentlest sky to learn the wing in."
-        Biome.HIGHLANDS ->
-            "Thin, cold air above a snow line of ridged peaks. Speed bleeds away in the climbs."
-        Biome.CANYON ->
-            "Terracotta terraces and dry gorges that throw hard, lifting air at the nosing faces."
-        Biome.ISLANDS ->
-            "Low green isles in a warm sea. Long glides between islands with little height to lose."
-        Biome.AUTUMN ->
-            "Amber valleys under ochre ridges, steady winds and open air for wide turns."
-        Biome.VOLCANIC ->
-            "Dark cones, ash and an ember glow in the cracks. Drakes nest in the tall air here."
-        Biome.SKY ->
-            "Wind carved spires high above the others, the thinnest air and the longest falls."
+            "Old broadleaf wood: a closed canopy, dark trunks, silt underfoot. Whatever lift there is dies in the trees."
+        Biome.MOUNTAIN ->
+            "Bare ridge after bare ridge, snow above the treeline. The faces throw hard lifting air at every crest."
     }
 
     fun hazard(biome: Biome): String = when (biome) {
-        Biome.FOREST -> "Dense canopy: stay clear of the treetops."
-        Biome.HIGHLANDS -> "Ridged peaks: keep 60 m over the snow."
-        Biome.CANYON -> "Terrace walls: sharp turns between bands."
-        Biome.ISLANDS -> "Sea level: the islands sit low."
-        Biome.AUTUMN -> "Open ridges: crosswinds over the crests."
-        Biome.VOLCANIC -> "Drake nests: roll through every strike."
-        Biome.SKY -> "Spires and thin air: climb early."
+        Biome.MEADOW -> "Quiet air: almost no lift, so keep your height for the climb ahead."
+        Biome.FOREST -> "Canopy: stay clear of the crowns, they give no second chance."
+        Biome.MOUNTAIN -> "Ridges at the snow line: bank through the saddles, never into the face."
     }
 
     fun compass(biome: Biome): String = when (biome) {
-        Biome.FOREST -> "Centre"
-        Biome.HIGHLANDS -> "Far north"
-        Biome.CANYON -> "North-east"
-        Biome.ISLANDS -> "South-east"
-        Biome.AUTUMN -> "Far south"
-        Biome.VOLCANIC -> "South-west"
-        Biome.SKY -> "North-west"
+        Biome.MEADOW -> "Below and behind"
+        Biome.FOREST -> "Around the meadow"
+        Biome.MOUNTAIN -> "Beyond the treeline"
+    }
+
+    /** What each region is for, in one line, for the map panel. */
+    fun role(biome: Biome): String = when (biome) {
+        Biome.MEADOW -> "Low shards and the first gates · the easiest air"
+        Biome.FOREST -> "Gates through the canopy · the tightest turns"
+        Biome.MOUNTAIN -> "Thermals and the highest gates · the longest climbs"
     }
 }

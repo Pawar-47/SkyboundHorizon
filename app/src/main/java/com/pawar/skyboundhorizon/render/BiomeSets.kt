@@ -3,9 +3,9 @@ package com.pawar.skyboundhorizon.render
 import com.pawar.skyboundhorizon.world.Biome
 
 /**
- * Which real HD terrain set each sky wears. The shared ground set covers the Sky Kingdom
- * and is the fallback; the grass set dresses the green regions and the rock set the stone
- * ones. Pure data so the JVM tests can check every biome has a set.
+ * Which real HD terrain set each region wears. The grass set dresses the two green regions, the
+ * rock set the bare range, and the shared ground set is the fallback for anything else. Pure
+ * data so the JVM tests can check every region has a set.
  */
 object BiomeSets {
     const val GROUND = 0
@@ -14,9 +14,8 @@ object BiomeSets {
     const val COUNT = 3
 
     fun of(biome: Biome): Int = when (biome) {
-        Biome.FOREST, Biome.ISLANDS, Biome.AUTUMN -> GRASS
-        Biome.HIGHLANDS, Biome.CANYON, Biome.VOLCANIC -> ROCK
-        Biome.SKY -> GROUND
+        Biome.MEADOW, Biome.FOREST -> GRASS
+        Biome.MOUNTAIN -> ROCK
     }
 
     fun name(kind: Int): String = when (kind) {

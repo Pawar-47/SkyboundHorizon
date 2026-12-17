@@ -120,8 +120,14 @@ class CollectibleField(
                 val oz = cz * CELL + (0.2f + 0.6f * Noise.rand(cx, cz, 9137)) * CELL
                 val ground = field.height(ox, oz)
                 if (ground < 1.5f) continue
-                val height = 14f + 30f * Noise.rand(cx, cz, 9173)
-                spawn(k, ox, ground + height, oz)
+                // Low enough to collect on a skim, with the occasional one that asks for a
+                // short climb so the shard trail teaches the pitch control.
+                val lift = if (Noise.rand(cx, cz, 9199) < 0.25f) {
+                    16f + 22f * Noise.rand(cx, cz, 9173)
+                } else {
+                    2.2f + 6.5f * Noise.rand(cx, cz, 9173)
+                }
+                spawn(k, ox, ground + lift, oz)
             }
         }
 

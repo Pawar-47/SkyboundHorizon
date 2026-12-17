@@ -6,8 +6,12 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * Third person chase camera with spring damping, bank coupling (the horizon leans slightly with
- * the bird) and a speed driven FOV kick.
+ * Chase camera locked directly behind the bird.
+ *
+ * It follows a smoothed flight axis rather than the bird's banked frame, so a barrel roll or a
+ * hard turn never swings the camera off to one side: the bird stays in the middle of the frame
+ * with its whole back to the player, and the horizon leans only enough to read the turn. The
+ * camera sits on that axis and looks straight down it, so the view is never oblique.
  */
 class CameraRig {
 
@@ -22,19 +26,42 @@ class CameraRig {
 
     private var shake = 0f
     private var time = 0f
+    private var climbBoost = 0f
+    private var skimDip = 0f
+
+    /** Smoothed flight axis. The camera rides this, never the bird's instantaneous basis. */
+    private var axisX = 0f
+    private var axisY = 0f
+    private var axisZ = -1f
+
+    private fun snapAxis(player: Player) {
+        axisX = player.forward[0]
+        axisY = player.forward[1]
+        axisZ = player.forward[2]
+        normalizeAxis()
+        climbBoost = 0f
+        skimDip = 0f
+    }
+
+    private fun normalizeAxis() {
+        val len = sqrt(axisX * axisX + axisY * axisY + axisZ * axisZ)
+        if (len > 1e-5f) {
+            axisX /= len; axisY /= len; axisZ /= len
+        } else {
+            axisX = 0f; axisY = 0f; axisZ = -1f
+        }
+    }
 
     fun snap(player: Player) {
+        snapAxis(player)
         val dist = Tuning.CAM_DISTANCE
-        position[0] = player.pos[0] - player.forward[0] * dist + player.up[0] * Tuning.CAM_HEIGHT
-        position[1] = player.pos[1] - player.forward[1] * dist + player.up[1] * Tuning.CAM_HEIGHT
-        position[2] = player.pos[2] - player.forward[2] * dist + player.up[2] * Tuning.CAM_HEIGHT
-        target[0] = player.pos[0] + player.forward[0] * 8f
-        target[1] = player.pos[1] + player.forward[1] * 8f
-        target[2] = player.pos[2] + player.forward[2] * 8f
-        up[0] = player.up[0] * 0.34f
-        up[1] = 1f * 0.66f + player.up[1] * 0.34f
-        up[2] = player.up[2] * 0.34f
-        normalize(up)
+        position[0] = player.pos[0] - axisX * dist
+        position[1] = player.pos[1] - axisY * dist + Tuning.CAM_HEIGHT
+        position[2] = player.pos[2] - axisZ * dist
+        target[0] = player.pos[0] + axisX * LOOK_AHEAD
+        target[1] = player.pos[1] + axisY * LOOK_AHEAD + AIM_RISE
+        target[2] = player.pos[2] + axisZ * LOOK_AHEAD
+        setLevelUp()
     }
 
     fun addShake(amount: Float) {
@@ -42,34 +69,77 @@ class CameraRig {
         shake = (shake + amount * shakeScale).coerceAtMost(1.4f)
     }
 
+    /**
+     * The level up vector of the flight axis. right = axis x worldUp = (-az, 0, ax);
+     * up = right x axis = (-ax*ay, ax^2 + az^2, -az*ay). Normalised, with world up as the
+     * fallback for a vertical axis.
+     */
+    private fun setLevelUp() {
+        val rx = -axisZ
+        val rz = axisX
+        val rl = sqrt(rx * rx + rz * rz)
+        if (rl > 1e-4f) {
+            val nrx = rx / rl
+            val nrz = rz / rl
+            up[0] = -nrz * axisY
+            up[1] = nrz * axisX - nrx * axisZ
+            up[2] = nrx * axisY
+        } else {
+            up[0] = 0f; up[1] = 1f; up[2] = 0f
+        }
+        val ul = sqrt(up[0] * up[0] + up[1] * up[1] + up[2] * up[2])
+        if (ul > 1e-4f) {
+            up[0] /= ul; up[1] /= ul; up[2] /= ul
+        } else {
+            up[0] = 0f; up[1] = 1f; up[2] = 0f
+        }
+    }
+
     fun update(dt: Float, player: Player, groundY: Float, cinematic: Boolean) {
         time += dt
-        val dist = if (cinematic) Tuning.CAM_DISTANCE * 1.45f else Tuning.CAM_DISTANCE
-        val height = if (cinematic) Tuning.CAM_HEIGHT * 1.5f else Tuning.CAM_HEIGHT
 
-        val dx = player.pos[0] - player.forward[0] * dist + player.up[0] * height
-        val dy = player.pos[1] - player.forward[1] * dist + player.up[1] * height
-        val dz = player.pos[2] - player.forward[2] * dist + player.up[2] * height
+        // Follow the flight axis with a short lag: enough to smooth a wobble, short enough
+        // that the bird is always centred. A climb pulls the camera down and back slightly so
+        // the view rises with the bird instead of staring at its tail.
+        val axisK = 1f - exp(-dt * 9f)
+        axisX += (player.forward[0] - axisX) * axisK
+        axisY += (player.forward[1] - axisY) * axisK
+        axisZ += (player.forward[2] - axisZ) * axisK
+        normalizeAxis()
 
-        val k = 1f - exp(-dt * 7.5f)
+        climbBoost += ((0.30f * axisY.coerceAtLeast(0f)) - climbBoost) * (1f - exp(-dt * 5f))
+        val zoom = if (cinematic) 1.45f else 1f
+        val dist = Tuning.CAM_DISTANCE * zoom * (1f + climbBoost)
+        val dx = player.pos[0] - axisX * dist
+        val dy = player.pos[1] - axisY * dist + Tuning.CAM_HEIGHT * zoom
+        val dz = player.pos[2] - axisZ * dist
+        val k = 1f - exp(-dt * 14f)
         position[0] += (dx - position[0]) * k
         position[1] += (dy - position[1]) * k
         position[2] += (dz - position[2]) * k
 
-        val tk = 1f - exp(-dt * 12f)
-        target[0] += ((player.pos[0] + player.forward[0] * 9f) - target[0]) * tk
-        target[1] += ((player.pos[1] + player.forward[1] * 9f) - target[1]) * tk
-        target[2] += ((player.pos[2] + player.forward[2] * 9f) - target[2]) * tk
+        // Look straight down the axis a little ahead of the bird, aimed a touch high so the
+        // whole bird sits low in the frame with its back to the player.
+        val tk = 1f - exp(-dt * 16f)
+        target[0] += ((player.pos[0] + axisX * LOOK_AHEAD) - target[0]) * tk
+        target[1] += ((player.pos[1] + axisY * LOOK_AHEAD + AIM_RISE) - target[1]) * tk
+        target[2] += ((player.pos[2] + axisZ * LOOK_AHEAD) - target[2]) * tk
 
-        // lean the horizon with the bird, damped so it never feels drunk
-        val lean = if (cinematic) 0.18f else 0.30f
-        up[0] += (player.up[0] * lean + 0f * (1f - lean) - up[0]) * (1f - exp(-dt * 4f))
-        up[1] += (player.up[1] * lean + 1f * (1f - lean) - up[1]) * (1f - exp(-dt * 4f))
-        up[2] += (player.up[2] * lean - up[2]) * (1f - exp(-dt * 4f))
-        normalize(up)
+        // The horizon stays exactly level: the world never tilts, so the view is never
+        // oblique and only the bird's own bank shows the turn.
+        setLevelUp()
 
-        // never clip through a hill
-        if (position[1] < groundY + 2.5f) position[1] = groundY + 2.5f
+        // Never clip through the ground: a skimmer's camera belongs in the grass with it.
+        val floor = groundY + 0.7f
+        if (position[1] < floor) position[1] = floor
+
+        // a wing brushing the field kicks the camera once per contact
+        if (player.skimming && skimDip <= 0f) skimDip = 1f
+        if (skimDip > 0f) {
+            position[1] += sin(time * 34f) * 0.05f * skimDip
+            skimDip *= exp(-dt * 6f)
+            if (skimDip < 0.01f) skimDip = 0f
+        }
 
         if (shake > 0.001f) {
             val amp = shake * 0.28f
@@ -84,12 +154,11 @@ class CameraRig {
         fov += (targetFov - fov) * (1f - exp(-dt * 3.5f))
     }
 
-    private fun normalize(v: FloatArray) {
-        val len = sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
-        if (len > 1e-5f) {
-            v[0] /= len; v[1] /= len; v[2] /= len
-        } else {
-            v[1] = 1f
-        }
+    companion object {
+        /** How far ahead of the bird the camera aims, so its back fills the near view. */
+        const val LOOK_AHEAD = 6.5f
+
+        /** Aimed this far above the bird, which places the bird low and fully in frame. */
+        const val AIM_RISE = 0.35f
     }
 }

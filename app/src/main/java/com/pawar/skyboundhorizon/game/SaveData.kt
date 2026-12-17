@@ -53,6 +53,11 @@ class SaveData(context: Context) {
         get() = prefs.getInt("plumage", 0)
         set(value) = prefs.edit().putInt("plumage", value).apply()
 
+    /** Most sky gates ever cleared in one flight. */
+    var bestGates: Int
+        get() = prefs.getInt("bestGates", 0)
+        set(value) = prefs.edit().putInt("bestGates", value).apply()
+
     /** Shards already spent in the Workshop; the wallet is [totalShards] minus this. */
     private var spent: Int
         get() = prefs.getInt("spent", 0)

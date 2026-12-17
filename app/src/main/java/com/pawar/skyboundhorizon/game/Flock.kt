@@ -13,12 +13,16 @@ class Flock(val count: Int = DEFAULT_COUNT) {
     companion object {
         const val DEFAULT_COUNT = 7
 
-        /** The flock wakes only high above the canyons, near the cloud deck. */
-        const val ALTITUDE = 190f
+        /**
+         * The flock now lives in the same air the player does: it circles a little above the
+         * treetops, so a low pass under it is the way you meet it. It keeps clear of the
+         * ground itself.
+         */
+        const val ALTITUDE = 8f
         const val TAU = 6.2831855f
 
-        private const val MIN_RADIUS = 70f
-        private const val MAX_RADIUS = 150f
+        private const val MIN_RADIUS = 34f
+        private const val MAX_RADIUS = 78f
     }
 
     val x = FloatArray(count)
@@ -39,8 +43,8 @@ class Flock(val count: Int = DEFAULT_COUNT) {
         for (i in 0 until count) {
             orbit[i] = i * TAU / count.coerceAtLeast(1)
             radius[i] = MIN_RADIUS + (MAX_RADIUS - MIN_RADIUS) * ((i * 37) % 11) / 10f
-            height[i] = 16f + (i * 53) % 9 * 3.5f
-            speed[i] = 0.16f + (i * 29) % 7 * 0.02f
+            height[i] = 5f + (i * 53) % 9 * 2.0f
+            speed[i] = 0.30f + (i * 29) % 7 * 0.03f
             flap[i] = i * 0.9f
         }
     }

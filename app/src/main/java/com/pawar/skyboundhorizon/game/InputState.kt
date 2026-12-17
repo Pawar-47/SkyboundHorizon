@@ -11,9 +11,9 @@ data class InputState(
 
 /** Shared shaping constants so the tuning lives in one place. */
 object Tuning {
-    const val BASE_SPEED = 25.0f
-    const val BOOST_SPEED = 30.0f
-    const val DIVE_SPEED = 20.0f
+    const val BASE_SPEED = 22.0f
+    const val BOOST_SPEED = 27.0f
+    const val DIVE_SPEED = 18.0f
     const val YAW_RATE = 1.35f
     const val PITCH_RATE = 1.05f
     const val MAX_PITCH = 1.42f
@@ -23,8 +23,20 @@ object Tuning {
     const val ROLL_TIME = 0.62f
     const val ROLL_COOLDOWN = 0.35f
     const val CRASH_DAMAGE = 0.55f
-    const val CAM_DISTANCE = 7.5f
-    const val CAM_HEIGHT = 1.85f
-    const val CAM_FOV = 62.0f
-    const val CAM_FOV_BOOST = 74.0f
+
+    /**
+     * How low the bird flies. A walker stands with their eyes at about 1.7 m, and the wing
+     * skims just above that: the world reads at human scale, hedgerows and trunks rush past,
+     * and the mountains are something you look up at until you choose to climb. Steering up
+     * is always free, so the ceiling is the sky, not the terrain.
+     */
+    const val GROUND_CLEARANCE = 1.4f
+
+    /** A vertical descent faster than this is a hard landing; below it, the wing just skims. */
+    const val HARD_LANDING = 22.0f
+
+    const val CAM_DISTANCE = 4.2f
+    const val CAM_HEIGHT = 0.95f
+    const val CAM_FOV = 68.0f
+    const val CAM_FOV_BOOST = 80.0f
 }

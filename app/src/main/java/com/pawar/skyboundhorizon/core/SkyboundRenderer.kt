@@ -18,6 +18,7 @@ import com.pawar.skyboundhorizon.game.Mode
 import com.pawar.skyboundhorizon.game.Player
 import com.pawar.skyboundhorizon.game.Plumage
 import com.pawar.skyboundhorizon.game.Predator
+import com.pawar.skyboundhorizon.game.Route
 import com.pawar.skyboundhorizon.game.SaveData
 import com.pawar.skyboundhorizon.game.Snapshot
 import com.pawar.skyboundhorizon.game.UiCommand
@@ -25,6 +26,7 @@ import com.pawar.skyboundhorizon.game.Upgrades
 import com.pawar.skyboundhorizon.render.BirdActor
 import com.pawar.skyboundhorizon.render.BirdModel
 import com.pawar.skyboundhorizon.render.CollectibleField
+import com.pawar.skyboundhorizon.render.GateField
 import com.pawar.skyboundhorizon.render.GltfBird
 import com.pawar.skyboundhorizon.render.GltfLoader
 import com.pawar.skyboundhorizon.render.MaterialLibrary
@@ -74,6 +76,8 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
     private val field = BiomeField()
     private val player = Player()
     private val cameraRig = CameraRig()
+    /** The authored sky-gate route: the loop a flight is flown around. */
+    private val route = Route(field)
 
     private lateinit var mats: MaterialLibrary
     private lateinit var sky: SkySystem
@@ -81,6 +85,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
     private var bird: BirdModel? = null
     private var collectibles: CollectibleField? = null
     private var motes: MoteField? = null
+    private var gates: GateField? = null
     private var flockField: FlockField? = null
     private var trailTimer = 0f
     private var dustTimer = 0f
@@ -88,6 +93,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
     private val predatorModels = ArrayList<BirdActor>(PREDATOR_LANES)
     private var threat = 0f
     private var hitStop = 0f
+    private var thermalNow = 0f
 
     private var started = false
     private var mode = Mode.LOADING
@@ -150,6 +156,15 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
             engine.renderableManager,
             mats
         )
+        // The authored route: 14 sky gates looping out of the meadow, through the wood, up the
+        // range on the thermals and back down. Built once, so the loop is learnable.
+        gates = GateField(
+            engine, scene,
+            engine.transformManager,
+            engine.renderableManager,
+            mats, route
+        )
+        Diag.log("route: ${Route.COUNT} gates, ${route.loopLength().toInt()} m loop")
         // the Sky Kingdom's ambient flock: the remaining real bird GLBs circling above the clouds
         val flockNames = listOf("eagle", "crow", "parrot", "gull", "heron", "eagleowl", "bird")
         val flockModels = ArrayList<ObjModel>(flockNames.size)
@@ -169,7 +184,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         }
         Diag.log("flock birds: ${flockModels.size}/${flockNames.size}")
 
-        player.reset(0f, field.height(0f, 0f) + 95f, 0f, 0f)
+        player.reset(0f, field.height(0f, 0f) + 11f, 0f, 0f)
         cameraRig.snap(player)
         started = true
         Diag.log("init: ready")
@@ -300,6 +315,12 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         // the Sky Kingdom's flock circles above the cloud deck
         flockField?.update(dt, player.pos[0], player.pos[1], player.pos[2])
 
+        // the gates turn, and the gold one steps around the loop as it is cleared
+        gates?.let {
+            it.update(dt)
+            it.setVisibility()
+        }
+
         // flight motes: shed by the bird and billboarded to the camera
         motes?.let { mf ->
             val fx = cameraRig.target[0] - cameraRig.position[0]
@@ -380,6 +401,20 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         val effective = if (mode == Mode.TITLE || mode == Mode.LOADING) autopilot(ground) else tunedInput()
         player.update(simDt, effective, ground)
 
+        // A thermal lifts the bird without spending stamina: the mountain faces throw rising
+        // air, so the range is climbed by finding the crest rather than by holding the stick.
+        if (simDt > 0f) {
+            val lift = field.thermal(player.pos[0], player.pos[2])
+            if (lift > 0.02f) {
+                player.applyLift(lift * THERMAL_LIFT * simDt)
+                thermalNow = lift
+            } else {
+                thermalNow = 0f
+            }
+        } else {
+            thermalNow = 0f
+        }
+
         if (mode == Mode.FLYING) {
             elapsed += simDt
             collectibles?.let {
@@ -393,6 +428,17 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
             }
             updatePredators(simDt)
             emitFlightMotes(simDt)
+            // A cleared gate is the flight's spine: score, a stamina refund to reward the line,
+            // and a chime on top of the shard sound so the two never read as the same event.
+            if (route.update(player.pos[0], player.pos[1], player.pos[2])) {
+                player.refundStamina(GATE_STAMINA)
+                cameraRig.addShake(0.10f)
+                Sfx.gate()
+            }
+            // a gate missed for a long time is skipped rather than blocking the loop forever
+            if (route.distanceToNext(player.pos[0], player.pos[1], player.pos[2]) > 620f) {
+                route.skipAhead()
+            }
             if (player.crashed) finishFlight()
             if (player.lastDamage > 0f) cameraRig.addShake(0.25f)
         } else {
@@ -405,6 +451,12 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         /** The storm drakes: two birds and two Bestiary monsters, each in its own lane. */
         private val PREDATOR_GLB = arrayOf("owl", "vulture", "imp", "puglin")
         private const val PREDATOR_LANES = 4
+
+        /** Metres per second of climb a full-strength thermal gives at the crest. */
+        private const val THERMAL_LIFT = 9.5f
+
+        /** Stamina handed back for a cleared gate. */
+        private const val GATE_STAMINA = 0.18f
     }
 
     private fun ensurePredators() {
@@ -523,11 +575,14 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
     }
 
     private fun autopilot(ground: Float): InputState {
-        var pitch = sin(simTime * 0.37f) * 0.14f
-        if (player.pos[1] - ground < 55f) pitch = 0.7f
-        if (player.pos[1] - ground > 220f) pitch = -0.35f
+        // The title screen's bird skims the meadow, climbing only over the ridges, so the
+        // opening shot shows the world at the scale the player will fly it.
+        var pitch = sin(simTime * 0.37f) * 0.10f
+        val clearance = player.pos[1] - ground
+        if (clearance < 6f) pitch = 0.55f
+        if (clearance > 34f) pitch = -0.30f
         return InputState(
-            stickX = sin(simTime * 0.19f) * 0.30f,
+            stickX = sin(simTime * 0.19f) * 0.22f,
             stickY = pitch,
             boosting = false,
             diving = false,
@@ -581,6 +636,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         runShards = 0
         elapsed = 0f
         collectibles?.reset()
+        route.reset()
         streamTimer = 1f
         trailTimer = 0f
         dustTimer = 0f
@@ -627,6 +683,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         save.totalShards += runShards
         save.xp += score / 6
         save.flights += 1
+        if (route.cleared > save.bestGates) save.bestGates = route.cleared
         save.distanceTotal += player.distance.toInt()
         lastRunScore = score
         lastRunShards = runShards
@@ -675,7 +732,7 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
     }
 
     private fun currentScore(): Int =
-        (player.distance * 0.35f + runShards * 120f + elapsed * 3f).toInt()
+        (player.distance * 0.35f + runShards * 120f + route.cleared * 250f + elapsed * 3f).toInt()
 
     private fun publishSnapshot() {
         val biome = Biome.all[field.dominant(player.pos[0], player.pos[2])]
@@ -702,6 +759,17 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
             lastRunShards = lastRunShards,
             lastRunScore = lastRunScore,
             newBest = newBest,
+            // the route: which gate to fly to, where it is, and how the run is going
+            gate = route.next + 1,
+            gateTotal = Route.COUNT,
+            gateBearing = route.bearingToNext(player.pos[0], player.pos[2]),
+            gateDistance = route.distanceToNext(player.pos[0], player.pos[1], player.pos[2]),
+            gateHeight = route.heightToNext(player.pos[1]),
+            gatesCleared = route.cleared,
+            gateStreak = route.streak,
+            gateBeat = route.beatOf(route.next),
+            thermal = thermalNow,
+            skimming = player.skimming,
         )
     }
 
@@ -718,6 +786,8 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         flockField = null
         motes?.destroy()
         motes = null
+        gates?.destroy()
+        gates = null
         streamer?.destroy()
         streamer = null
         mats.destroy()

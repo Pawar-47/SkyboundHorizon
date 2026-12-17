@@ -69,11 +69,12 @@ object TextureBaker {
                 val cells = Noise.tileCells(u, v, 16, seed + 19)
                 var h = base * 0.72f + detail * 0.28f
                 when (biome) {
-                    Biome.CANYON -> h = h * 0.55f + floor(h * 9f) / 9f * 0.45f
-                    Biome.VOLCANIC -> h = h * 0.5f + (1f - cells) * 0.5f
-                    Biome.HIGHLANDS -> h = h * 0.6f + (1f - cells) * 0.4f
-                    Biome.ISLANDS -> h = h * 0.8f + detail * 0.2f
-                    else -> Unit
+                    // the meadow is nearly flat turf with only a little relief
+                    Biome.MEADOW -> h = h * 0.85f + detail * 0.15f
+                    // the wood gets an uneven, root-turned floor
+                    Biome.FOREST -> h = h * 0.60f + (1f - cells) * 0.40f
+                    // the range is broken stone: sharp plates with deep cracks between them
+                    Biome.MOUNTAIN -> h = h * 0.35f + (1f - cells) * 0.65f
                 }
                 height[y * size + x] = h
             }
@@ -91,52 +92,55 @@ object TextureBaker {
 
                 var scale = 0.84f + 0.30f * detail
                 when (biome) {
-                    Biome.FOREST -> {
+                    Biome.MEADOW -> {
+                        // turf with individual blades, and a scatter of small meadow flowers
                         val blades = Noise.tileFbm(u, v, 128, seed + 211, 2)
-                        mix(ca, cb, ss(0.35f, 0.75f, h), scale * (0.72f + 0.55f * blades), col)
-                    }
-                    Biome.HIGHLANDS -> {
-                        val rock = ss(0.55f, 0.30f, cells) * 0.85f + ss(0.62f, 0.30f, h) * 0.35f
-                        mix(ca, cb, h, scale, col)
-                        col[0] = col[0] * (1f - rock) + 0.32f * rock
-                        col[1] = col[1] * (1f - rock) + 0.34f * rock
-                        col[2] = col[2] * (1f - rock) + 0.38f * rock
-                        if (speckle > 0.82f) {
-                            val spark = (speckle - 0.82f) * 3.4f
-                            col[0] += spark * 0.5f; col[1] += spark * 0.55f; col[2] += spark * 0.6f
+                        val fine = Noise.tileCells(u, v, 44, seed + 307)
+                        mix(ca, cb, ss(0.30f, 0.78f, h), scale * (0.70f + 0.58f * blades), col)
+                        // dry patches where the sun has burned the grass
+                        val dry = ss(0.62f, 0.86f, Noise.tileFbm(u, v, 7, seed + 419, 2))
+                        col[0] = mixf(col[0], 0.46f, dry * 0.35f)
+                        col[1] = mixf(col[1], 0.44f, dry * 0.32f)
+                        col[2] = mixf(col[2], 0.24f, dry * 0.30f)
+                        // flower heads: tiny bright cells on the finest lattice
+                        if (fine < 0.11f) {
+                            val petal = if (fine < 0.055f) 0f else 1f
+                            col[0] = col[0] * 0.35f + (if (petal == 0f) 0.96f else 0.92f) * 0.65f
+                            col[1] = col[1] * 0.35f + (if (petal == 0f) 0.94f else 0.86f) * 0.65f
+                            col[2] = col[2] * 0.35f + (if (petal == 0f) 0.68f else 0.28f) * 0.65f
                         }
                     }
-                    Biome.CANYON -> {
-                        val band = 0.5f + 0.5f * sin(v * 46f + h * 7f)
-                        mix(ca, cb, band * 0.75f + 0.2f, scale, col)
-                        val crack = ss(0.12f, 0.0f, cells)
-                        col[0] *= 1f - crack * 0.35f
-                        col[1] *= 1f - crack * 0.38f
-                        col[2] *= 1f - crack * 0.35f
+                    Biome.FOREST -> {
+                        // leaf litter and moss: dark silt broken by patches of green
+                        val litter = Noise.tileCells(u, v, 26, seed + 223)
+                        val moss = ss(0.55f, 0.85f, Noise.tileFbm(u, v, 9, seed + 311, 3))
+                        mix(ca, cb, ss(0.35f, 0.72f, h), scale, col)
+                        col[0] = col[0] * (1f - moss * 0.42f) + 0.20f * moss * 0.42f
+                        col[1] = col[1] * (1f - moss * 0.42f) + 0.42f * moss * 0.42f
+                        col[2] = col[2] * (1f - moss * 0.42f) + 0.17f * moss * 0.42f
+                        // fallen leaves catching the light
+                        if (litter < 0.10f) {
+                            col[0] = mixf(col[0], 0.62f, 0.55f)
+                            col[1] = mixf(col[1], 0.46f, 0.55f)
+                            col[2] = mixf(col[2], 0.20f, 0.55f)
+                        }
                     }
-                    Biome.ISLANDS -> {
-                        val grass = ss(0.52f, 0.68f, h)
-                        mix(cb, ca, grass, scale, col)
-                        val wet = ss(0.22f, 0.06f, h)
-                        col[0] *= 1f - wet * 0.18f
-                        col[1] *= 1f - wet * 0.14f
-                        col[2] *= 1f - wet * 0.10f
-                    }
-                    Biome.AUTUMN -> {
-                        val leaves = Noise.tileFbm(u, v, 24, seed + 307, 3)
-                        mix(ca, cb, ss(0.3f, 0.8f, leaves), scale, col)
-                    }
-                    Biome.VOLCANIC -> {
-                        mix(ca, cb, h * 0.6f, scale, col)
-                        val ember = ss(0.22f, 0.02f, cells) * ss(0.35f, 0.75f, detail)
-                        col[0] += ember * 0.95f
-                        col[1] += ember * 0.28f
-                        col[2] += ember * 0.06f
-                    }
-                    Biome.SKY -> {
-                        mix(ca, cb, h, scale, col)
-                        val vein = ss(0.45f, 0.4f, cells)
-                        col[2] += vein * 0.06f
+                    Biome.MOUNTAIN -> {
+                        // grey plates, dark cracks, and snow lying in the hollows
+                        val plate = ss(0.55f, 0.28f, cells)
+                        mix(ca, cb, h * 0.75f, scale, col)
+                        col[0] = col[0] * (1f - plate * 0.30f) + 0.30f * plate * 0.30f
+                        col[1] = col[1] * (1f - plate * 0.30f) + 0.31f * plate * 0.30f
+                        col[2] = col[2] * (1f - plate * 0.30f) + 0.34f * plate * 0.30f
+                        // snow collects where the surface dips, and sparkles at the crests
+                        val snow = ss(0.34f, 0.62f, h + 0.18f * Noise.tileFbm(u, v, 6, seed + 733, 3))
+                        col[0] = mixf(col[0], 0.94f, snow * 0.88f)
+                        col[1] = mixf(col[1], 0.96f, snow * 0.88f)
+                        col[2] = mixf(col[2], 0.99f, snow * 0.88f)
+                        if (speckle > 0.85f && snow < 0.4f) {
+                            val spark = (speckle - 0.85f) * 3.2f
+                            col[0] += spark * 0.5f; col[1] += spark * 0.52f; col[2] += spark * 0.55f
+                        }
                     }
                 }
 
@@ -170,9 +174,12 @@ object TextureBaker {
                 normal[i * 4 + 3] = c255(1f)
 
                 var r = biome.roughness * (0.86f + 0.26f * detail)
-                if (biome == Biome.HIGHLANDS) r = mixf(r, 0.35f, ss(0.55f, 0.30f, cells))
-                if (biome == Biome.VOLCANIC) r = mixf(r, 0.22f, ss(0.22f, 0.02f, cells) * 0.8f)
-                if (biome == Biome.ISLANDS) r = mixf(r, 0.42f, ss(0.22f, 0.06f, h))
+                // snow and wet stone are far smoother than the grass or the litter around them
+                if (biome == Biome.MOUNTAIN) {
+                    val snow = ss(0.34f, 0.62f, h + 0.18f * Noise.tileFbm(u, v, 6, seed + 733, 3))
+                    r = mixf(r, 0.30f, snow * 0.9f)
+                    r = mixf(r, 0.62f, ss(0.55f, 0.28f, cells) * 0.5f)
+                }
                 r = r.coerceIn(0.05f, 1f)
                 rough[i * 4] = c255(r)
                 rough[i * 4 + 1] = c255(r)

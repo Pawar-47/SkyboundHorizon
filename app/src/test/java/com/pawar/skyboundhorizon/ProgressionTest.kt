@@ -114,6 +114,7 @@ class ProgressionTest {
             assertTrue("text for ${biome.name}", BiomeLore.text(biome).length > 20)
             assertTrue("hazard for ${biome.name}", BiomeLore.hazard(biome).length > 8)
             assertTrue("compass for ${biome.name}", BiomeLore.compass(biome).isNotBlank())
+            assertTrue("role for ${biome.name}", BiomeLore.role(biome).length > 8)
         }
     }
 

@@ -4,6 +4,7 @@ import com.pawar.skyboundhorizon.game.Controls
 import com.pawar.skyboundhorizon.game.InputState
 import com.pawar.skyboundhorizon.game.PadInput
 import com.pawar.skyboundhorizon.game.Player
+import com.pawar.skyboundhorizon.game.Tuning
 import com.pawar.skyboundhorizon.render.SkyModel
 import com.pawar.skyboundhorizon.render.TextureBaker
 import com.pawar.skyboundhorizon.world.Biome
@@ -41,7 +42,7 @@ class WorldMathTest {
     }
 
     @Test
-    fun allSevenBiomesAppear() {
+    fun allThreeRegionsAppear() {
         val field = BiomeField()
         val seen = HashSet<Int>()
         var x = -12000f
@@ -53,7 +54,104 @@ class WorldMathTest {
             }
             x += 480f
         }
-        assertEquals("every biome should be reachable in a 24 km square", Biome.COUNT, seen.size)
+        assertEquals("every region should be reachable in a 24 km square", Biome.COUNT, seen.size)
+    }
+
+    @Test
+    fun theMeadowIsTheWidestRegion() {
+        // most of the valley is open grass, so the opening hour of flight is over meadow
+        val field = BiomeField()
+        val counts = IntArray(Biome.COUNT)
+        var total = 0
+        var x = -8000f
+        while (x <= 8000f) {
+            var z = -8000f
+            while (z <= 8000f) {
+                counts[field.dominant(x, z)]++
+                total++
+                z += 320f
+            }
+            x += 320f
+        }
+        val meadow = counts[Biome.MEADOW.ordinal].toFloat() / total
+        assertTrue("the meadow should cover a third or more of the valley, was $meadow", meadow > 0.33f)
+    }
+
+    @Test
+    fun theRangeLiftsTheBirdAndTheMeadowDoesNot() {
+        // thermals are the only free climb, so they must exist over the range and not the grass
+        val field = BiomeField()
+        var rangeLift = 0f
+        var rangeCount = 0
+        var meadowLift = 0f
+        var meadowCount = 0
+        var x = -9000f
+        while (x <= 9000f) {
+            var z = -9000f
+            while (z <= 9000f) {
+                val lift = field.thermal(x, z)
+                assertTrue("lift must be finite and bounded at $x,$z: $lift", lift.isFinite() && lift in 0f..1f)
+                when (field.dominant(x, z)) {
+                    Biome.MOUNTAIN.ordinal -> { rangeLift += lift; rangeCount++ }
+                    Biome.MEADOW.ordinal -> { meadowLift += lift; meadowCount++ }
+                }
+                z += 200f
+            }
+            x += 200f
+        }
+        assertTrue("the range must be sampled", rangeCount > 0 && meadowCount > 0)
+        val range = rangeLift / rangeCount
+        val meadow = meadowLift / meadowCount
+        assertTrue("the range should carry real lift, was $range", range > 0.15f)
+        assertTrue("the meadow should carry almost none, was $meadow", meadow < 0.05f)
+        assertTrue("the range must lift more than the meadow", range > meadow * 3f)
+    }
+
+    @Test
+    fun theBirdFliesJustAboveHeadHeight() {
+        // a walker's eyes are at about 1.7 m; the wing skims just above that, never higher
+        assertTrue("clearance must be walking height, was ${Tuning.GROUND_CLEARANCE}",
+            Tuning.GROUND_CLEARANCE > 1.0f && Tuning.GROUND_CLEARANCE < 3.0f)
+        val player = Player()
+        player.reset(0f, 40f, 0f, 0f)
+        val ground = 30f
+        // dip the nose gently, then release: the bird settles into a shallow glide, skims the
+        // field, and neither sinks through it nor loses health for brushing the grass
+        var t = 0f
+        while (t < 4f) {
+            val stick = if (t < 0.4f) -0.35f else 0f
+            player.update(1f / 60f, InputState(stickY = stick), ground)
+            t += 1f / 60f
+        }
+        assertTrue("the bird must never sink below the clearance, was ${player.pos[1] - ground}",
+            player.pos[1] - ground >= Tuning.GROUND_CLEARANCE - 0.01f)
+        assertTrue("a shallow skim must be free, health was ${player.health}", player.health > 0.95f)
+    }
+
+    @Test
+    fun theStickClimbsAndDescendsTheBird() {
+        val up = Player()
+        up.reset(0f, 60f, 0f, 0f)
+        val down = Player()
+        down.reset(0f, 300f, 0f, 0f)
+        repeat(90) {
+            up.update(1f / 60f, InputState(stickY = 1f), 0f)
+            down.update(1f / 60f, InputState(stickY = -1f), 0f)
+        }
+        assertTrue("the stick must climb, back of the bird rose to ${up.pos[1]}", up.pos[1] > 60f)
+        assertTrue("the stick must descend, bird fell to ${down.pos[1]}", down.pos[1] < 300f)
+
+        // and it steers left and right as well
+        val left = Player()
+        left.reset(0f, 200f, 0f, 0f)
+        val right = Player()
+        right.reset(0f, 200f, 0f, 0f)
+        repeat(60) {
+            left.update(1f / 60f, InputState(stickX = -1f), 0f)
+            right.update(1f / 60f, InputState(stickX = 1f), 0f)
+        }
+        assertTrue("the bird must turn", left.pos[0] < -5f || right.pos[0] > 5f)
+        assertTrue("the two turns must go opposite ways", left.pos[0] * right.pos[0] < 0f)
     }
 
     @Test

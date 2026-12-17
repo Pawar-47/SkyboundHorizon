@@ -53,9 +53,9 @@ class Predator(private val lane: Int) {
 
     fun spawn(px: Float, py: Float, pz: Float, heading: Float) {
         orbit = heading + if (lane % 2 == 0) 0.6f else -0.6f
-        val dist = 150f + lane * 40f
+        val dist = 110f + lane * 30f
         pos[0] = px + sin(orbit) * dist
-        pos[1] = py + 20f + lane * 14f
+        pos[1] = py + 8f + lane * 6f
         pos[2] = pz - cos(orbit) * dist
         forward[0] = 0f; forward[1] = 0f; forward[2] = -1f
         rebuildBasis()
@@ -84,10 +84,10 @@ class Predator(private val lane: Int) {
         when (state) {
             PATROL -> {
                 orbit += dt * 0.32f
-                val radius = 62f + lane * 18f
+                val radius = 46f + lane * 12f
                 val tx = player.pos[0] + sin(orbit) * radius
                 val tz = player.pos[2] - cos(orbit) * radius
-                val ty = max(player.pos[1] + 12f, groundY + 26f)
+                val ty = max(player.pos[1] + 7f, groundY + 8f)
                 steer(tx, ty, tz, dt, 2.4f)
                 speed += (PATROL_SPEED - speed) * minOf(1f, dt * 2f)
                 telegraph = (telegraph - dt * 2f).coerceAtLeast(0f)
@@ -115,7 +115,7 @@ class Predator(private val lane: Int) {
                 val dy = player.pos[1] - pos[1]
                 val dz = player.pos[2] - pos[2]
                 desired[0] = dx * 0.5f
-                desired[1] = dy * 0.5f + 18f
+                desired[1] = dy * 0.5f + 10f
                 desired[2] = dz * 0.5f
                 normalize(desired)
                 blendForward(desired, dt * 3.4f)
@@ -151,9 +151,9 @@ class Predator(private val lane: Int) {
 
             else -> {
                 telegraph = (1f - timer / RECOVER_TIME).coerceIn(0f, 1f) * 0.4f
-                val tx = player.pos[0] + forward[0] * 120f
-                val ty = player.pos[1] + 40f
-                val tz = player.pos[2] + forward[2] * 120f
+                val tx = player.pos[0] + forward[0] * 90f
+                val ty = player.pos[1] + 20f
+                val tz = player.pos[2] + forward[2] * 90f
                 steer(tx, ty, tz, dt, 1.6f)
                 speed += (PATROL_SPEED * 1.35f - speed) * minOf(1f, dt * 1.5f)
                 if (timer >= RECOVER_TIME) {
@@ -167,7 +167,11 @@ class Predator(private val lane: Int) {
         pos[1] += forward[1] * speed * dt
         pos[2] += forward[2] * speed * dt
 
-        val floor = groundY + 9f
+        // ---- altitude limits
+        // The player flies low, so a drake that keeps its patrol height would never be seen.
+        // It hunts just above the treetops, out of the way of a skim, and drops to the player's
+        // own height for the dash. The floor keeps it off the grass.
+        val floor = groundY + 2.5f
         if (pos[1] < floor) pos[1] = floor
 
         rebuildBasis()

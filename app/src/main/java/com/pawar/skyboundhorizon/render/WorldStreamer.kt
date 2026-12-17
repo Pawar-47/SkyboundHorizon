@@ -94,6 +94,10 @@ class WorldStreamer(
         const val CHUNK = 192.0f
         const val RADIUS = 4
         const val SEA_LEVEL = 0.0f
+        /** Above this the ground turns to snow; below it is grass, litter or bare stone. */
+        const val SNOW_LINE = 152.0f
+        /** Above this the wood stops climbing. */
+        const val TREE_LINE = 118.0f
         private const val RES_LOD0 = 48
         private const val RES_LOD1 = 24
         private const val RES_LOD2 = 10
@@ -265,14 +269,23 @@ class WorldStreamer(
                 nx /= len; ny /= len; nz /= len
 
                 val slope = 1f - ny
-                val rock = (slope * 2.2f).coerceIn(0f, 1f)
+                // Bare rock shows wherever the ground is too steep to hold soil, and the
+                // treeline gives way to snow with altitude, so one landscape reads as
+                // meadow, then wood, then range without any region ever switching on.
+                val rock = ((slope - 0.12f) * 3.4f).coerceIn(0f, 1f)
+                val snow = ((h - SNOW_LINE + 14f * Noise.fbm(x * 0.02f, z * 0.02f, 613, 2) - 7f) / 26f)
+                    .coerceIn(0f, 1f)
                 var r = tints[gi * 3]
                 var g = tints[gi * 3 + 1]
                 var b = tints[gi * 3 + 2]
-                // steep faces lose vegetation and go stony grey-brown
-                r = r * (1f - rock) + 0.42f * rock
-                g = g * (1f - rock) + 0.39f * rock
-                b = b * (1f - rock) + 0.36f * rock
+                // stony grey-brown on the steep faces
+                r = r * (1f - rock) + 0.44f * rock
+                g = g * (1f - rock) + 0.42f * rock
+                b = b * (1f - rock) + 0.38f * rock
+                // cold, bright snow lying above the treeline
+                r = r * (1f - snow) + 0.93f * snow
+                g = g * (1f - snow) + 0.95f * snow
+                b = b * (1f - snow) + 0.99f * snow
                 r *= tintVariation
                 g *= tintVariation
                 b *= tintVariation
@@ -447,36 +460,43 @@ class WorldStreamer(
         }
 
         if (lod == 0) {
-            // low shrubs and grass cards to break up the ground plane
-            for (k in 0 until 14) {
+            // Ground cover: the meadow carries far more of it than the wood does, and the
+            // range carries none above the treeline, so the three regions read as three
+            // places from the air rather than one texture everywhere.
+            field.weights(ox + CHUNK * 0.5f, oz + CHUNK * 0.5f, biomeWeights)
+            val meadow = biomeWeights[Biome.MEADOW.ordinal]
+            val wood = biomeWeights[Biome.FOREST.ordinal]
+            val coverCount = (7f + 16f * meadow + 6f * wood).toInt()
+            for (k in 0 until coverCount) {
                 val rx = Noise.rand(k + (ox / 8f).toInt(), 3, 6151)
                 val rz = Noise.rand(k + 7, (oz / 8f).toInt(), 6173)
                 val lx = ox + rx * CHUNK
                 val lz = oz + rz * CHUNK
                 field.sample(lx, lz, sample)
                 val ground = sample[0]
-                if (ground < SEA_LEVEL + 0.8f) continue
+                if (ground < SEA_LEVEL + 0.8f || ground > TREE_LINE) continue
                 addTuft(
                     canopy, lx, ground, lz,
                     1.1f + 0.9f * Noise.rand(k, 5, 7127),
                     sample[1], sample[2], sample[3]
                 )
             }
-        }
-        // Sky-island spires: tall floating rocks above the cloud deck in the Sky Kingdom.
-        field.weights(ox + CHUNK * 0.5f, oz + CHUNK * 0.5f, biomeWeights)
-        if (lod == 0 && biomeWeights[Biome.SKY.ordinal] > 0.5f) {
-            for (k in 0 until 4) {
-                val rx = Noise.rand(k + (ox / 8f).toInt(), 17, 6301)
-                val rz = Noise.rand(k + 11, (oz / 8f).toInt(), 6311)
-                val lx = ox + rx * CHUNK
-                val lz = oz + rz * CHUNK
-                field.sample(lx, lz, sample)
-                val ground = sample[0]
-                val height = 30f + 26f * Noise.rand(k, 3, 6323)
-                val radius = 6f + 4f * rz
-                val baseY = ground + 52f + 20f * Noise.rand(k + 5, 7, 6337)
-                addSpire(trunks, lx, baseY, lz, height, radius)
+            // Wildflowers: short, bright cards dotted through the meadow only.
+            if (meadow > 0.45f) {
+                for (k in 0 until 10) {
+                    val rx = Noise.rand(k + (ox / 4f).toInt(), 23, 6181)
+                    val rz = Noise.rand(k + 13, (oz / 4f).toInt(), 6197)
+                    val lx = ox + rx * CHUNK
+                    val lz = oz + rz * CHUNK
+                    field.sample(lx, lz, sample)
+                    val ground = sample[0]
+                    if (ground < SEA_LEVEL + 1.0f || ground > TREE_LINE) continue
+                    val hue = Noise.rand(k, 9, 6203)
+                    val fr = if (hue < 0.4f) 0.98f else if (hue < 0.7f) 0.99f else 0.86f
+                    val fg = if (hue < 0.4f) 0.94f else if (hue < 0.7f) 0.80f else 0.72f
+                    val fb = if (hue < 0.4f) 0.72f else if (hue < 0.7f) 0.30f else 0.92f
+                    addFlowers(canopy, lx, ground, lz, 0.55f + 0.35f * Noise.rand(k, 11, 6211), fr, fg, fb)
+                }
             }
         }
         return Flora(canopy, trunks)
@@ -485,21 +505,20 @@ class WorldStreamer(
     private val villageWeights = FloatArray(Biome.COUNT)
 
     /**
-     * A small camp of real Medieval Village pieces (crates, a wagon, stone piles, a fence run,
-     * a vine and a chimney) in a forest, highland or autumn clearing. One camp per few chunks,
-     * so the woods keep a few landmarks instead of a village on every hill.
+     * A small farm camp of real Medieval Village pieces (crates, a wagon, stone piles, a fence
+     * run, a vine and a chimney) in a meadow or forest clearing. One camp per few chunks, so the
+     * valley keeps a few landmarks instead of a village on every hill.
      */
     private fun buildVillage(ox: Float, oz: Float): MeshData? {
         val wx = ox + CHUNK * 0.5f
         val wz = oz + CHUNK * 0.5f
         field.weights(wx, wz, villageWeights)
+        val meadow = villageWeights[Biome.MEADOW.ordinal]
         val forest = villageWeights[Biome.FOREST.ordinal]
-        val highlands = villageWeights[Biome.HIGHLANDS.ordinal]
-        val autumn = villageWeights[Biome.AUTUMN.ordinal]
-        if (forest + highlands + autumn < 0.75f) return null
+        if (meadow + forest < 0.72f) return null
         // a stable hash of the chunk keeps a camp in the same place as chunks stream back in
         val pick = Noise.rand(ox.toInt(), oz.toInt(), 7127)
-        if (pick > 0.17f) return null
+        if (pick > 0.15f) return null
 
         val sx = 0.2f + 0.6f * Noise.rand(ox.toInt() + 3, oz.toInt() + 5, 7169)
         val sz = 0.2f + 0.6f * Noise.rand(ox.toInt() + 7, oz.toInt() + 9, 7193)
@@ -507,9 +526,9 @@ class WorldStreamer(
         val cz = oz + sz * CHUNK
         field.sample(cx, cz, sample)
         val ground = sample[0]
-        if (ground < SEA_LEVEL + 1.5f) return null
+        if (ground < SEA_LEVEL + 1.5f || ground > TREE_LINE) return null
         field.normal(cx, cz, normal)
-        if (normal[1] < 0.90f) return null
+        if (normal[1] < 0.92f) return null
 
         val mesh = MeshData(2048)
         villageCrate?.let {
@@ -580,8 +599,10 @@ class WorldStreamer(
     }
 
     /**
-     * Real KayKit forest geometry for the chunks around the player: trees, bushes, rocks and
-     * grass tufts merged into one mesh per chunk, so a whole forest is a single draw call.
+     * Real KayKit nature geometry for the chunks around the player, merged into one mesh per
+     * chunk so a whole wood is a single draw call. The mix follows the region: the wood is all
+     * trees and undergrowth, the meadow is grass and the odd standing tree or boulder, and the
+     * range has only boulders and scree, thinning out above the treeline.
      */
     private fun buildProps(ox: Float, oz: Float): MeshData? {
         val tree = propTree ?: return null
@@ -589,6 +610,7 @@ class WorldStreamer(
         val cells = 6
         val cellSize = CHUNK / cells
         val biomeWeights = FloatArray(Biome.COUNT)
+        var placed = 0
 
         for (cz in 0 until cells) {
             for (cx in 0 until cells) {
@@ -602,39 +624,55 @@ class WorldStreamer(
 
                 field.sample(lx, lz, sample)
                 val ground = sample[0]
-                if (ground < SEA_LEVEL + 1.2f) continue
+                if (ground < SEA_LEVEL + 1.2f || ground > TREE_LINE) continue
                 field.normal(lx, lz, normal)
-                if (normal[1] < 0.80f) continue
+                if (normal[1] < 0.82f) continue
                 field.weights(lx, lz, biomeWeights)
 
-                var density = 0f
-                for (i in 0 until Biome.COUNT) density += biomeWeights[i] * Biome.all[i].treeDensity
-                if (pick > density * 1.25f + 0.10f) continue
+                val wood = biomeWeights[Biome.FOREST.ordinal]
+                val meadow = biomeWeights[Biome.MEADOW.ordinal]
+                val alpine = biomeWeights[Biome.MOUNTAIN.ordinal]
+                // the wood runs out with altitude, so the treeline is a real line, not a band
+                val thin = ((TREE_LINE - ground) / 40f).coerceIn(0f, 1f)
+                val density = (wood * thin * 1.35f + meadow * 0.20f + alpine * 0.10f)
+                if (pick > density) continue
 
                 val rot = Noise.rand(seedX, seedZ, 9901) * 6.2831855f
                 val size = 0.8f + 0.5f * Noise.rand(seedX, seedZ, 6607)
-                val kind = Noise.rand(seedX, seedZ, 8821)
                 val shade = 0.86f + 0.22f * Noise.rand(seedX, seedZ, 4243)
+                // what grows here: trees only in the wood, grass mostly in the meadow
+                val kind = Noise.rand(seedX, seedZ, 8821) - wood * 0.30f + meadow * 0.12f
+                placed++
                 when {
-                    kind < 0.55f -> {
+                    kind < 0.52f -> {
                         val alt = Noise.rand(seedX, seedZ, 77) < 0.35f
                         val model = if (alt) (propTreeAlt ?: tree) else tree
                         ObjLoader.append(mesh, model, lx, ground, lz, (3.1f + 1.2f * size), rot, shade, shade, shade)
                     }
-                    kind < 0.70f -> propBush?.let {
+                    kind < 0.68f -> propBush?.let {
                         ObjLoader.append(mesh, it, lx, ground, lz, 1.6f + 0.9f * size, rot, shade, shade, shade)
                     }
-                    kind < 0.86f -> propRock?.let {
-                        ObjLoader.append(mesh, it, lx, ground - 0.15f, lz, 1.2f + 1.4f * size, rot, shade * 0.95f, shade * 0.95f, shade)
+                    kind < 0.84f -> propRock?.let {
+                        ObjLoader.append(
+                            mesh, it, lx, ground - 0.35f, lz, 1.0f + 2.1f * size, rot,
+                            shade * 0.94f, shade * 0.95f, shade * 0.99f
+                        )
                     }
                     else -> propGrass?.let {
-                        ObjLoader.append(mesh, it, lx, ground, lz, 1.0f + 0.5f * size, rot, shade, shade * 1.05f, shade * 0.85f)
+                        ObjLoader.append(
+                            mesh, it, lx, ground, lz, 1.0f + 0.7f * size, rot,
+                            shade * 0.95f, shade * 1.08f, shade * 0.80f
+                        )
                     }
                 }
             }
         }
-        return if (mesh.isEmpty) null else mesh
+        return if (mesh.isEmpty) null else mesh.also { lastPropsPlaced = placed }
     }
+
+    /** How many props the last near chunk placed, for the diagnostic line. */
+    var lastPropsPlaced = 0
+        private set
 
     private fun addTrunk(mesh: MeshData, x: Float, y: Float, z: Float, height: Float, radius: Float, r: Float, g: Float, b: Float) {
         val sides = 4
@@ -689,31 +727,29 @@ class WorldStreamer(
         }
     }
 
-    /** Tall floating rock spires above the cloud deck: an inverted crystal cluster built from crossed cards. */
-    private fun addSpire(mesh: MeshData, x: Float, y: Float, z: Float, height: Float, radius: Float) {
-        val lowerR = 0.62f
-        val lowerG = 0.66f
-        val lowerB = 0.74f
-        val upperR = 0.68f
-        val upperG = 0.72f
-        val upperB = 0.82f
-        val midY = y + height * 0.55f
-        val topY = y + height
-        val topR = radius * 0.55f
-        for (c in 0 until 4) {
-            val angle = c * 0.7853982f
+    /**
+     * A wildflower patch: three small crossed cards of stem-and-head colour, so the meadow gets
+     * drifts of colour from the air instead of a flat green sheet.
+     */
+    private fun addFlowers(mesh: MeshData, x: Float, y: Float, z: Float, size: Float, r: Float, g: Float, b: Float) {
+        val w = size * 0.55f
+        val h = size * 1.15f
+        // a green stem card first, then the head above it, both crossed in two planes
+        for (c in 0 until 2) {
+            val angle = c * 1.5707964f + 0.7f
             val ca = cos(angle)
             val sa = sin(angle)
-            val p0 = floatArrayOf(x - radius * ca, y, z - radius * sa)
-            val p1 = floatArrayOf(x + radius * ca, y, z + radius * sa)
-            val p2 = floatArrayOf(x + radius * ca, midY, z + radius * sa)
-            val p3 = floatArrayOf(x - radius * ca, midY, z - radius * sa)
-            Geo.card(mesh, p0, p1, p2, p3, 1f, 1f, lowerR, lowerG, lowerB)
-            val q0 = floatArrayOf(x - topR * ca, midY, z - topR * sa)
-            val q1 = floatArrayOf(x + topR * ca, midY, z + topR * sa)
-            val q2 = floatArrayOf(x + topR * ca, topY, z + topR * sa)
-            val q3 = floatArrayOf(x - topR * ca, topY, z - topR * sa)
-            Geo.card(mesh, q0, q1, q2, q3, 1f, 0f, upperR, upperG, upperB)
+            val stem0 = floatArrayOf(x - w * 0.25f * ca, y, z - w * 0.25f * sa)
+            val stem1 = floatArrayOf(x + w * 0.25f * ca, y, z + w * 0.25f * sa)
+            val stem2 = floatArrayOf(x + w * 0.25f * ca, y + h * 0.72f, z + w * 0.25f * sa)
+            val stem3 = floatArrayOf(x - w * 0.25f * ca, y + h * 0.72f, z - w * 0.25f * sa)
+            Geo.card(mesh, stem0, stem1, stem2, stem3, 1f, 1f, r * 0.25f, g * 0.55f, b * 0.22f)
+
+            val head0 = floatArrayOf(x - w * ca, y + h * 0.70f, z - w * sa)
+            val head1 = floatArrayOf(x + w * ca, y + h * 0.70f, z + w * sa)
+            val head2 = floatArrayOf(x + w * ca, y + h, z + w * sa)
+            val head3 = floatArrayOf(x - w * ca, y + h, z - w * sa)
+            Geo.card(mesh, head0, head1, head2, head3, 1f, 1f, r, g, b)
         }
     }
 

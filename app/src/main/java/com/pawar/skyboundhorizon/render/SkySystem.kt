@@ -65,26 +65,22 @@ class SkySystem(
     private var moodBiome = -1
 
     /**
-     * Sky mood per biome: the directional sun is tinted and its intensity nudged as the
-     * dominant region changes, so the Forest is warm, the Highlands cold, the Volcanic
-     * Reach smoky red and the Sky Kingdom pale blue. Called every frame; only the change
-     * of biome touches Filament.
+     * Sky mood per region: the directional sun is tinted and its intensity nudged as the
+     * dominant region changes, so the meadow is warm afternoon light, the wood green and
+     * shaded under its own canopy haze, and the range cold and thin. Called every frame; only
+     * the change of region touches Filament.
      */
     fun setBiomeMood(biome: Int) {
         if (biome == moodBiome || sunEntity == 0) return
         moodBiome = biome
         val tint = when (biome) {
-            0 -> floatArrayOf(1.00f, 0.98f, 0.90f)    // FOREST: warm leaf light
-            1 -> floatArrayOf(0.86f, 0.95f, 1.08f)    // HIGHLANDS: cold white
-            2 -> floatArrayOf(1.10f, 0.94f, 0.82f)    // CANYON: ochre sun
-            3 -> floatArrayOf(1.00f, 1.00f, 0.98f)    // ISLANDS: neutral
-            4 -> floatArrayOf(1.12f, 0.96f, 0.80f)    // AUTUMN: amber
-            5 -> floatArrayOf(1.16f, 0.80f, 0.68f)    // VOLCANIC: smoke red
-            else -> floatArrayOf(0.92f, 0.96f, 1.12f) // SKY: pale blue
+            0 -> floatArrayOf(1.06f, 1.00f, 0.88f)    // MEADOW: warm low sun on grass
+            1 -> floatArrayOf(0.94f, 1.02f, 0.90f)    // FOREST: green light through the leaves
+            else -> floatArrayOf(0.90f, 0.98f, 1.10f) // MOUNTAIN: thin cold light
         }
         val lm = engine.lightManager
         lm.setColor(sunEntity, sunColor[0] * tint[0], sunColor[1] * tint[1], sunColor[2] * tint[2])
-        lm.setIntensity(sunEntity, sunIntensity * (0.92f + 0.04f * (biome % 3)))
+        lm.setIntensity(sunEntity, sunIntensity * if (biome == 2) 1.04f else 1.0f)
         Diag.log("sky: mood $biome")
     }
 

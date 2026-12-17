@@ -308,7 +308,80 @@ class HudView(context: Context) : View(context) {
         drawPauseButton(canvas)
         drawControls(canvas, snap)
         drawReadout(canvas, snap)
+        drawGateCue(canvas, snap)
+        drawThermal(canvas, snap)
         drawThreat(canvas, snap)
+    }
+
+    /**
+     * The gate cursor: a bearing arrow around the reticle for the ring being flown to, its
+     * distance, and a climb/descend mark when it sits above or below the bird. The ring itself
+     * is in the world; this is what keeps it findable when it is behind a hill.
+     */
+    private fun drawGateCue(canvas: Canvas, snap: Snapshot) {
+        if (snap.gateTotal <= 0) return
+        val cx = w * 0.5f
+        val cy = h * 0.42f
+        val r = 34f * dp
+
+        // relative bearing: the arrow turns with the bird's own heading
+        val rel = Math.toRadians((snap.gateBearing - snap.heading).toDouble()).toFloat()
+        val ax = cx + sin(rel) * r
+        val ay = cy - cos(rel) * r
+        val path = Path()
+        val tip = 8f * dp
+        path.moveTo(ax + sin(rel) * tip, ay - cos(rel) * tip)
+        path.lineTo(ax - sin(rel) * 4f * dp - cos(rel) * 6f * dp, ay + cos(rel) * 4f * dp - sin(rel) * 6f * dp)
+        path.lineTo(ax - sin(rel) * 4f * dp + cos(rel) * 6f * dp, ay + cos(rel) * 4f * dp + sin(rel) * 6f * dp)
+        path.close()
+        fillStyle(if (snap.gateDistance < 60f) Ui.GOLD else Ui.ACCENT)
+        canvas.drawPath(path, fill)
+
+        // the counter and the distance, under the reticle and never over the vitals panel
+        val gateLabel = "GATE ${snap.gate}/${snap.gateTotal}  ·  ${snap.gateDistance.toInt()} m"
+        val half = minOf(150f * dp, w * 0.5f - 20f * dp)
+        val rect = RectF(cx - half, cy + r + 6f * dp, cx + half, cy + r + 32f * dp)
+        fillStyle(0x8C0A1220.toInt())
+        canvas.drawRoundRect(rect, 13f * dp, 13f * dp, fill)
+        strokeStyle(0x33FFFFFF, 1f)
+        canvas.drawRoundRect(rect, 13f * dp, 13f * dp, stroke)
+        labelCentred(canvas, gateLabel, cx, cy + r + 23f * dp, 10f * dp, Ui.TEXT, 0.14f)
+
+        // climb or descend: how far the gate sits above or below the wing
+        val dh = snap.gateHeight
+        if (abs(dh) > 6f) {
+            val up = dh > 0f
+            val glyph = if (up) "▲" else "▼"
+            val txt = "$glyph ${abs(dh).toInt()} m"
+            val gy = cy - r - 10f * dp
+            labelCentred(
+                canvas, txt, cx, gy, 10f * dp,
+                if (up) Ui.ACCENT else 0xFFB9A9FF.toInt(), 0.10f
+            )
+        }
+
+        // the beat of the loop this gate belongs to
+        if (snap.gateBeat.isNotEmpty()) {
+            labelCentred(canvas, snap.gateBeat.uppercase(), cx, cy + r + 48f * dp, 8.5f * dp, Ui.TEXT_DIM, 0.22f)
+        }
+    }
+
+    /** A soft ring around the bird while a thermal is lifting it, so the free climb is visible. */
+    private fun drawThermal(canvas: Canvas, snap: Snapshot) {
+        if (snap.thermal < 0.06f) return
+        val cx = w * 0.5f
+        val cy = h * 0.5f
+        val band = 96f * dp
+        val rect = RectF(cx - band, cy - band * 1.5f, cx + band, cy + band * 1.5f)
+        strokeStyle(Ui.translucent(Ui.ACCENT, 0.10f + 0.20f * snap.thermal), 2f)
+        canvas.drawOval(rect, stroke)
+        paintText(
+            canvas,
+            "THERMAL  ▲ ${(snap.thermal * 100).toInt()}%",
+            cx, cy - band * 1.5f - 6f * dp,
+            9f * dp, Ui.translucent(Ui.ACCENT, 0.55f + 0.4f * snap.thermal), 0.16f,
+            bold, Paint.Align.CENTER
+        )
     }
 
     private fun drawThreat(canvas: Canvas, snap: Snapshot) {
@@ -399,6 +472,18 @@ class HudView(context: Context) : View(context) {
         fillStyle(Ui.ACCENT)
         canvas.drawPath(path, fill)
 
+        // the next gate, as a gold mark on the ribbon
+        if (snap.gateTotal > 0) {
+            var rel = snap.gateBearing - snap.heading
+            while (rel > 180f) rel -= 360f
+            while (rel < -180f) rel += 360f
+            if (rel >= -90f && rel <= 90f) {
+                val gx = cx + rel * pxPerDeg
+                strokeStyle(Ui.GOLD, 2.5f)
+                canvas.drawLine(gx, rect.top + 2f * dp, gx, rect.bottom - 2f * dp, stroke)
+            }
+        }
+
         label(
             canvas,
             "${snap.heading.toInt()}°",
@@ -424,13 +509,15 @@ class HudView(context: Context) : View(context) {
         drawShard(canvas, shardCx, shardCy, 8f * dp)
         label(canvas, "${snap.shards}", shardCx + 12f * dp, shardCy + 6f * dp, 15f * dp, Ui.GOLD, 0.02f)
 
+        // the gate streak is the run's spine, so it rides above the level line
+        val streak = if (snap.gateStreak > 0) "  ·  ×${snap.gateStreak} CLEAN" else ""
         label(
             canvas,
-            "LV ${snap.level}  ·  ${snap.xp} XP",
+            "LV ${snap.level}  ·  ${snap.xp} XP$streak",
             scoreRect.left + 14f * dp,
             scoreRect.bottom - 6f * dp,
             9f * dp,
-            Ui.TEXT_DIM,
+            if (snap.gateStreak > 0) Ui.GOLD else Ui.TEXT_DIM,
             0.14f
         )
     }

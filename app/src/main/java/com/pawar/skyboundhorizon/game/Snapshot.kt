@@ -25,6 +25,26 @@ data class Snapshot(
     val newBest: Boolean = false,
     val fps: Int = 0,
     val message: String? = null,
+
+    // ---- the sky-gate route
+    /** The gate being flown to, 1-based, for the HUD counter. */
+    val gate: Int = 1,
+    val gateTotal: Int = 1,
+    /** Compass bearing of that gate, degrees clockwise from north. */
+    val gateBearing: Float = 0f,
+    /** Metres to that gate. */
+    val gateDistance: Float = 0f,
+    /** Metres the gate sits above or below the bird: positive means climb. */
+    val gateHeight: Float = 0f,
+    /** Gates cleared this flight, and the unbroken run of them. */
+    val gatesCleared: Int = 0,
+    val gateStreak: Int = 0,
+    /** The beat of the loop the next gate belongs to ("The wood", "The range", …). */
+    val gateBeat: String = "",
+    /** Thermal strength under the bird, 0..1, for the lift cue. */
+    val thermal: Float = 0f,
+    /** True while the wing is brushing the ground. */
+    val skimming: Boolean = false,
 )
 
 object Mode {

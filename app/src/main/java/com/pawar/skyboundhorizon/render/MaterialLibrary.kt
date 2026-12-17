@@ -65,6 +65,7 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
     private var moteMaterial: Material? = null
     private var villageMaterial: Material? = null
     private val moteInstances = ArrayList<MaterialInstance>(48)
+    private val gateInstances = ArrayList<MaterialInstance>(64)
     private var plumageTextures: Array<Texture>? = null
 
     val biomeTerrain = arrayOfNulls<MaterialInstance>(Biome.COUNT)
@@ -605,6 +606,43 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         return mi
     }
 
+    /**
+     * A sky gate: the crystal shader in a steady gold for the gate being flown to and a dim
+     * blue for the ones after it, so the route reads at a glance from the air.
+     */
+    fun createGate(active: Boolean): MaterialInstance? {
+        val base = crystalMaterial ?: return null
+        val mi = base.createInstance()
+        if (active) {
+            mi.setParameter("coreColor", 4.6f, 3.4f, 1.2f)
+            mi.setParameter("edgeColor", 1.20f, 0.72f, 0.20f)
+            mi.setParameter("alpha", 0.92f)
+        } else {
+            mi.setParameter("coreColor", 0.55f, 0.95f, 1.90f)
+            mi.setParameter("edgeColor", 0.16f, 0.42f, 0.80f)
+            mi.setParameter("alpha", 0.45f)
+        }
+        mi.setParameter("pulse", 0.0f)
+        gateInstances.add(mi)
+        return mi
+    }
+
+    /** Refreshes a gate's colour when the route advances to or past it. */
+    fun restyleGate(mi: MaterialInstance, active: Boolean) {
+        if (active) {
+            mi.setParameter("coreColor", 4.6f, 3.4f, 1.2f)
+            mi.setParameter("edgeColor", 1.20f, 0.72f, 0.20f)
+            mi.setParameter("alpha", 0.92f)
+        } else {
+            mi.setParameter("coreColor", 0.55f, 0.95f, 1.90f)
+            mi.setParameter("edgeColor", 0.16f, 0.42f, 0.80f)
+            mi.setParameter("alpha", 0.45f)
+        }
+    }
+
+    /** True once the crystal shader is in the APK, which the gates also need. */
+    val gatesReady: Boolean get() = crystalMaterial != null
+
     fun destroy() {
         cancelled = true
         held.clear()
@@ -618,6 +656,8 @@ class MaterialLibrary(private val engine: Engine, private val assets: AssetManag
         instances.clear()
         for (mi in moteInstances) engine.destroyMaterialInstance(mi)
         moteInstances.clear()
+        for (mi in gateInstances) engine.destroyMaterialInstance(mi)
+        gateInstances.clear()
         for (t in textures) engine.destroyTexture(t)
         textures.clear()
         terrainMaterial?.let { engine.destroyMaterial(it) }

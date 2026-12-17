@@ -12,11 +12,14 @@ import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import com.pawar.skyboundhorizon.audio.Sfx
+import com.pawar.skyboundhorizon.game.Mode
 import com.pawar.skyboundhorizon.game.Plumage
+import com.pawar.skyboundhorizon.game.Route
 import com.pawar.skyboundhorizon.game.SaveData
 import com.pawar.skyboundhorizon.game.Snapshot
 import com.pawar.skyboundhorizon.game.Upgrades
 import com.pawar.skyboundhorizon.world.Biome
+import com.pawar.skyboundhorizon.world.BiomeField
 import com.pawar.skyboundhorizon.world.BiomeLore
 
 /**
@@ -43,6 +46,12 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
     private var screen = SCREEN_NONE
     private var progressView: TextView? = null
     private var progressBar: ProgressBar? = null
+
+    /**
+     * The same route the renderer flies. [Route] builds deterministically from the world field,
+     * so this copy places every gate exactly where the world's rings are.
+     */
+    private val route = Route(BiomeField())
 
     companion object {
         const val SCREEN_NONE = -1
@@ -154,7 +163,7 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         left.addView(title2)
 
         left.addView(Ui.spacer(context, 8f))
-        left.addView(Ui.label(context, "Seven skies. One pair of wings.", 12f, Ui.TEXT_DIM, false, 0.06f))
+        left.addView(Ui.label(context, "Skim the meadow. Thread the wood. Ride the range.", 12f, Ui.TEXT_DIM, false, 0.06f))
         left.addView(flex(0.5f))
 
         val fly = Ui.button(context, "Take flight", primary = true)
@@ -294,10 +303,12 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         col.addView(Ui.label(context, "SCORE", 9f, Ui.TEXT_DIM, false, 0.20f))
         col.addView(Ui.spacer(context, 16f))
         col.addView(Ui.statsRow(context, "Shards collected", "${snap.lastRunShards}", Ui.GOLD))
+        col.addView(Ui.statsRow(context, "Gates cleared", "${snap.gatesCleared} of ${snap.gateTotal}", Ui.ACCENT))
         col.addView(Ui.statsRow(context, "Distance", String.format("%.2f km", snap.distance / 1000f)))
         col.addView(Ui.statsRow(context, "Air time", Ui.time(snap.elapsed)))
         col.addView(Ui.statsRow(context, "Experience", "+${snap.lastRunScore / 6} XP", Ui.ACCENT))
-        col.addView(Ui.statsRow(context, "Best", Ui.comma(save.bestScore), Ui.GOLD))
+        col.addView(Ui.statsRow(context, "Best score", Ui.comma(save.bestScore), Ui.GOLD))
+        col.addView(Ui.statsRow(context, "Best gates", Ui.comma(save.bestGates), Ui.ACCENT))
         col.addView(Ui.spacer(context, 18f))
 
         val again = Ui.button(context, "Fly again", primary = true)
@@ -481,9 +492,10 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
 
         val col = panelColumn("SANCTUARY")
         col.addView(Ui.heading(context, "Aerie, level ${save.level}", 26f))
-        col.addView(Ui.label(context, "Wings that have crossed the seven skies.", 11f, Ui.TEXT_DIM, false, 0.04f))
+        col.addView(Ui.label(context, "Wings that have flown the meadow, the wood and the range.", 11f, Ui.TEXT_DIM, false, 0.04f))
         col.addView(Ui.spacer(context, 14f))
         col.addView(Ui.statsRow(context, "Shards to spend", Ui.comma(save.wallet), Ui.GOLD))
+        col.addView(Ui.statsRow(context, "Best gates in a flight", Ui.comma(save.bestGates), Ui.ACCENT))
         col.addView(Ui.statsRow(context, "Experience", "${save.xpIntoLevel} / ${SaveData.XP_PER_LEVEL}", Ui.ACCENT))
         col.addView(Ui.statsRow(context, "Total shards", Ui.comma(save.totalShards), Ui.GOLD))
         col.addView(Ui.statsRow(context, "Flights flown", Ui.comma(save.flights)))
@@ -494,9 +506,9 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         col.addView(Ui.spacer(context, 8f))
         navButton(col, "Customise", "Choose the plumage you fly in.", onCustomise)
         col.addView(Ui.spacer(context, 8f))
-        navButton(col, "Encyclopedia", "The seven skies and their dangers.", onEncyclopedia)
+        navButton(col, "Field guide", "The meadow, the wood and the range.", onEncyclopedia)
         col.addView(Ui.spacer(context, 8f))
-        navButton(col, "Sky map", "Where the regions lie around the horizon.", onMap)
+        navButton(col, "The loop", "The fourteen gates and what each one asks.", onMap)
         col.addView(Ui.spacer(context, 16f))
         addBack(col) { onBack() }
 
@@ -642,8 +654,8 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         screen = SCREEN_ENCYCLOPEDIA
         addView(Ui.scrim(context, 0xC0000000.toInt()), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
-        val col = panelColumn("ENCYCLOPEDIA")
-        col.addView(Ui.label(context, "The seven skies of the horizon and what hunts in them.", 10f, Ui.TEXT_DIM, false, 0.04f))
+        val col = panelColumn("FIELD GUIDE")
+        col.addView(Ui.label(context, "The three places one valley is made of, and what each asks of a wing.", 10f, Ui.TEXT_DIM, false, 0.04f))
         col.addView(Ui.spacer(context, 10f))
 
         for (biome in Biome.all) {
@@ -653,7 +665,7 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
 
             val swatch = View(context)
             swatch.setBackgroundColor(biome.accent)
-            row.addView(swatch, LinearLayout.LayoutParams(Ui.dpI(context, 5f), Ui.dpI(context, 44f)))
+            row.addView(swatch, LinearLayout.LayoutParams(Ui.dpI(context, 5f), Ui.dpI(context, 62f)))
 
             val texts = LinearLayout(context)
             texts.orientation = LinearLayout.VERTICAL
@@ -661,6 +673,7 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
             texts.addView(Ui.label(context, biome.displayName.uppercase(), 12f, Ui.TEXT, true, 0.14f))
             texts.addView(Ui.label(context, BiomeLore.text(biome), 10f, Ui.TEXT_DIM, false, 0.03f))
             texts.addView(Ui.label(context, BiomeLore.hazard(biome), 9.5f, Ui.ACCENT, false, 0.06f))
+            texts.addView(Ui.label(context, BiomeLore.role(biome), 9f, Ui.GOLD, false, 0.03f))
             row.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             col.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
@@ -670,43 +683,58 @@ class MenuHost(context: Context, private val save: SaveData) : FrameLayout(conte
         addBoundedPanel(col, 420f)
     }
 
-    // ------------------------------------------------------------------ sky map
+    // ------------------------------------------------------------------ the loop
 
+    /**
+     * The loop panel: every gate in order, the beat it belongs to, the region it sits in and
+     * how high it is, so a player can learn the route before flying it.
+     */
     fun showMap(snap: Snapshot) {
         clear()
         Sfx.swipe()
         screen = SCREEN_MAP
         addView(Ui.scrim(context, 0xC0000000.toInt()), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
-        val col = panelColumn("SKY MAP")
-        if (snap.biome.isNotEmpty()) {
-            col.addView(Ui.label(context, "You are flying: ${snap.biome}", 11f, Ui.ACCENT, true, 0.10f))
+        val col = panelColumn("THE LOOP")
+        col.addView(
+            Ui.label(
+                context,
+                "Fourteen gates around one valley: low over the meadow, through a gap in the wood, " +
+                    "up the range on the thermals, then the glide home.",
+                10f, Ui.TEXT_DIM, false, 0.04f
+            )
+        )
+        col.addView(Ui.spacer(context, 12f))
+        if (snap.gateTotal > 0 && snap.mode == Mode.FLYING) {
+            col.addView(Ui.label(context, "Flying to gate ${snap.gate} · ${snap.gateBeat}", 11f, Ui.ACCENT, true, 0.10f))
             col.addView(Ui.spacer(context, 10f))
         }
 
-        for (biome in Biome.all) {
+        for (i in 0 until Route.COUNT) {
+            val region = Biome.all[route.regionOf(i)]
             val row = LinearLayout(context)
             row.orientation = LinearLayout.HORIZONTAL
             row.gravity = Gravity.CENTER_VERTICAL
-            row.setPadding(0, Ui.dpI(context, 7f), 0, Ui.dpI(context, 7f))
+            row.setPadding(0, Ui.dpI(context, 6f), 0, Ui.dpI(context, 6f))
 
-            val swatch = View(context)
-            val bg = GradientDrawable()
-            bg.cornerRadius = Ui.dp(context, 5f)
-            bg.setColor(biome.accent)
-            swatch.background = bg
-            row.addView(swatch, LinearLayout.LayoutParams(Ui.dpI(context, 12f), Ui.dpI(context, 12f)))
+            // the gate number in its region's colour
+            val badge = Ui.label(context, String.format("%02d", i + 1), 12f, region.accent, true, 0.06f)
+            badge.minimumWidth = Ui.dpI(context, 30f)
+            row.addView(badge)
 
-            row.addView(
-                Ui.label(context, biome.displayName.uppercase(), 11f, Ui.TEXT, true, 0.14f),
-                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            )
-            row.addView(Ui.label(context, BiomeLore.compass(biome).uppercase(), 10f, Ui.TEXT_DIM, false, 0.12f))
+            val texts = LinearLayout(context)
+            texts.orientation = LinearLayout.VERTICAL
+            texts.setPadding(Ui.dpI(context, 8f), 0, 0, 0)
+            texts.addView(Ui.label(context, route.beatOf(i).uppercase(), 11f, Ui.TEXT, true, 0.14f))
+            texts.addView(Ui.label(context, region.displayName, 9.5f, Ui.TEXT_DIM, false, 0.03f))
+            row.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+
+            row.addView(Ui.label(context, "${route.y[i].toInt()} m", 10f, Ui.TEXT_DIM, false, 0.08f))
             col.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
 
-        col.addView(Ui.spacer(context, 8f))
-        col.addView(Ui.label(context, "The horizon blends one region into the next over a few hundred metres.", 9.5f, Ui.TEXT_DIM, false, 0.03f))
+        col.addView(Ui.spacer(context, 10f))
+        col.addView(Ui.label(context, "${route.loopLength().toInt()} m around the loop.", 9.5f, Ui.TEXT_DIM, false, 0.03f))
         col.addView(Ui.spacer(context, 14f))
         addBack(col) { showSanctuary() }
         addBoundedPanel(col, 420f)

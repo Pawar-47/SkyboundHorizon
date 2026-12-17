@@ -6,7 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Every sky wears one of the three real HD terrain sets, and each set dresses at least one sky. */
+/** Every region wears one of the real HD terrain sets, and each set dresses at least one. */
 class BiomeSetsTest {
 
     @Test
@@ -18,16 +18,25 @@ class BiomeSetsTest {
             used[set] = true
         }
         for (i in 0 until BiomeSets.COUNT) {
-            assertTrue("set ${BiomeSets.name(i)} must dress at least one sky", used[i])
+            assertTrue("set ${BiomeSets.name(i)} must dress at least one region", used[i])
             assertTrue(BiomeSets.name(i).isNotBlank())
         }
-        // the green skies wear grass, the stone skies rock, and the Sky Kingdom ground
+        // the two green regions wear grass, the bare range wears rock
+        assertEquals(BiomeSets.GRASS, BiomeSets.of(Biome.MEADOW))
         assertEquals(BiomeSets.GRASS, BiomeSets.of(Biome.FOREST))
-        assertEquals(BiomeSets.GRASS, BiomeSets.of(Biome.ISLANDS))
-        assertEquals(BiomeSets.GRASS, BiomeSets.of(Biome.AUTUMN))
-        assertEquals(BiomeSets.ROCK, BiomeSets.of(Biome.HIGHLANDS))
-        assertEquals(BiomeSets.ROCK, BiomeSets.of(Biome.CANYON))
-        assertEquals(BiomeSets.ROCK, BiomeSets.of(Biome.VOLCANIC))
-        assertEquals(BiomeSets.GROUND, BiomeSets.of(Biome.SKY))
+        assertEquals(BiomeSets.ROCK, BiomeSets.of(Biome.MOUNTAIN))
+    }
+
+    @Test
+    fun theWorldIsThreeRegionsOneLandscape() {
+        // the single world: meadow, wood and range, in that order of opening altitude
+        assertEquals(3, Biome.COUNT)
+        assertTrue("the meadow is the lowest ground", Biome.MEADOW.treeDensity < Biome.FOREST.treeDensity)
+        assertTrue("the range is the barest ground", Biome.MOUNTAIN.treeDensity < Biome.MEADOW.treeDensity)
+        assertTrue("the range is the roughest", Biome.MOUNTAIN.rockDensity > Biome.FOREST.rockDensity)
+        for (biome in Biome.all) {
+            assertTrue("${biome.name} needs a name", biome.displayName.isNotBlank())
+            assertTrue("${biome.name} needs a tint", biome.tintR > 0f && biome.tintG > 0f && biome.tintB > 0f)
+        }
     }
 }

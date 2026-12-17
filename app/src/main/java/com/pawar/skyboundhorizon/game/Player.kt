@@ -48,6 +48,10 @@ class Player {
     var lastDamage = 0f
         private set
 
+    /** True while the wing is brushing the ground: fast, but dragging on it. */
+    var skimming = false
+        private set
+
     private var yawRate = 0f
 
     // Workshop effects, set when a flight starts; 1 means no upgrade is bought.
@@ -75,6 +79,7 @@ class Player {
         distance = 0f
         crashed = false
         lastDamage = 0f
+        skimming = false
         boosting = false
         diving = false
         recomputeBasis()
@@ -83,17 +88,21 @@ class Player {
     fun update(dt: Float, input: InputState, groundHeight: Float) {
         if (crashed) return
         lastDamage = 0f
+        skimming = false
 
-        // ---- rotation
+        // ---- rotation. The stick steers in every direction: x turns, y climbs and descends,
+        // and the bird keeps that pitch until the stick is moved again, so a shallow climb is
+        // held with a light touch instead of needing constant correction.
         val targetYaw = input.stickX * Tuning.YAW_RATE
         yawRate += (targetYaw - yawRate) * minOf(1f, dt * 9f)
         heading += yawRate * dt
 
         val targetPitch = input.stickY * Tuning.PITCH_RATE
         pitch = (pitch + targetPitch * dt).coerceIn(-Tuning.MAX_PITCH, Tuning.MAX_PITCH)
-        if (abs(targetPitch) < 0.01f) {
-            // ease back to level slowly when the stick is centred
-            pitch *= (1f - minOf(1f, dt * 0.35f))
+        if (abs(input.stickY) < 0.01f) {
+            // ease back to level slowly when the stick is centred, so a released stick settles
+            // into a glide rather than staying locked in a climb
+            pitch *= (1f - minOf(1f, dt * 0.30f))
         }
         // gentle automatic roll-out so you cannot stall on a wingtip
         bank += ((-yawRate * 0.62f) - bank) * minOf(1f, dt * 3.2f)
@@ -137,17 +146,24 @@ class Player {
         distance += step
 
         // ---- ground contact
-        val floor = groundHeight + 2.2f
+        // The wing skims just above the walker's eye line. A shallow touch is a skim: the bird
+        // keeps its speed and only a little ground friction, so a low pass over a field stays
+        // fun. Only a steep dive into a face is a hard landing and costs health.
+        val floor = groundHeight + Tuning.GROUND_CLEARANCE
         if (pos[1] < floor) {
             pos[1] = floor
-            speed = (speed * 0.55f).coerceAtLeast(9f)
             if (pitch < 0f) pitch = 0.02f
-            if (invulnerable <= 0f) {
-                val dmg = Tuning.CRASH_DAMAGE * dt * 2.4f * damageScale
+            val into = (-forward[1] * speed)
+            if (into > Tuning.HARD_LANDING && invulnerable <= 0f) {
+                val dmg = Tuning.CRASH_DAMAGE * (into / 40f).coerceIn(0.2f, 2.4f) * damageScale
                 health = (health - dmg).coerceAtLeast(0f)
                 lastDamage = dmg
+                speed = (speed * 0.62f).coerceAtLeast(9f)
+                if (health <= 0f) crashed = true
+            } else {
+                skimming = true
+                speed = (speed * 0.97f).coerceAtLeast(11f)
             }
-            if (health <= 0f) crashed = true
         }
 
         // wings beat harder while climbing or boosting
@@ -169,6 +185,22 @@ class Player {
         health = (health - dmg).coerceAtLeast(0f)
         lastDamage = dmg
         if (health <= 0f) crashed = true
+    }
+
+    /**
+     * Rising air under the bird. Lifts it without changing its pitch or spending stamina, and
+     * keeps the ground clearance rule intact, so a thermal over a ridge carries the player up
+     * the face rather than through it.
+     */
+    fun applyLift(amount: Float) {
+        if (crashed || amount <= 0f) return
+        pos[1] += amount
+    }
+
+    /** A cleared sky gate hands stamina back, so a clean line can be held. */
+    fun refundStamina(amount: Float) {
+        if (crashed || amount <= 0f) return
+        stamina = (stamina + amount).coerceAtMost(1f)
     }
 
     private fun recomputeBasis() {
