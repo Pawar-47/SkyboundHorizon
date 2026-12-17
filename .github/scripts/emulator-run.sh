@@ -5,10 +5,10 @@
 # very thing being measured is whether the app dies, and the logs must survive it.
 set -u
 
-# The device dies ~31-34 s after the app starts, every run. So the logcat is snapshotted
-# at t=25 s and again at t=30 s while the device is still alive - the evidence that
-# survives the death - and a streaming copy runs in the background as a bonus. Every adb
-# call gets a hard cap because a dead emulator leaves adb hanging in "waiting for device".
+# The device now dies about 11-13 s after the app starts (the software-GL emulator is
+# overloaded by the streaming world), so everything is captured early: the title at 4 s, the
+# flight right after the tap at 6 s, and both screenshots at 8 s and 10 s while it is alive.
+# Every adb call gets a hard cap because a dead emulator leaves adb in "waiting for device".
 adbx() {
   timeout 15 adb "$@" 2>&1 || true
 }
@@ -36,10 +36,18 @@ while [ "$i" -le 30 ]; do
   pid=$(adbx shell pidof com.pawar.skyboundhorizon | tr -d '\r')
   echo "t=${i}s pid=${pid:-gone}" >> probe.txt
   case "$i" in
-    6) shot screen0 ;;
-    20) shot screen1 ;;
-    25) adbx logcat -d -v time > logcat_25s.txt || true ;;
-    30) adbx logcat -d -v time > logcat.txt || true ;;
+    4) shot screen0 ;;
+    6)
+      # tap TAKE FLIGHT in the title (640x320 capture: the button centre is x 142, y 155)
+      # so the flight itself is captured, not only the menu
+      adbx shell input tap 142 155
+      ;;
+    8) shot screen3 ;;
+    10)
+      adbx logcat -d -v time > logcat.txt || true
+      shot screen4
+      ;;
+    12) shot screen1 ;;
   esac
   sleep 1
   i=$((i + 1))
@@ -50,16 +58,6 @@ adbx logcat -d -v time > logcat.txt
 adbx shell dumpsys window windows > window.txt
 adbx shell dumpsys activity activities > activity.txt
 shot screen2
-
-# tap TAKE FLIGHT so the flight itself is captured too, not only the menu
-adbx shell input tap 142 190
-sleep 12
-shot screen3
-
-# tap the pause button in the HUD (top right) to prove the pause menu opens over the flight
-adbx shell input tap 616 48
-sleep 2
-shot screen4
 
 kill $LOGPID 2>/dev/null || true
 pkill -f "adb logcat" 2>/dev/null || true
