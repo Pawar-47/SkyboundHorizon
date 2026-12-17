@@ -12,7 +12,13 @@ adbx() {
   timeout 15 adb "$@" 2>&1 || true
 }
 
+# The device dies ~31 s in on this emulator, so the logcat must be STREAMED to a file from
+# the start: whatever the app logged before the kill survives it, and the file shows whether
+# the guest killed the app (lowmemorykiller, SIGSEGV, ANR) or the log simply went silent,
+# which means the emulator process itself died.
 adbx logcat -c
+( timeout 240 adb logcat -v time > logcat.txt ) &
+LOGPID=$!
 adbx install -r apk/app-release.apk
 adbx shell am start -n com.pawar.skyboundhorizon/.MainActivity
 rm -f probe.txt
@@ -50,8 +56,11 @@ adbx logcat -d > logcat.txt
 adbx shell dumpsys window windows > window.txt
 adbx shell dumpsys activity activities > activity.txt
 
+kill $LOGPID 2>/dev/null || true
+sleep 1
+
 # logcat.txt is far too large to read on a phone, so keep the interesting part small
-grep -iE "Skybound|filament|Fatal|AndroidRuntime|SIGSEGV|SIGABRT|signal [0-9]|libc |ANR in|lowmemorykiller|am_kill|Force stopping|died" \
+grep -iE "Skybound|filament|Fatal|AndroidRuntime|SIGSEGV|SIGABRT|signal [0-9]|libc |ANR in|lowmemorykiller|am_kill|Force stopping|died|Killing" \
   logcat.txt | tail -300 > crash.txt || true
 tail -120 logcat.txt > tail.txt || true
 
