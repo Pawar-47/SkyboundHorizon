@@ -118,13 +118,13 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
         view.setScene(scene)
         cameraEntity = EntityManager.get().create()
         camera = engine.createCamera(cameraEntity)
-        // The sky cubemap is stored in photometric units (mean luminance 8000) and the sun
-        // shines at 96,000 lux, but Filament's camera exposure defaults to 1.0, where a
-        // luminance of 1 is already white. Without this the whole world rendered pure white:
-        // the bird, the drakes and every surface washed out of the picture. This is a daylight
-        // exposure (about f/16, 1/125 s, ISO 100): the sunlit grass reads mid-bright, the
-        // sky a natural blue and the sun disc white.
-        camera.setExposure(EXPOSURE)
+        // Real daylight exposure: f/16, 1/125 s, ISO 100 (exposure factor 1/38400 = 2.6e-5),
+        // which is what the sky (8000 lux) and the sun (96000 lux) are scaled for. Do NOT use
+        // the single-argument setExposure(factor): it sets aperture 1.0 and shutter 1.2 and
+        // computes the ISO as 100 * factor, and the ISO is clamped to its 10 ISO minimum, so
+        // setExposure(3.2e-5f) silently became an exposure factor of 0.1 - about 12 stops
+        // (3800x) too bright, which blew the whole world out to pure white.
+        camera.setExposure(16.0f, 1.0f / 125.0f, 100.0f)
         view.setCamera(camera)
         // Filament's View does not inherit the swap chain's size: Renderer::renderJob() bails out
         // on an empty viewport, which is a permanently black surface with no error at all.
@@ -449,13 +449,6 @@ class SkyboundRenderer(private val context: Context, private val save: SaveData)
 
         /** Stamina handed back for a cleared gate. */
         private const val GATE_STAMINA = 0.18f
-
-        /**
-         * The camera exposure for the physically based scene: the sky is stored in photometric
-         * units and the sun in lux, so the view needs a daylight exposure (f/16, 1/125 s, ISO
-         * 100, about 2^-15) or the frame saturates to white and nothing is visible in it.
-         */
-        private const val EXPOSURE = 3.2e-5f
     }
 
     private fun ensurePredators() {

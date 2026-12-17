@@ -16,7 +16,13 @@ import kotlin.math.sqrt
  */
 object SkyModel {
 
-    /** Photometric scale: Filament draws the skybox with the camera exposure. */
+    /**
+     * Photometric luminance of the sky in lux (about 8000 cd/m^2), the scale that turns the
+     * normalised cubemap texels into real daylight. Filament's own convention is the same: the
+     * environment cubemap holds relative values near 1 and the IndirectLight intensity (in lux,
+     * 30000 by default) scales it. The sun is 96000 lux, so a sunlit surface is about 12 times
+     * the sky's mean luminance instead of thousands of times.
+     */
     const val LUMINANCE = 8000.0f
 
     /** Half floats top out at 65504; stay a little below it. */
@@ -141,8 +147,11 @@ object SkyModel {
     }
 
     /**
-     * The value actually stored in the RGBA16F cubemap for one texel: scaled to photometric
-     * units and clamped to what a half float can hold.
+     * The value actually stored in the RGBA16F cubemap for one texel: the relative radiance,
+     * clamped to what a half float can hold. It is NOT scaled by [LUMINANCE]: Filament's
+     * Skybox shader multiplies the texel by the IndirectLight intensity (pre-exposed), so an
+     * absolute 8000 texel times the exposure lands at 8000 - far above 1 - and the whole sky
+     * renders pure white. [LUMINANCE] is passed as the IndirectLight intensity instead.
      */
     fun storedRadiance(
         face: Int,
@@ -156,7 +165,7 @@ object SkyModel {
         val dir = FloatArray(3)
         direction(face, u, v, dir)
         val rgb = radiance(dir[0], dir[1], dir[2], sunDirection, sunColor, horizonColor, zenithColor)
-        return clamp((maxOf(rgb[0], maxOf(rgb[1], rgb[2])) * LUMINANCE))
+        return clamp(maxOf(rgb[0], maxOf(rgb[1], rgb[2])))
     }
 
     /** Keeps a stored texel finite and inside the half-float range. */

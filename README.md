@@ -106,6 +106,12 @@ stamina and chimes once; a gate missed for a long time is skipped rather than bl
 
 - **Daylight HDR sky** evaluated per cubemap texel on the CPU (gradient, sun disc with limb glow,
   two cloud decks) and a ground haze below the horizon; skybox and IBL share the same cubemap.
+- **Photometric exposure**: the cubemap is stored relative (about 1, the sun disc about 90) and the
+  `IndirectLight` intensity scales it to 8,000 lux, matching the 96,000 lux sun; the camera uses
+  the real daylight exposure f/16, 1/125 s, ISO 100 (2.6e-5), which is what makes the sky blue
+  and the sunlit grass mid-bright instead of a white frame. (Never the single-argument
+  `Camera.setExposure(factor)`: it clamps the computed ISO to 10, so it cannot go below 0.1 — about
+  12 stops too bright for a photometric sky.)
 - **PBR materials** compiled in CI from `app/src/main/materials/*.mat` by Filament's `matc`
   (`terrain`, `nature`, `foliage`, `bird`, `crystal`, `water`, `village`). `nature` is the same
   PBR surface as the terrain but double sided, so grass blades and cards are seen from every side.

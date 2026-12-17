@@ -37,10 +37,11 @@ class SkySystem(
         const val LEVELS = 8 // log2(128) + 1
 
         /**
-         * The sky is evaluated as a relative gradient in 0..1 and scaled to photometric units,
-         * because Filament draws the skybox with the camera exposure (calibrated for daylight):
-         * a relative cubemap renders black no matter how bright the light is. [SkyModel] owns
-         * the scale and the half-float clamp the stored texels need.
+         * The sky is evaluated as a relative gradient around 1 (the sun disc is the brightest
+         * texel, about 90) and the cubemap stores exactly that. Filament's Skybox shader is
+         * unlit and multiplies the texel by the IndirectLight intensity (in lux, pre-exposed),
+         * so the intensity is where the photometric scale lives: [SKY_LUMINANCE] here and the
+         * 96000 lux sun on the directional light, both under the daylight camera exposure.
          */
         private const val SKY_LUMINANCE = SkyModel.LUMINANCE
     }
@@ -193,9 +194,9 @@ class SkySystem(
             val one = halfBits(1.0f)
             for (t in 0 until texels) {
                 val i = t * 3
-                halves.put(halfBits(SkyModel.clamp(levelData[i] * SKY_LUMINANCE)))
-                halves.put(halfBits(SkyModel.clamp(levelData[i + 1] * SKY_LUMINANCE)))
-                halves.put(halfBits(SkyModel.clamp(levelData[i + 2] * SKY_LUMINANCE)))
+                halves.put(halfBits(SkyModel.clamp(levelData[i])))
+                halves.put(halfBits(SkyModel.clamp(levelData[i + 1])))
+                halves.put(halfBits(SkyModel.clamp(levelData[i + 2])))
                 halves.put(one)
             }
             buffer.position(0)
@@ -217,11 +218,13 @@ class SkySystem(
         scene.setSkybox(skybox)
         Diag.log("sky: skybox")
 
-        // The cubemap is stored in absolute radiance (see SKY_LUMINANCE), so the indirect
-        // light scales it by 1 and the skybox shows the same values the lighting uses.
+        // Filament's environment convention: the cubemap is relative (about 1) and the
+        // IndirectLight intensity, in lux, scales it to real daylight. The same number feeds
+        // the skybox (through frameUniforms.iblLuminance) and the IBL lighting, so the sky and
+        // the light it casts on the world agree.
         indirectLight = IndirectLight.Builder()
             .reflections(sky)
-            .intensity(1.0f)
+            .intensity(SKY_LUMINANCE)
             .build(engine)
         scene.setIndirectLight(indirectLight)
         Diag.log("sky: indirect light")
